@@ -67,7 +67,7 @@ Todas las marcas de tiempo se guardan como `timestamptz` en UTC.
 | `passes` | `norad_id, kind, start_ts` | `max_ts`, `end_ts`, `start_az`, `max_az`, `end_az`, `max_el`, `mag`, `duration_s` | Hasta 1 día después de terminado |
 | `pass_track` | `norad_id, kind, start_ts, ts` | `azimuth`, `elevation` | Igual que `passes` |
 | `tle` | `norad_id, fetched_at` | `line1`, `line2`, `inclination_deg`, `period_min`, `mean_alt_km` | Último por satélite |
-| `api_log` | `id` | `called_at`, `endpoint`, `norad_id`, `http_status`, `transactions_count` | 7 días |
+| `api_log` | `id` | `called_at`, `endpoint`, `norad_id`, `transactions_count` | 7 días |
 
 `kind` ∈ {`radio`, `visual`}. `orbit_class` ∈ {`LEO`, `MEO`, `GEO`, `HEO`}, según la altitud.
 
@@ -77,12 +77,17 @@ Todas las marcas de tiempo se guardan como `timestamptz` en UTC.
 |---|---|---|
 | Tiempos | Unix → `timestamptz` UTC | Comparación y zona horaria correctas |
 | Duración de pasos de radio | `end_ts − start_ts` | El endpoint no la incluye |
-| Duplicados | *Upsert* por clave primaria | Cada consulta horaria repite pasos ya conocidos |
+| Duplicados | En cada consulta se **reemplazan los pasos que aún no empiezan**; los pasos en curso se conservan | N2YO puede mover la hora de inicio unos segundos entre consultas: un *upsert* por `start_ts` duplicaría pasos |
+| Brillo desconocido | `mag = 100000` → nulo | Es el valor centinela de N2YO; graficado distorsionaría la escala |
+| Sin pasos | Llave `passes` ausente → lista vacía | La API omite la llave en lugar de enviar una lista vacía |
+| Duración de pasos visibles | Se conserva `duration` de la API | Mide solo el tramo visible, no `end − start` |
 | Régimen orbital | LEO < 2 000 km ≤ MEO < 35 586 ≤ GEO ≤ 35 986 < HEO | Permite usar `above` sin pintar un mapa |
 | Parámetros orbitales | Inclinación y movimiento medio leídos del TLE; periodo = 1440 / n; altitud media por la 3.ª ley de Kepler | Sección "Aprende" |
 | Trayectoria de cada paso | Propagación del TLE (SGP4, librería `skyfield`) cada 10 s entre inicio y fin | `radiopasses` solo da 3 puntos; para apuntar la antena se necesita la curva completa |
 | Positions | Se pide una ventana de 60 s por llamada | Cubre exactamente un ciclo del DAG sin acumular filas de más |
 | Respuesta con `error` | La tarea falla y Airflow la reintenta | No se guardan datos parciales |
+
+**Validación de las trayectorias:** para un paso real de la ISS (07-dic-2026), `skyfield` dio una elevación máxima de 82.77° contra 82.76° de N2YO, y azimuts de entrada y salida con menos de 0.01° de diferencia (prueba automatizada en `tests/test_transform.py`).
 
 ## 6. DAGs de Airflow
 
