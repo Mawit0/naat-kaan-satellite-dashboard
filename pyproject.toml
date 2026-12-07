@@ -1,0 +1,7 @@
+[project]
+name = "n2yo-sat-panel"
+version = "0.1.0"
+description = "Live satellite-tracking dashboard for the UPY Radio Astronomy Club (Shiny + Airflow + N2YO API)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
