@@ -95,10 +95,25 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
             tail = d["mag"].map(
                 lambda m: "<br>Magnitud: " + ("desconocida" if pd.isna(m) else f"{m:.1f}")
             ) if kind == "visual" else ""
+            customdata = pd.DataFrame({
+                "row": d["row"],
+                "start": d["start_ts"].map(fmt_local),
+                "end": d["end_ts"].map(fmt_local),
+                "dur": (d["duration_s"] / 60).round(1),
+                "el": d["max_el"].round(0),
+                "tail": tail,
+            })
+            hovertemplate = (
+                "<b>%{customdata[0]}</b><br>Inicio: %{customdata[1]}<br>Fin: %{customdata[2]}"
+                "<br>Duración: %{customdata[3]} min<br>Elevación máxima: %{customdata[4]}°"
+                "%{customdata[5]}<extra></extra>"
+            )
             fig.add_trace(go.Bar(
                 name=label,
+                legendgroup=kind,
                 y=d["row"],
-                x=d["duration_s"] * 1000,
+                # Bar spans the whole pass; for visual passes duration_s is only the visible part.
+                x=(d["end_ts"] - d["start_ts"]).dt.total_seconds() * 1000,
                 base=d["start_ts"].dt.tz_localize(None),
                 orientation="h",
                 marker={"color": config.ACTIVITY_COLORS[kind]},
@@ -106,19 +121,20 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
                 textposition="outside",
                 textfont={"color": config.COLORS["text_muted"], "family": config.FONT_DATA, "size": 11},
                 cliponaxis=False,
-                customdata=pd.DataFrame({
-                    "row": d["row"],
-                    "start": d["start_ts"].map(fmt_local),
-                    "end": d["end_ts"].map(fmt_local),
-                    "dur": (d["duration_s"] / 60).round(1),
-                    "el": d["max_el"].round(0),
-                    "tail": tail,
-                }),
-                hovertemplate=(
-                    "<b>%{customdata[0]}</b><br>Inicio: %{customdata[1]}<br>Fin: %{customdata[2]}"
-                    "<br>Duración: %{customdata[3]} min<br>Elevación máxima: %{customdata[4]}°"
-                    "%{customdata[5]}<extra></extra>"
-                ),
+                customdata=customdata,
+                hovertemplate=hovertemplate,
+            ))
+            # A few-minute pass is under 1 px wide on a 48 h axis; the peak marker keeps it visible.
+            fig.add_trace(go.Scatter(
+                legendgroup=kind,
+                showlegend=False,
+                y=d["row"],
+                x=d["max_ts"].dt.tz_localize(None),
+                mode="markers",
+                marker={"color": config.ACTIVITY_COLORS[kind], "size": 9,
+                        "line": {"color": config.COLORS["surface"], "width": 2}},
+                customdata=customdata,
+                hovertemplate=hovertemplate,
             ))
         fig.update_yaxes(categoryorder="array", categoryarray=order, autorange="reversed")
     now = pd.Timestamp.now(tz=config.TIMEZONE).tz_localize(None)
