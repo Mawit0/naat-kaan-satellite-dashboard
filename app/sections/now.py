@@ -26,6 +26,30 @@ def fmt_local(ts: pd.Timestamp) -> str:
     return f"{WEEKDAYS[t.weekday()]} {t:%d · %H:%M}"
 
 
+def fmt_wait(start_ts: pd.Timestamp) -> str:
+    """Time left until ``start_ts`` as ``en 5 h 23 min`` or ``en 12 min``."""
+    minutes = max(0, int((start_ts - pd.Timestamp.now(tz="UTC")).total_seconds() // 60))
+    return f"en {minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"en {minutes} min"
+
+
+def build_headline(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.DataFrame) -> str:
+    """One-sentence takeaway that opens the section (the story's conclusion first)."""
+    parts = []
+    if len(snapshot):
+        parts.append(f"Ahora mismo hay {len(snapshot)} satélites de radioaficionado sobre la UPY.")
+    visible = catalog.loc[catalog["elevation"] > 0, "name"].tolist() if len(catalog) else []
+    if visible:
+        verb = "está" if len(visible) == 1 else "están"
+        parts.append(f"Del catálogo del club {verb} sobre el horizonte: {', '.join(visible)}.")
+    else:
+        parts.append("Ninguno de los satélites del club está sobre el horizonte.")
+    if not next_pass.empty:
+        row = next_pass.iloc[0]
+        parts.append(f"Tu próxima oportunidad: {row['name']} "
+                     f"({config.ACTIVITY_LABELS[row['kind']].lower()}) {fmt_wait(row['start_ts'])}.")
+    return " ".join(parts)
+
+
 def light_label(eclipsed: object) -> str:
     """Return icon + text for illumination; a missing value means no data."""
     if pd.isna(eclipsed):
@@ -114,10 +138,9 @@ def build_kpis(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.Data
         pass_card = _kpi("—", "Sin pases próximos en la base de datos")
     else:
         row = next_pass.iloc[0]
-        minutes = max(0, int((row["start_ts"] - pd.Timestamp.now(tz="UTC")).total_seconds() // 60))
         kind = row["kind"]
         pass_card = _kpi(
-            f"en {minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"en {minutes} min",
+            fmt_wait(row["start_ts"]),
             ui.span(row["name"], " ", ui.span(config.ACTIVITY_LABELS[kind], class_=f"tag-{kind}")),
             fmt_local(row["start_ts"]),
         )
@@ -171,6 +194,7 @@ def build_catalog_table(catalog: pd.DataFrame) -> ui.Tag:
 def section_ui():
     return section(
         "ahora", 1, "Ahora", "¿Qué hay sobre nosotros en este momento?",
+        ui.p(ui.output_text("headline", inline=True), class_="lead-text"),
         ui.output_ui("kpis"),
         ui.div(
             ui.h3("Objetos de radioaficionado por tipo de órbita", style="font-size:1.1rem"),
@@ -195,10 +219,18 @@ def section_server(input, output, session, tick: reactive.Calc_):
         tick()
         return load_catalog()
 
+    @reactive.calc
+    def next_pass() -> pd.DataFrame:
+        tick()
+        return load_next_pass()
+
+    @render.text
+    def headline():
+        return build_headline(snapshot(), catalog(), next_pass())
+
     @render.ui
     def kpis():
-        tick()
-        return build_kpis(snapshot(), catalog(), load_next_pass())
+        return build_kpis(snapshot(), catalog(), next_pass())
 
     @render_plotly
     def orbit_chart():
