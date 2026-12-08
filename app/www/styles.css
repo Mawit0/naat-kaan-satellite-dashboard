@@ -1,0 +1,70 @@
+/* Dark night-observation theme. Values mirror app/config.py COLORS. */
+:root {
+  --bg: #0B0D12;
+  --surface: #141821;
+  --border: #232937;
+  --text: #E6E8EE;
+  --text-muted: #9AA1B2;
+  --accent: #E5484D;
+  --radio: #2FA3B0;
+  --visual: #D68A1E;
+  --shadow: #7A8194;
+  --font-text: Inter, system-ui, sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, monospace;
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--border);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-text); }
+.app { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .9rem 0; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 600; letter-spacing: .02em; }
+.brand-mark { color: var(--accent); margin-right: .5rem; }
+.topbar nav a { color: var(--text-muted); text-decoration: none; margin-left: 1.5rem; font-size: .95rem; }
+.topbar nav a:hover, .topbar nav a:focus-visible { color: var(--accent); }
+
+/* Hero */
+.hero { padding: 3rem 0 2rem; }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: .5rem; }
+.hero-sub { color: var(--text-muted); font-size: 1.1rem; }
+.freshness { font-family: var(--font-data); font-size: .85rem; color: var(--text-muted); }
+.freshness.stale { color: var(--accent); }
+
+/* Sections */
+.panel-section { padding: 2.5rem 0; border-top: 1px solid var(--border); scroll-margin-top: 4rem; }
+.section-header { margin-bottom: 1.5rem; }
+.section-number { font-family: var(--font-data); color: var(--accent); font-size: .9rem; }
+.section-header h2 { font-size: 1.6rem; font-weight: 600; margin: .25rem 0; }
+.section-question { color: var(--text-muted); font-size: 1.05rem; margin: 0; }
+.placeholder { color: var(--text-muted); font-style: italic; }
+.panel-section h3 { font-size: 1.15rem; font-weight: 600; margin: 1rem 0 .5rem; }
+.panel-section .card-panel { margin-bottom: 1rem; }
+
+/* Shared building blocks for sections */
+.card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+.kpi-value { font-family: var(--font-data); font-size: 2.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi-label { color: var(--text-muted); font-size: .9rem; }
+.data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-muted); }
+.tag-radio, .tag-visual { display: inline-block; padding: .1rem .5rem; border-radius: 4px; font-size: .8rem; font-weight: 600; color: var(--bg); }
+.tag-radio { background: var(--radio); }
+.tag-visual { background: var(--visual); }
+
+/* Tables */
+.table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-border-color: var(--border); }
+.table th { color: var(--text-muted); font-weight: 500; }
+
+/* Form controls inside sections */
+.form-control, .form-select { background-color: var(--surface); color: var(--text); border-color: var(--border); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.footer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .85rem; }
