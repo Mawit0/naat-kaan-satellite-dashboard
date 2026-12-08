@@ -93,11 +93,13 @@ Todas las marcas de tiempo se guardan como `timestamptz` en UTC.
 
 | DAG | Programación | Tareas | Política |
 |---|---|---|---|
-| `n2yo_realtime` | Cada minuto (`* * * * *`) | `fetch_positions` → `load_positions`; `fetch_above` → `load_above` | `max_active_runs=1`, `catchup=False`, 1 reintento a los 10 s, timeout de 50 s |
-| `n2yo_passes` | Cada hora (minuto 5) | `fetch_radiopasses`, `fetch_visualpasses` → `upsert_passes` → `compute_tracks` | 2 reintentos a los 2 min |
-| `n2yo_daily` | Diario, 06:00 UTC | `fetch_tle` → `derive_orbital_params`; `purge_old_rows` | 2 reintentos |
+| `n2yo_realtime` | Cada minuto (`* * * * *`) | `ingest_positions`, `ingest_above` (en paralelo) | `max_active_runs=1`, `catchup=False`, 1 reintento a los 10 s, timeout de 40 s por tarea |
+| `n2yo_passes` | Cada hora (minuto 5) | [`ingest_tle`, `ingest_passes`] → `compute_tracks` | 2 reintentos a los 2 min |
+| `satpanel_maintenance` | Diario, 06:00 UTC | `purge_old_rows` | 2 reintentos a los 5 min |
 
-Todas las tareas registran cada llamada en `api_log`.
+- Cada tarea ejecuta *extract → clean → load* para su fuente dentro de **una sola transacción**: si una llamada falla, no queda nada a medias y el reintento es seguro.
+- Todas las tareas registran cada llamada en `api_log`.
+- El TLE se descarga **cada hora, justo antes de calcular las trayectorias**. Así `compute_tracks` siempre tiene un TLE reciente, incluso en el primer arranque. Antes estaba planeado una vez al día, y eso dejaba el primer día sin trayectorias.
 
 ## 7. Presupuesto de llamadas (6 satélites)
 
@@ -105,9 +107,9 @@ Todas las tareas registran cada llamada en `api_log`.
 |---|---|---|---|
 | `positions` | 6 × 60 = 360 | 1000 | 36 % |
 | `above` | 60 | 100 | 60 % |
-| `radiopasses` | 6 | 100 | 6 % |
-| `visualpasses` | 6 | 100 | 6 % |
-| `tle` | 6 al día | 1000 | < 1 % |
+| `radiopasses` | 4 (satélites de radio) | 100 | 4 % |
+| `visualpasses` | 3 (satélites de foto) | 100 | 3 % |
+| `tle` | 6 | 1000 | < 1 % |
 
 El margen permite agregar hasta 10 satélites más a `positions`. `above` es el cuello de botella: **no** se puede consultar más de una categoría por minuto.
 
