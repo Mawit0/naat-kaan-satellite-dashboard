@@ -67,4 +67,14 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-text);
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.lead-text { font-size: 1.15rem; line-height: 1.5; max-width: 60ch; margin-bottom: 1.25rem; }
+
+/* Narrow screens: nav wraps under the brand instead of overflowing. */
+@media (max-width: 640px) {
+  .topbar { flex-direction: column; align-items: flex-start; gap: .4rem; }
+  .topbar nav a { margin: 0 1rem 0 0; }
+  .kpi-value { font-size: 1.7rem; }
+  .app { padding: 0 1rem 2rem; }
+}
+
 .footer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .85rem; }

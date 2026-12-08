@@ -19,6 +19,8 @@ FONTS_URL = (
 app_ui = ui.page_fluid(
     ui.head_content(
         ui.tags.title("Observación Satelital · Club de Radioastronomía UPY"),
+        ui.tags.link(rel="icon", type="image/svg+xml", href="favicon.svg"),
+        ui.tags.meta(name="description", content="Pasos de satélites sobre la UPY para radio y fotografía, actualizados cada minuto."),
         ui.tags.link(rel="stylesheet", href=FONTS_URL),
         ui.tags.link(rel="stylesheet", href="styles.css"),
     ),
