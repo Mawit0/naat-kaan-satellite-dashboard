@@ -70,16 +70,18 @@ def build_orbit_figure(df: pd.DataFrame) -> go.Figure:
         fig.update_xaxes(range=[0, max(top, UPY_LAT if col == 3 else 0) * 1.25],
                          gridcolor=config.COLORS["border"], showticklabels=False,
                          row=1, col=col)
-    fig.add_vline(
-        x=UPY_LAT, row=1, col=3, line_dash="dash", line_color=config.COLORS["accent"],
-        annotation_text="Latitud UPY 21°", annotation_position="top right",
-        annotation_font={"color": config.COLORS["accent"], "family": config.FONT_DATA, "size": 11},
+    fig.add_vline(x=UPY_LAT, row=1, col=3, line_dash="dash", line_color=config.COLORS["accent"])
+    # Label sits below the plot area: every bar crosses 21°, so any spot inside overlaps one.
+    fig.add_annotation(
+        x=UPY_LAT, xref="x3", y=0, yref="paper", yanchor="top", xanchor="left", showarrow=False,
+        text="Latitud UPY 21°",
+        font={"color": config.COLORS["accent"], "family": config.FONT_DATA, "size": 11},
     )
     fig.update_annotations(font={"color": config.COLORS["text_muted"], "size": 13},
                            selector=lambda a: a.text in {m[1] for m in METRICS})
     fig.update_layout(**config.plotly_layout(
         height=max(280, 40 * len(df) + 110), showlegend=False,
-        margin={"l": 110, "r": 24, "t": 60, "b": 16},
+        margin={"l": 110, "r": 24, "t": 60, "b": 32},
     ))
     fig.update_yaxes(tickfont={"color": config.COLORS["text"], "family": config.FONT_TEXT},
                      gridcolor=config.COLORS["border"])

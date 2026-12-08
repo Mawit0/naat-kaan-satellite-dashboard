@@ -156,9 +156,9 @@ def build_sky_figure(row: pd.Series, track: pd.DataFrame, current: pd.Series | N
             "angularaxis": {**grid, "direction": "clockwise", "rotation": 90,
                             "tickmode": "array", "tickvals": list(COMPASS_8),
                             "ticktext": list(COMPASS_8.values()), "tickfont": axis_font},
+            # Tick labels hidden: on any angle they collide with some track; the caption explains rings.
             "radialaxis": {**grid, "range": [0, 90], "tickmode": "array",
-                           "tickvals": [0, 30, 60, 90], "ticktext": ["90°", "60°", "30°", "0°"],
-                           "tickfont": axis_font, "angle": 90},
+                           "tickvals": [30, 60], "showticklabels": False},
         }))
     if approx:
         fig.add_annotation(text=TRACK_NOTE, xref="paper", yref="paper", x=0.5, y=-0.08,
@@ -259,9 +259,15 @@ def _visual_details(row: pd.Series) -> list[ui.Tag]:
 def section_ui():
     return section(
         "preparate", 3, "Prepárate", "¿Hacia dónde apunto y cuánto dura?",
-        ui.input_select("pass_select", "Elige una pasada", choices={}, width="100%"),
+        ui.input_select("pass_select", "Elige un paso", choices={}, width="100%"),
         ui.layout_columns(
-            ui.div(output_widget("sky_plot"), class_="card-panel"),
+            ui.div(
+                output_widget("sky_plot"),
+                ui.p("Vista del cielo desde la UPY: el centro es el cenit (90°), el borde es el "
+                     "horizonte (0°) y los anillos marcan 60° y 30° de elevación.",
+                     class_="muted", style="font-size:.85rem; margin:0"),
+                class_="card-panel",
+            ),
             ui.div(
                 ui.output_ui("details"),
                 ui.output_ui("countdown"),
@@ -323,21 +329,21 @@ def section_server(input, output, session, tick: reactive.Calc_):
     def sky_plot():
         row = selected()
         if row is None:
-            return empty_figure("No hay pasadas próximas.")
+            return empty_figure("No hay pasos próximos.")
         return build_sky_figure(row, track(), current(), is_live(row))
 
     @render_plotly
     def elev_plot():
         row = selected()
         if row is None:
-            return empty_figure("No hay pasadas próximas.")
+            return empty_figure("No hay pasos próximos.")
         return build_elevation_figure(row, track(), pd.Timestamp(tick()), is_live(row))
 
     @render.ui
     def details():
         row = selected()
         if row is None:
-            return ui.p("No hay pasadas próximas. Vuelve en unos minutos.", class_="muted")
+            return ui.p("No hay pasos próximos. Vuelve en unos minutos.", class_="muted")
         sat = load_satellite(row["norad_id"]) if row["kind"] == "radio" else None
         return build_details(row, sat, current())
 
