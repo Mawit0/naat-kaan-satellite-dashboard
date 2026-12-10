@@ -1,0 +1,922 @@
+% Na'at Ka'an: Especificación de Requerimientos de Software (IEEE 830) y expediente del proyecto.
+% Compilar con: tectonic docs/latex/naat_kaan_srs.tex   (XeLaTeX; descarga los paquetes que falten)
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor,graphicx,booktabs,tabularx,longtable,array,enumitem,float,caption}
+\usepackage{fancyhdr,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Palette (mirrors app/config.py)
+\definecolor{night}{HTML}{0E131F}
+\definecolor{radio}{HTML}{0EA5E9}
+\definecolor{photo}{HTML}{D97706}
+\definecolor{live}{HTML}{10B981}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{stale}{HTML}{F43F5E}
+\definecolor{panel}{HTML}{F1F5F9}
+
+\hypersetup{colorlinks=true, linkcolor=night, urlcolor=radio}
+\titleformat{\section}{\sffamily\Large\bfseries\color{night}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{night}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{night}}{\thesubsubsection}{0.8em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted} Na'at Ka'an · SRS}
+\fancyhead[R]{\sffamily\small\color{muted} v2.0 · 09-dic-2026}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small, labelfont={bf,sf}}
+
+\newcommand{\ok}{\textcolor{live}{\textbf{Cumple}}}
+\newcommand{\warn}{\textcolor{photo}{\textbf{Pendiente}}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\grad}{\ensuremath{^\circ}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Portada
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+\includegraphics[width=4.2cm]{img/logo.png}\par
+\vspace{0.8cm}
+{\sffamily\fontsize{34}{40}\selectfont\bfseries\color{night} Na'at Ka'an\par}
+\vspace{0.2cm}
+{\large\itshape ``entender el cielo'' en maya yucateco\par}
+\vspace{1cm}
+{\sffamily\Large Especificación de Requerimientos de Software\par}
+{\sffamily\large y expediente del proyecto\par}
+\vspace{0.4cm}
+{\small Formato IEEE Std 830-1998\par}
+\vspace{1.4cm}
+{\large Panel dinámico de observación satelital para el\\
+\textbf{Club de Radioastronomía y Observación Satelital de la UPY}\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Asignatura} & Visualización de datos · examen extemporáneo, Unidad 3 \\
+\textbf{Institución} & Universidad Politécnica de Yucatán (UPY) \\
+\textbf{Panel en línea} & \url{https://designers-agreed-consultation-lesson.trycloudflare.com} \\
+\textbf{Código} & \url{https://github.com/Mawit0/naat-kaan-satellite-dashboard} \\
+\textbf{Versión} & 2.0 · 9 de diciembre de 2026 \\
+\end{tabular}
+\end{titlepage}
+
+\section*{Historial de versiones}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Versión} & \textbf{Fecha} & \textbf{Cambio} \\
+\midrule
+1.0 & 07-dic-2026 & Análisis preliminar de requerimientos y objetivos, previo a la exploración de la API \\
+2.0 & 09-dic-2026 & Especificación completa en formato IEEE 830, condensando todo el proyecto: arquitectura, datos, diseño, producción, evidencias, trazabilidad contra el enunciado y memoria \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\noindent Este documento es autocontenido. El detalle de cada tema está en los documentos del repositorio (\code{docs/01} a \code{docs/06}); aquí se condensan en un solo expediente.
+
+\tableofcontents
+\newpage
+
+% ================================================================ 1
+\section{Introducción}
+
+\subsection{Propósito}
+Este documento especifica qué debe hacer el panel Na'at Ka'an, con qué restricciones y cómo se verifica cada requerimiento. Reúne además la evidencia de que el sistema funciona en producción. Está dirigido a:
+\begin{itemize}
+  \item el profesor, para verificar que cada punto del enunciado está cubierto (matriz de trazabilidad, sección~\ref{sec:traza});
+  \item el equipo de desarrollo, como base del diseño, las pruebas y el mantenimiento;
+  \item los socios del club, como referencia de qué responde el panel.
+\end{itemize}
+
+\subsection{Alcance}
+Na'at Ka'an es un \textbf{panel web en línea}, actualizado cada 60 segundos, que convierte los datos de la API de N2YO en decisiones de observación para el club: \textbf{qué hay en el cielo, cuándo aprovecharlo y cómo prepararse}. El observador es la UPY (Ucú, Yucatán; 21.03\grad{} N, 89.75\grad{} O).
+
+El sistema:
+\begin{enumerate}
+  \item obtiene posiciones, pasos y elementos orbitales (TLE) de seis satélites de estudio, y el conteo de objetos de radioaficionado sobre la UPY;
+  \item limpia los datos y los guarda en PostgreSQL, con la ingesta orquestada por Apache Airflow;
+  \item los presenta en una página narrativa de cuatro secciones (\emph{Now}, \emph{Windows}, \emph{Get ready}, \emph{Learn}) más un globo en vivo.
+\end{enumerate}
+El club \textbf{no es dueño} de ningún satélite: los seis son satélites públicos que el club estudia y sigue.
+
+\subsection{Definiciones, acrónimos y abreviaturas}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Término} & \textbf{Definición} \\
+\midrule
+N2YO & Servicio web de seguimiento satelital; su API REST v1 es la única fuente de datos \\
+NORAD ID & Número de catálogo que identifica a cada objeto en órbita \\
+TLE & \emph{Two-Line Element set}: dos líneas de texto con los parámetros orbitales de un satélite \\
+Paso & Intervalo en que un satélite está sobre el horizonte del observador \\
+Paso de radio & Paso con elevación máxima $\geq 10\grad$, útil para recibir señales \\
+Paso visible & Paso con el satélite iluminado por el Sol y el cielo del observador oscuro \\
+Azimut / elevación & Dirección sobre el horizonte (0\grad{} = norte) / altura sobre él (90\grad{} = cenit) \\
+Magnitud & Brillo aparente; más negativa = más brillante \\
+LEO, MEO, GEO, HEO & Órbita baja, media, geoestacionaria y altamente elíptica \\
+DAG & \emph{Directed Acyclic Graph}: flujo de tareas programado en Airflow \\
+SGP4 & Modelo estándar para propagar un TLE; lo implementa la librería \code{skyfield} \\
+Socio & Integrante del club; usuario final del panel \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Referencias}
+\begin{enumerate}
+  \item Enunciado del examen extemporáneo de la Unidad 3 (en adelante, \emph{el enunciado}).
+  \item IEEE Std 830-1998, \emph{Recommended Practice for Software Requirements Specifications}.
+  \item Documentación de la API de N2YO: \url{https://www.n2yo.com/api/}.
+  \item SatNOGS DB y SatNOGS Network: estado y frecuencias de los transmisores (consultados el 07-dic-2026).
+  \item Repositorio del proyecto: \code{README.md} y \code{docs/01\_requerimientos.md} a \code{docs/06\_anexo\_ia.md}.
+\end{enumerate}
+
+\subsection{Visión general del documento}
+Las secciones 2 a 4 son la especificación IEEE 830: descripción general, requerimientos específicos y casos de uso. Las secciones 5 a 7 describen cómo se cumplen: datos, diseño y producción. La sección 8 reúne las evidencias, la 9 la trazabilidad contra el enunciado, la 10 la memoria y la 11 el uso de IA. El apéndice lista lo pendiente para la entrega.
+
+% ================================================================ 2
+\section{Descripción general}
+
+\subsection{Perspectiva del producto}
+Es un producto nuevo e independiente. Hoy los socios consultan predicciones de paso en sitios dispersos (N2YO, Heavens-Above, Gpredict) y planean las sesiones a mano. Na'at Ka'an reúne esa información en un solo lugar y para un solo observador. La figura~\ref{fig:contexto} muestra su contexto.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=night, rounded corners=3pt, minimum height=1.1cm, minimum width=2.6cm, align=center, font=\sffamily\small, fill=panel},
+  ext/.style={box, fill=white, dashed},
+  person/.style={draw=night, ellipse, minimum height=0.9cm, align=center, font=\sffamily\small},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, color=night}]
+\node[ext] (api) {API N2YO\\\footnotesize(externa)};
+\node[box, right=1.1cm of api] (af) {Ingesta\\Apache Airflow};
+\node[box, right=1.1cm of af] (db) {PostgreSQL};
+\node[box, right=1.1cm of db, fill=radio!15] (web) {Panel web\\Shiny for Python};
+\node[person, above right=0.2cm and 0.9cm of web] (s) {Socio};
+\node[person, below right=0.2cm and 0.9cm of web] (p) {Profesor};
+\draw[arr] (api) -- (af);
+\draw[arr] (af) -- (db);
+\draw[arr] (db) -- (web);
+\draw[arr] (web) -- (s);
+\draw[arr] (web) -- (p);
+\end{tikzpicture}
+\caption{Contexto del sistema.}
+\label{fig:contexto}
+\end{figure}
+
+\subsection{Funciones del producto}
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Sección} & \textbf{Pregunta que responde} & \textbf{Funciones principales} \\
+\midrule
+Inicio (globo) & ¿Dónde están los satélites respecto a la UPY? & Globo en vivo, alcance de la UPY, próximo paso \\
+1 · \emph{Now} & ¿Qué hay sobre nosotros ahora? & Radar del cielo, conteo sobre el horizonte, estado de la ISS, régimen orbital \\
+2 · \emph{Windows} & ¿Cuándo es mi próxima oportunidad? & Línea de tiempo de 48 h, pasos por hora, filtros \\
+3 · \emph{Get ready} & ¿Hacia dónde apunto, a qué altura y con qué? & Trayectoria en el cielo, elevación minuto a minuto, cuenta regresiva, frecuencias \\
+4 · \emph{Learn} & ¿Por qué pasan cuando pasan? & Ley de Kepler, bandas de latitud, glosario \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Características de los usuarios}
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Perfil} & \textbf{Necesidad} & \textbf{Dato decisivo} \\
+\midrule
+Radioaficionado & Recibir señales o hacer contactos & Ventana, elevación máxima, azimut de entrada y salida, frecuencia, Doppler \\
+Fotógrafo del cielo & Capturar la ISS u otros satélites brillantes & Pasos visibles, magnitud, duración, dirección \\
+Aprendiz & Entender qué ve y por qué & Altitud, periodo, inclinación, glosario \\
+Profesor (evaluador) & Navegar el panel desde su casa & URL pública con datos vigentes \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent El uso típico es \textbf{de noche, al aire libre y desde el celular}, justo antes de una sesión de observación.
+
+\subsection{Restricciones}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+\textbf{ID} & \textbf{Restricción} & \textbf{Origen} \\
+\midrule
+R-01 & El panel se construye con Shiny (se usa Shiny for Python, de Posit) & Enunciado \\
+R-02 & La orquestación de los workflows usa Apache Airflow & Enunciado \\
+R-03 & Las visualizaciones se actualizan cada 60 segundos & Enunciado \\
+R-04 & No se usa un mapa con puntos como visualización & Enunciado \\
+R-05 & Única fuente: API de N2YO, con licencia gratuita y límites por hora & Enunciado, N2YO \\
+R-06 & El panel es accesible en línea, no solo en local & Enunciado \\
+R-07 & Entrega: 10-dic-2026, 17:00. Presentación: 11-dic-2026, 14:00 & Enunciado \\
+R-08 & La API key no puede estar en el repositorio & Seguridad \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Suposiciones y dependencias}
+\begin{itemize}
+  \item La API de N2YO está disponible y mantiene su formato de respuesta.
+  \item El servidor que aloja el sistema está encendido durante la evaluación.
+  \item N2YO no informa si un satélite transmite; el estado se verificó en SatNOGS.
+  \item Las predicciones de N2YO se aceptan como verdad; el sistema no las corrige.
+\end{itemize}
+
+\subsection{Fuera de alcance}
+Control de antenas o rotores; cuentas de usuario; histórico de largo plazo; predicción meteorológica; sustituir software especializado de seguimiento (Gpredict, Orbitron).
+
+% ================================================================ 3
+\section{Requerimientos específicos}
+Prioridad: \textbf{A} = obligatorio (lo exige el enunciado o sin él no se responde una pregunta clave), \textbf{M} = importante, \textbf{B} = deseable.
+
+\subsection{Interfaces externas}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{ID} & \textbf{Tipo} & \textbf{Requerimiento} \\
+\midrule
+IE-01 & Usuario & Página única con scroll, navegable en escritorio y celular, sin instalar nada \\
+IE-02 & Usuario & Tema oscuro, apto para uso nocturno al aire libre \\
+IE-03 & Software & API REST de N2YO v1 por HTTPS: \code{tle}, \code{positions}, \code{above}, \code{radiopasses}, \code{visualpasses} \\
+IE-04 & Software & PostgreSQL compartido: la ingesta escribe, el panel solo lee \\
+IE-05 & Comunicaciones & Un solo puerto público (panel); Airflow y PostgreSQL no son accesibles desde fuera \\
+IE-06 & Hardware & Sin hardware especial; el socio usa su propio equipo de radio o cámara \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Requerimientos funcionales}
+\begin{longtable}{@{}p{1.3cm}p{10.6cm}p{0.6cm}p{2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} & \textbf{P} & \textbf{Sección} \\
+\midrule\endhead
+RF-01 & Mostrar cuántos objetos de radioaficionado (categoría 18) hay sobre el horizonte de la UPY & A & Now \\
+RF-02 & Mostrar la posición actual (azimut, elevación) de los seis satélites en un radar del cielo, distinguiendo los iluminados & A & Now \\
+RF-03 & Listar los pasos de radio y visibles de las próximas 48 h en una línea de tiempo, con un color por actividad & A & Windows \\
+RF-04 & Filtrar los pasos por actividad (radio / foto) y por satélite & M & Windows \\
+RF-05 & Para el paso elegido: dirección de entrada, punto más alto y salida; elevación máxima; duración y cuenta regresiva & A & Get ready \\
+RF-06 & Mostrar la trayectoria del paso en el cielo y su elevación minuto a minuto, con el umbral útil de 10\grad & A & Get ready \\
+RF-07 & Mostrar frecuencia, modo y Doppler máximo (radio), o brillo y consejo de exposición (foto) & M & Get ready \\
+RF-08 & Mostrar altitud, periodo e inclinación derivados del TLE en formato comparativo & A & Learn \\
+RF-09 & Mostrar un globo en vivo con la posición y órbita de los seis satélites y las coordenadas de la UPY & M & Inicio \\
+RF-10 & Indicar la hora de los datos y avisar si tienen más de 2 minutos & A & Barra superior \\
+RF-11 & Abrir cada sección con una conclusión en una frase, narrada por una mascota & M & Todas \\
+RF-12 & Mostrar datos curiosos calculados con los datos reales (p.~ej.\ elevación en ``puños'') & B & Todas \\
+RF-13 & Ofrecer un tour guiado en la primera visita, repetible & B & Todas \\
+RF-14 & Inferir si AO-91 probablemente opera (iluminado) y presentarlo como inferencia & B & Now, Get ready \\
+\bottomrule
+\end{longtable}
+
+\subsection{Requerimientos de la ingesta de datos}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} & \textbf{P} \\
+\midrule
+RD-01 & Consultar posiciones y objetos sobre la UPY cada minuto & A \\
+RD-02 & Consultar TLE y pasos de radio y visibles cada hora & A \\
+RD-03 & Convertir tiempos Unix a UTC al guardar y a hora de Mérida al mostrar & A \\
+RD-04 & Tratar valores especiales: \code{mag = 100000} $\rightarrow$ nulo; llave \code{passes} ausente $\rightarrow$ lista vacía & A \\
+RD-05 & Calcular la duración de los pasos de radio (fin $-$ inicio), que la API no incluye & A \\
+RD-06 & Calcular la trayectoria de cada paso cada 10 s a partir del TLE & M \\
+RD-07 & Guardar cada carga en una sola transacción & A \\
+RD-08 & Registrar cada llamada a la API y su contador de transacciones & M \\
+RD-09 & Borrar diariamente los datos que superen su periodo de retención & M \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Requerimientos de rendimiento}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+RR-01 & Las visualizaciones se refrescan cada 60 s sin recargar la página \\
+RR-02 & El consumo de la API respeta los límites de N2YO y no depende del número de visitantes \\
+RR-03 & Los datos mostrados tienen menos de 2 minutos de antigüedad en operación normal \\
+RR-04 & El refresco no provoca parpadeos de página completa: solo cambia lo que cambió \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Restricciones de diseño}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+RDi-01 & Paleta, tipografía y gráficos coherentes con el público y con el uso nocturno \\
+RDi-02 & Colores de radio y foto distinguibles con daltonismo ($\Delta E \geq 8$, validado) \\
+RDi-03 & Estructura narrativa: contexto $\rightarrow$ oportunidad $\rightarrow$ acción $\rightarrow$ aprendizaje \\
+RDi-04 & Los ajustes que pueden pedirse en la presentación están centralizados en \code{app/config.py} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Atributos de calidad}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Requerimiento} \\
+\midrule
+RC-01 & Disponibilidad & En línea durante la evaluación; los contenedores se reinician solos (\code{restart: always}) \\
+RC-02 & Confiabilidad & Las tareas de Airflow se reintentan; un fallo de la API no borra los últimos datos válidos \\
+RC-03 & Seguridad & Secretos solo en \code{.env} (fuera del repositorio); el panel usa un usuario de solo lectura \\
+RC-04 & Mantenibilidad & Un módulo de Shiny por sección, docstrings y pruebas automatizadas \\
+RC-05 & Portabilidad & Todo el sistema se levanta con \code{docker compose up -d --build} \\
+RC-06 & Usabilidad & Legible en celular ($\leq 900$ px) sin desplazamiento horizontal \\
+RC-07 & Accesibilidad & El significado no depende solo del color; animaciones desactivables (``reducir movimiento'') \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================ 4
+\section{Casos de uso}
+
+\subsection{Diagrama de casos de uso}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw=night, ellipse, minimum width=4.2cm, minimum height=1cm, align=center, font=\sffamily\small, fill=panel},
+  actor/.style={font=\sffamily\small, align=center},
+  line/.style={thick, color=night},
+  dep/.style={-{Stealth[length=2mm]}, dashed, color=muted}]
+\newcommand{\stick}[2]{%
+  \begin{scope}[shift={#1}, thick, color=night]
+    \draw (0,0.55) circle (0.17);
+    \draw (0,0.38) -- (0,-0.1);
+    \draw (-0.3,0.2) -- (0.3,0.2);
+    \draw (0,-0.1) -- (-0.22,-0.5);
+    \draw (0,-0.1) -- (0.22,-0.5);
+    \node[actor, below] at (0,-0.5) {#2};
+  \end{scope}}
+\node[uc] (u1) at (0,3) {CU-01\\Consultar el cielo actual};
+\node[uc] (u2) at (0,1.5) {CU-02\\Buscar la próxima ventana};
+\node[uc] (u3) at (0,0) {CU-03\\Preparar un paso};
+\node[uc] (u4) at (0,-1.5) {CU-04\\Aprender mecánica orbital};
+\node[uc] (u5) at (0,-3) {CU-05\\Actualizar los datos};
+\begin{scope}[on background layer]
+\node[draw=night, rounded corners, fit=(u1)(u5), inner sep=0.45cm, label={[font=\sffamily\small\bfseries]above:Sistema Na'at Ka'an}] {};
+\end{scope}
+\stick{(-6,2.4)}{Radioaficionado}
+\stick{(-6,0)}{Fotógrafo}
+\stick{(-6,-2.4)}{Aprendiz}
+\stick{(6,-3)}{Airflow\\(actor de sistema)}
+\draw[line] (-5.6,2.6) -- (u1.west);
+\draw[line] (-5.6,2.6) -- (u2.west);
+\draw[line] (-5.6,2.6) -- (u3.west);
+\draw[line] (-5.6,0.2) -- (u1.west);
+\draw[line] (-5.6,0.2) -- (u2.west);
+\draw[line] (-5.6,0.2) -- (u3.west);
+\draw[line] (-5.6,-2.2) -- (u1.west);
+\draw[line] (-5.6,-2.2) -- (u4.west);
+\draw[line] (5.6,-2.8) -- (u5.east);
+\draw[dep] (u2.east) to[bend right=40] node[right, font=\scriptsize\sffamily] {«include»} (u1.east);
+\draw[dep] (u3.east) to[bend right=40] node[right, font=\scriptsize\sffamily] {«extend»} (u2.east);
+\end{tikzpicture}
+\caption{Diagrama de casos de uso.}
+\end{figure}
+
+\subsection{Especificación de los casos de uso}
+\newcommand{\cu}[6]{%
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3cm}L@{}}
+\toprule
+\multicolumn{2}{@{}l}{\sffamily\bfseries #1} \\
+\midrule
+Actores & #2 \\
+Flujo principal & #3 \\
+Flujo alterno & #4 \\
+Postcondición & #5 \\
+Requerimientos & #6 \\
+\bottomrule
+\end{tabularx}\par\medskip}
+
+\cu{CU-01 · Consultar el cielo actual}{Radioaficionado, fotógrafo, aprendiz}
+{1. Abre la URL. 2. Ve el globo con los seis satélites y el alcance de la UPY. 3. Baja a \emph{Now}. 4. El radar muestra qué satélites están sobre el horizonte y cuándo llega cada uno de los demás.}
+{Si los datos tienen más de 2 min, la barra superior muestra ``Stale'' con la hora del último dato.}
+{El socio sabe si hay algo sobre la UPY y cuál es su próxima oportunidad.}{RF-01, RF-02, RF-09, RF-10}
+
+\cu{CU-02 · Buscar la próxima ventana}{Radioaficionado, fotógrafo}
+{1. Va a \emph{Windows}. 2. Filtra por actividad y, si quiere, por satélite. 3. La línea de tiempo y la frase del narrador se actualizan.}
+{Si no hay pasos con esos filtros, aparece un mensaje en lugar de un gráfico vacío.}
+{El socio elige qué paso aprovechar.}{RF-03, RF-04, RF-11}
+
+\cu{CU-03 · Preparar un paso}{Radioaficionado, fotógrafo}
+{1. Va a \emph{Get ready} y elige un paso. 2. Ve hacia dónde mirar, qué tan alto subirá (en grados y en ``puños'') y qué escuchará o verá. 3. Revisa la trayectoria y la elevación. 4. Usa la cuenta regresiva.}
+{Si la trayectoria de 10 s aún no está calculada, se dibuja una aproximada de 3 puntos y se avisa.}
+{El socio sabe hacia dónde apuntar y cuánto tiempo tiene.}{RF-05, RF-06, RF-07, RF-14}
+
+\cu{CU-04 · Aprender mecánica orbital}{Aprendiz}
+{1. Va a \emph{Learn}. 2. Ve que los seis satélites caen sobre la curva de Kepler. 3. Ve qué satélites alcanzan la latitud de la UPY. 4. Consulta el glosario.}
+{—}{El aprendiz entiende la relación entre altura, periodo e inclinación.}{RF-08, RF-12}
+
+\cu{CU-05 · Actualizar los datos}{Airflow (actor de sistema)}
+{Cada minuto: posiciones y objetos sobre la UPY. Cada hora: TLE, pasos y trayectorias. Cada día: purga de datos viejos.}
+{Si la API responde con error, la tarea falla sin escribir y Airflow la reintenta.}
+{La base tiene datos vigentes.}{RD-01 a RD-09, RR-02}
+
+% ================================================================ 5
+\section{Datos: fuente, modelo y procesos}
+
+\subsection{Hallazgos de la exploración de la API}
+Antes de diseñar se consultaron los cinco endpoints (\code{scripts/explore\_api.py}). Hallazgos que cambiaron el diseño:
+\begin{itemize}
+  \item \code{above} no da azimut ni elevación: se usa la altitud para clasificar el régimen orbital, no para un mapa.
+  \item \code{mag = 100000} es un valor centinela de ``desconocido''.
+  \item La llave \code{passes} desaparece cuando no hay pasos, en lugar de llegar vacía.
+  \item Los pasos de radio no traen duración; los visuales traen la del tramo visible.
+  \item La categoría 0 (``todos'') devuelve más de 3\,000 objetos, en su mayoría basura espacial: se usa la categoría 18 (radioaficionado).
+  \item N2YO no informa si un satélite transmite: el estado se verificó en SatNOGS.
+\end{itemize}
+
+\subsection{Catálogo de estudio}
+\begin{tabularx}{\textwidth}{@{}llllL@{}}
+\toprule
+\textbf{NORAD} & \textbf{Satélite} & \textbf{Actividad} & \textbf{Bajada (MHz)} & \textbf{Estado} \\
+\midrule
+25544 & ISS & Radio + foto & 145.800 & Activo (FM voz, SSTV) \\
+27607 & SO-50 & Radio & 436.795 & Activo (FM voz) \\
+43017 & AO-91 & Radio & 145.960 & Intermitente: solo con luz solar \\
+44909 & RS-44 & Radio & 435.610 & Activo (transpondedor lineal) \\
+48274 & Tiangong & Foto & — & — \\
+20580 & Hubble & Foto & — & — \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Modelo de datos}
+Todas las marcas de tiempo se guardan como \code{timestamptz} en UTC.
+
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Tabla} & \textbf{Retención} & \textbf{Contenido} \\
+\midrule
+\code{satellites} & Permanente & Catálogo: actividades, frecuencias, modo, nivel, estado \\
+\code{positions} & 24 h & Azimut, elevación, altitud e iluminación de cada satélite \\
+\code{above\_snapshot} & 24 h & Objetos de radioaficionado sobre la UPY, con su régimen orbital \\
+\code{passes} & 1 día después del paso & Inicio, máximo, fin, azimuts, elevación máxima, magnitud, duración \\
+\code{pass\_track} & Igual que \code{passes} & Trayectoria de cada paso cada 10 s \\
+\code{tle} & Último por satélite & TLE con inclinación, periodo y altitud media \\
+\code{api\_log} & 7 días & Cada llamada a la API y su contador de transacciones \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Limpieza y transformaciones}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Regla} & \textbf{Motivo} \\
+\midrule
+Unix $\rightarrow$ \code{timestamptz} UTC & Comparación y zona horaria correctas \\
+Duración de radio = fin $-$ inicio & El endpoint no la incluye \\
+Se reemplazan los pasos que aún no empiezan & N2YO mueve la hora de inicio unos segundos entre consultas; un \emph{upsert} duplicaría pasos \\
+\code{mag = 100000} $\rightarrow$ nulo & Graficado distorsionaría la escala \\
+Régimen: LEO $<$ 2\,000 km $\leq$ MEO $<$ 35\,586 $\leq$ GEO $\leq$ 35\,986 $<$ HEO & Usar \code{above} sin pintar un mapa \\
+Periodo = 1440 / $n$; altitud media por la 3.ª ley de Kepler & Sección \emph{Learn} \\
+Trayectoria por SGP4 (\code{skyfield}) cada 10 s & \code{radiopasses} solo da 3 puntos; para apuntar una antena se necesita la curva \\
+Respuesta con \code{error} $\rightarrow$ la tarea falla & No se guardan datos parciales \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Orquestación con Airflow}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{DAG} & \textbf{Programación} & \textbf{Tareas y política} \\
+\midrule
+\code{n2yo\_realtime} & Cada minuto & \code{ingest\_positions} y \code{ingest\_above} en paralelo; 1 reintento a los 10 s; timeout de 40 s \\
+\code{n2yo\_passes} & Cada hora (min.~5) & [\code{ingest\_tle}, \code{ingest\_passes}] $\rightarrow$ \code{compute\_tracks}; 2 reintentos \\
+\code{satpanel\_maintenance} & Diario, 06:00 UTC & \code{purge\_old\_rows}; 2 reintentos \\
+\bottomrule
+\end{tabularx}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm,
+  stp/.style={draw=night, rounded corners=3pt, fill=panel, align=center, font=\sffamily\small, minimum width=3.6cm, minimum height=0.8cm},
+  dec/.style={draw=night, diamond, aspect=2.2, fill=white, align=center, font=\sffamily\small, inner sep=1pt},
+  bad/.style={stp, fill=stale!12},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=night}]
+\node[stp] (start) {Airflow dispara el DAG};
+\node[stp, below=of start] (call) {Llamada a la API de N2YO};
+\node[dec, below=of call] (err) {¿Respondió\\sin error?};
+\node[bad, right=1.4cm of err] (fail) {La tarea falla sin escribir\\y Airflow la reintenta};
+\node[stp, below=of err] (clean) {Limpieza: UTC, centinelas,\\duración de radio};
+\node[stp, below=of clean] (save) {Guardar en PostgreSQL\\(una sola transacción)};
+\node[stp, below=of save] (log) {Registrar la llamada en \code{api\_log}};
+\node[stp, left=1.4cm of save, fill=radio!12] (track) {Trayectorias cada 10 s\\con \code{skyfield} (horario)};
+\draw[arr] (start) -- (call);
+\draw[arr] (call) -- (err);
+\draw[arr] (err) -- node[above, font=\scriptsize] {no} (fail);
+\draw[arr] (fail) |- (call);
+\draw[arr] (err) -- node[right, font=\scriptsize] {sí} (clean);
+\draw[arr] (clean) -- (save);
+\draw[arr] (save) -- (log);
+\draw[arr] (track) -- (save);
+\end{tikzpicture}
+\caption{Flujo de la ingesta (CU-05).}
+\end{figure}
+
+\subsection{Presupuesto de llamadas a la API}
+El panel nunca llama a la API: solo lee la base. Por eso el consumo es fijo, sin importar cuántas personas abran el panel.
+
+\begin{tabularx}{\textwidth}{@{}lrrrL@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Planeado / h} & \textbf{Medido / h} & \textbf{Límite / h} & \textbf{Uso del límite} \\
+\midrule
+\code{positions} & 360 & 360 & 1\,000 & 36\,\% \\
+\code{above} & 60 & 60 & 100 & 60\,\% (cuello de botella) \\
+\code{radiopasses} & 4 & 4 & 100 & 4\,\% \\
+\code{visualpasses} & 3 & 3 & 100 & 3\,\% \\
+\code{tle} & 6 & 6 & 1\,000 & $<$ 1\,\% \\
+\midrule
+\textbf{Total} & \textbf{433} & \textbf{433} & & \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent\small La columna ``Medido'' sale de \code{api\_log} en la hora previa al 10-dic-2026, 04:03 UTC (sección~\ref{sec:evidencia}).\normalsize
+
+% ================================================================ 6
+\section{Diseño de la experiencia}
+
+\subsection{Estructura narrativa}
+El panel es una sola página con scroll; las pestañas romperían el orden del relato. La idea central:
+\begin{center}
+\emph{``El cielo sobre la UPY cambia cada minuto; este panel te dice cuándo y hacia dónde mirar\\para no perder la siguiente oportunidad.''}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  act/.style={draw=night, rounded corners=4pt, fill=panel, align=center, font=\sffamily\footnotesize, minimum width=2.65cm, minimum height=1.5cm, text width=2.45cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=night}]
+\node[act] (h) {\textbf{Inicio}\\Idea central\\globo en vivo};
+\node[act, right=0.35cm of h] (n) {\textbf{1 · Now}\\Contexto:\\¿qué hay ahora?};
+\node[act, right=0.35cm of n] (w) {\textbf{2 · Windows}\\Tensión: las ventanas son cortas};
+\node[act, right=0.35cm of w, fill=photo!15] (g) {\textbf{3 · Get ready}\\Acción: apunta aquí, a esta hora};
+\node[act, right=0.35cm of g] (l) {\textbf{4 · Learn}\\Cierre: por qué pasa cuando pasa};
+\draw[arr] (h) -- (n); \draw[arr] (n) -- (w); \draw[arr] (w) -- (g); \draw[arr] (g) -- (l);
+\end{tikzpicture}
+\caption{Recorrido narrativo del socio.}
+\end{figure}
+
+Cada sección abre con su conclusión en una frase, dicha por una mascota con nombre maya:
+\textbf{Xook} (``contar, leer'', un CubeSat) narra \emph{Now} y \emph{Windows};
+\textbf{Ek'} (``estrella'', un astronauta) narra \emph{Get ready};
+\textbf{Lu'um} (``tierra'', un planeta) narra \emph{Learn}.
+
+\subsection{Identidad visual}
+\begin{itemize}
+  \item \textbf{Nombre:} Na'at Ka'an, ``entender el cielo'' en maya yucateco. La UPY se menciona como institución.
+  \item \textbf{Logo:} El Caracol de Chichén Itzá, observatorio astronómico maya, con una órbita moderna y un satélite.
+  \item \textbf{Paleta ``Noche''}, validada para daltonismo: radio frente a foto, $\Delta E = 30.6$ con visión normal y $26.3$ con protanopia (meta $\geq 8$).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \c/\n/\u [count=\i] in {night/0E131F/Superficie, radio/0EA5E9/Radio, photo/D97706/Foto, live/10B981/En vivo, stale/F43F5E/Atrasado}{
+  \fill[\c] (\i*2.7,0) rectangle ++(2.3,0.9);
+  \node[font=\sffamily\scriptsize, below] at (\i*2.7+1.15,0) {\u\ · \#\n};
+}
+\end{tikzpicture}
+\end{center}
+
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Tipografía} & \textbf{Uso y razón} \\
+\midrule
+Michroma & Marca: extendida y geométrica, de aire aeroespacial \\
+Syne ExtraBold & Titulares y cifras grandes \\
+Space Grotesk & Texto: legible, con un toque técnico \\
+JetBrains Mono & Cifras, frecuencias y horas: tabulares, no ``bailan'' al refrescar \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Visualizaciones por sección}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Sección} & \textbf{Gráfica protagonista} \\
+\midrule
+Inicio & Globo ortográfico en vivo: seis satélites con estela y órbita futura, alcance de la UPY y sus coordenadas. Posiciones calculadas con \code{skyfield}; no gasta llamadas a la API \\
+Now & Radar del cielo: cada satélite en su azimut y elevación reales; centro = cenit; anillo exterior = bajo el horizonte con su próxima llegada; relleno = iluminado \\
+Windows & Pasos por hora (barras apiladas) alineados sobre una línea de tiempo de 48 h \\
+Get ready & Cielo visto desde abajo y elevación minuto a minuto con el umbral de 10\grad \\
+Learn & Curva de Kepler ($T^2 \propto a^3$) y bandas de latitud: quién alcanza los 21\grad{} N de la UPY \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Sobre la exclusión ``mapa con puntos''.} Ninguna gráfica es un mapa con puntos. Las posiciones se analizan en coordenadas del observador (radar y cielo polar). El globo no muestra miles de objetos sueltos: muestra seis satélites con identidad, trayectoria y estado, y responde una pregunta concreta, quién está al alcance de la UPY.
+
+\subsection{Movimiento, refresco y adaptabilidad}
+\begin{itemize}
+  \item Animación de entrada (unos 6 s) en cada carga; se salta con clic o Esc.
+  \item Al hacer scroll, cada bloque aparece y sus datos se despliegan: las barras crecen, las curvas se dibujan y las cifras cuentan.
+  \item \textbf{Refresco suave:} cada 60 s solo cambian las salidas que cambiaron, y las cifras cuentan del valor anterior al nuevo.
+  \item Con ``reducir movimiento'' activado, todas las animaciones se desactivan.
+  \item En celular ($\leq 900$ px) todo va en una columna, sin desplazamiento horizontal.
+\end{itemize}
+
+% ================================================================ 7
+\section{Arquitectura de producción}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=night, rounded corners=3pt, fill=white, align=center, font=\sffamily\small, minimum width=2.7cm, minimum height=1cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=night},
+  lab/.style={font=\sffamily\scriptsize, color=muted}]
+\node[box, dashed] (api) at (-2.9,2.4) {API N2YO};
+\node[box] (af) at (2.2,2.4) {Airflow 3.4\\\footnotesize scheduler · api-server\\\footnotesize dag-processor};
+\node[box] (pg) at (6.2,2.4) {PostgreSQL 16};
+\node[box, fill=radio!12] (sh) at (6.2,0) {Panel Shiny\\\footnotesize puerto 8000};
+\node[box] (cf) at (2.2,0) {cloudflared};
+\begin{scope}[on background layer]
+\node[draw=night, fill=panel, rounded corners, fit=(af)(pg)(sh)(cf), inner sep=0.4cm, label={[font=\sffamily\small\bfseries]above:Servidor · Docker Compose}] (host) {};
+\end{scope}
+\node[box] (edge) at (-2.9,0) {Red de Cloudflare\\\footnotesize URL pública HTTPS};
+\node[box, ellipse] (u) at (-2.9,-2.1) {Socios y profesor};
+\draw[arr] (api) -- node[above, lab] {HTTPS + key} (af);
+\draw[arr] (af) -- node[above, lab] {escribe} (pg);
+\draw[arr] (pg) -- node[right, lab] {solo lectura} (sh);
+\draw[arr] (cf) -- node[above, lab] {localhost} (sh);
+\draw[arr, {Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (edge) -- node[above, lab] {túnel saliente} (cf);
+\draw[arr] (u) -- node[right, lab] {HTTPS} (edge);
+\end{tikzpicture}
+\caption{Arquitectura de producción.}
+\end{figure}
+
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Contenedor} & \textbf{Puerto} & \textbf{Función} \\
+\midrule
+\code{postgres} & 127.0.0.1:5433 & Datos del panel y metadatos de Airflow \\
+\code{airflow-apiserver} & 127.0.0.1:8080 & UI y API de ejecución de Airflow (solo el servidor) \\
+\code{airflow-scheduler} & — & Dispara los DAGs y ejecuta las tareas (LocalExecutor) \\
+\code{airflow-dag-processor} & — & Lee y valida los DAGs \\
+\code{dashboard} & 8000 & Panel Shiny; el único puerto que publica el túnel \\
+\code{cloudflared} & — & Túnel saliente hacia Cloudflare (fuera de Compose) \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Seguridad.} La API key solo existe en \code{.env} (fuera del repositorio) y solo la recibe Airflow. El panel usa el rol \code{dashboard}, con permiso \code{SELECT} únicamente. Airflow y PostgreSQL escuchan solo en el propio servidor. El túnel es una conexión saliente: no se abren puertos en el router y Cloudflare termina el HTTPS.
+
+\paragraph{Portabilidad.} El mismo \code{docker compose up -d --build} corre sin cambios en una VM de AWS, Google Cloud, Azure o DigitalOcean.
+
+\paragraph{Limitaciones.} El servidor actual es un equipo personal: si se apaga, el panel deja de responder (\code{caffeinate} evita la suspensión). La URL del túnel rápido cambia si \code{cloudflared} se reinicia; un túnel con nombre y dominio propio la haría fija.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  life/.style={draw=night, fill=panel, font=\sffamily\small, minimum width=2.8cm, minimum height=0.7cm},
+  msg/.style={-{Stealth[length=2mm]}, thick, color=night},
+  ret/.style={-{Stealth[length=2mm]}, dashed, color=muted},
+  lab/.style={font=\sffamily\scriptsize, above}]
+\node[life] (s) at (0,0) {Socio (navegador)};
+\node[life] (p) at (5.5,0) {Panel Shiny};
+\node[life] (d) at (11,0) {PostgreSQL};
+\foreach \x in {0,5.5,11} \draw[dashed, color=muted] (\x,-0.35) -- (\x,-6.2);
+\draw[msg] (0,-1) -- node[lab] {abre la URL} (5.5,-1);
+\draw[msg] (5.5,-1.6) -- node[lab] {consultas de solo lectura} (11,-1.6);
+\draw[ret] (11,-2.2) -- node[lab] {datos limpios} (5.5,-2.2);
+\draw[ret] (5.5,-2.8) -- node[lab] {página con gráficas} (0,-2.8);
+\draw[color=night, rounded corners] (-0.6,-3.3) rectangle (11.6,-6.0);
+\node[font=\sffamily\scriptsize\bfseries, fill=white] at (0.4,-3.3) {cada 60 s};
+\draw[msg] (5.5,-4.0) -- node[lab] {vuelve a consultar} (11,-4.0);
+\draw[ret] (11,-4.6) -- node[lab] {datos nuevos} (5.5,-4.6);
+\draw[ret] (5.5,-5.4) -- node[lab] {solo lo que cambió} (0,-5.4);
+\end{tikzpicture}
+\caption{Secuencia del refresco de 60 s (RR-01).}
+\end{figure}
+
+% ================================================================ 8
+\section{Evidencias}
+\label{sec:evidencia}
+
+\subsection{Panel en funcionamiento}
+Capturas del panel tomadas el 9-dic-2026, entre las 21:54 y las 22:03 (hora de Mérida), con datos reales.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/hero.jpg}
+\caption{Inicio: globo en vivo, alcance y coordenadas de la UPY, próximo paso.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/now.jpg}
+\caption{\emph{Now}: radar del cielo y lecturas de estado (RF-01, RF-02, RF-10).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/windows.jpg}
+\caption{\emph{Windows}: pasos por hora sobre la línea de tiempo de 48 h, con filtros (RF-03, RF-04).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/getready.jpg}
+\caption{\emph{Get ready}: cuenta regresiva, lecturas, trayectoria en el cielo y elevación minuto a minuto (RF-05 a RF-07).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/learn.jpg}
+\caption{\emph{Learn}: ley de Kepler, bandas de latitud y datos curiosos (RF-08, RF-12).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=11cm]{img/mobile.png}
+\caption{Vista en celular, a 390 px de ancho (RC-06).}
+\end{figure}
+
+\subsection{Operación del sistema}
+Datos consultados directamente en el servidor de producción el 10-dic-2026 a las 04:03 UTC (9-dic, 22:03 en Mérida).
+
+\subsubsection*{Contenedores}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Servicio} & \textbf{Imagen} & \textbf{Estado} \\
+\midrule
+\code{postgres} & \code{postgres:16} & En ejecución (healthy) \\
+\code{airflow-apiserver} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
+\code{airflow-scheduler} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
+\code{airflow-dag-processor} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
+\code{dashboard} & imagen del proyecto & En ejecución \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Ejecuciones de los DAGs (desde el 8-dic-2026)}
+\begin{tabularx}{\textwidth}{@{}lrrL@{}}
+\toprule
+\textbf{DAG} & \textbf{Exitosas} & \textbf{Fallidas} & \textbf{Nota} \\
+\midrule
+\code{n2yo\_realtime} & 402 & 13 & Las 13 fallas ocurrieron antes del 9-dic, 00:05 UTC, cuando Docker Desktop se cerró y la base quedó detenida (memoria, cambio de rumbo 6). Desde entonces, sin fallas \\
+\code{n2yo\_passes} & 15 & 0 & \\
+\code{satpanel\_maintenance} & 2 & 0 & \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Volumen de datos}
+\begin{tabularx}{\textwidth}{@{}lrL@{}}
+\toprule
+\textbf{Tabla} & \textbf{Filas} & \textbf{Comentario} \\
+\midrule
+\code{positions} & 53\,361 & Ventana de retención de 24 h \\
+\code{above\_snapshot} & 5\,148 & Ventana de retención de 24 h \\
+\code{passes} & 51 & Pasos vigentes de los seis satélites \\
+\code{pass\_track} & 3\,968 & Trayectorias cada 10 s \\
+\code{tle} & 30 & Historial reciente de TLE \\
+\code{api\_log} & 3\,047 & Llamadas desde el 8-dic-2026, 15:15 UTC \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Consumo de la API.} En la última hora se registraron 433 llamadas, exactamente las planeadas (sección~5.6).
+
+\subsection{Pruebas automatizadas}
+\code{uv run pytest}: \textbf{13 pruebas, 13 aprobadas}. Usan respuestas reales de N2YO capturadas el 7-dic-2026.
+
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Prueba} & \textbf{Qué verifica} \\
+\midrule
+\code{test\_orbit\_class} (7 casos) & Los límites LEO/MEO/GEO/HEO, incluidos los bordes \\
+\code{test\_pass\_rows\_without\_passes\_key} & La llave \code{passes} ausente se trata como lista vacía \\
+\code{test\_radio\_pass\_duration\_is\_derived} & La duración de radio = fin $-$ inicio \\
+\code{test\_visual\_pass\_keeps\_api\_duration\ldots} & Se conserva la duración visible y \code{mag = 100000} pasa a nulo \\
+\code{test\_above\_rows\_accepts\_missing\_launch\_date} & Objetos sin fecha de lanzamiento no rompen la carga \\
+\code{test\_tle\_row\_matches\_known\_iss\_orbit} & Inclinación y periodo de la ISS calculados del TLE \\
+\code{test\_pass\_track\_agrees\_with\_n2yo\_prediction} & La trayectoria de \code{skyfield} coincide con N2YO \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Validación de las trayectorias.} Para un paso real de la ISS (7-dic-2026), \code{skyfield} calculó una elevación máxima de \textbf{82.77\grad} contra \textbf{82.76\grad} de N2YO, y azimuts de entrada y salida con menos de 0.01\grad{} de diferencia.
+
+\paragraph{Autoverificación de los datos curiosos.} \code{uv run python app/insights.py} comprueba, entre otros, que el periodo de la ISS a 417 km es de 92.9 min y que una inclinación de 97.4\grad{} sobrevuela hasta 82.6\grad{} de latitud.
+
+\subsection{Historial de desarrollo}
+31 commits con Conventional Commits. Selección de los hitos:
+
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Fecha} & \textbf{Commit} & \textbf{Hito} \\
+\midrule
+07-dic & \code{82eb23d} & Estructura del proyecto \\
+07-dic & \code{8822cbc} & Exploración de los 5 endpoints de N2YO \\
+07-dic & \code{945164c} & Stack de PostgreSQL y Airflow con el esquema \\
+08-dic & \code{e20fb17} & DAGs de tiempo real, pasos y mantenimiento \\
+08-dic & \code{58b209a} & Página narrativa con refresco de 60 s \\
+09-dic & \code{fd6cac9} & Globo en vivo con trayectorias reales \\
+09-dic & \code{ae06297} & Mascotas narradoras \\
+09-dic & \code{73579f0} & Datos curiosos, animación al hacer scroll y refresco suave \\
+09-dic & \code{4934148} & Consola Na'at Ka'an, interfaz en inglés y vista móvil \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================ 9
+\section{Matriz de trazabilidad contra el enunciado}
+\label{sec:traza}
+
+{\small
+\begin{longtable}{@{}p{0.8cm}p{4.3cm}p{1.6cm}p{6.4cm}p{1.6cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Punto del enunciado} & \textbf{Req.} & \textbf{Cómo se cumple} & \textbf{Estado} \\
+\midrule\endhead
+E-01 & Panel dinámico en Shiny con la API de N2YO & R-01, IE-03 & Shiny for Python; 5 endpoints de N2YO & \ok \\
+E-02 & Público: el club (radio, fotografía, seguimiento, aprendizaje) & §2.3 & Un perfil y una sección por actividad & \ok \\
+E-03 & Estructura narrativa (storytelling) & RDi-03, RF-11 & Idea central y cuatro actos, narrados por mascotas & \ok \\
+E-04 & Gráficos, paleta y fuentes consistentes con el público & RDi-01, RDi-02 & Consola nocturna, paleta validada, tipografías técnicas & \ok \\
+E-05 & Actualización cada 60 s & R-03, RR-01 & \code{REFRESH\_S = 60} y DAG cada minuto (evidencia §8.2) & \ok \\
+E-06 & Arquitectura con Airflow & R-02 & 3 DAGs; 419 ejecuciones exitosas & \ok \\
+E-07 & Documentación: análisis de requerimientos & — & Este documento y \code{docs/01} & \ok \\
+E-08 & Documentación: identificación de objetivos & — & \code{docs/02} y §2.2 & \ok \\
+E-09 & Documentación: manipulación y arquitectura de datos & — & §5, §7 y \code{docs/03} & \ok \\
+E-10 & Documentación: memoria retrospectiva & — & §10 y \code{docs/05} & \warn{} (§6 de la memoria) \\
+E-11 & No un mapa con puntos & R-04 & Coordenadas del observador; globo justificado (§6.3) & \ok \\
+E-12 & IA solo en las fases permitidas & — & Autorización del profesor para uso sin restricciones & \warn{} (adjuntar evidencia) \\
+E-13 & Captura o enlace de la conversación con la IA y sus prompts & — & \code{docs/06} y §11 & \warn{} (capturas) \\
+E-14 & Entrega del código & — & Repositorio en GitHub & \ok \\
+E-15 & Acceso en línea, no en local & R-06, RC-01 & Docker + túnel de Cloudflare (§7) & \ok \\
+E-16 & Presentación con modificación en vivo & RDi-04 & Ajustes centralizados en \code{app/config.py} & \warn{} (ensayo) \\
+\bottomrule
+\end{longtable}
+}
+
+\subsection*{Criterios de aceptación}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+\textbf{\#} & \textbf{Criterio} & \textbf{Estado} \\
+\midrule
+1 & El profesor abre la URL desde su casa y ve datos con menos de 2 min & \ok{} (verificar el día de la entrega) \\
+2 & Cada pregunta de §2.2 se responde en una sección identificable & \ok \\
+3 & Los DAGs corren sin fallos durante la evaluación & \ok{} (sin fallas desde el 9-dic) \\
+4 & Las pruebas automatizadas pasan & \ok{} (13/13) \\
+5 & El panel se lee en celular sin desplazamiento horizontal & \ok \\
+6 & Ninguna visualización es un mapa con puntos & \ok \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================ 10
+\clearpage
+\section{Memoria del proyecto}
+
+\subsection{Cronología}
+\begin{tabularx}{\textwidth}{@{}llL@{}}
+\toprule
+\textbf{Fecha} & \textbf{Fase} & \textbf{Resultado} \\
+\midrule
+07-dic & 0--3 & Estructura, requerimientos, exploración de la API, arquitectura y diseño inicial \\
+08-dic & 4--5 & Pipeline con Airflow y panel Shiny de cuatro secciones \\
+08--09-dic & 5b & Rediseño en Figma: El Caracol, mascotas, globo en vivo, intro y tour \\
+09-dic & 6 & Publicación con un túnel de Cloudflare \\
+09-dic & 6b & Consola Na'at Ka'an: gráficas protagonistas, interfaz en inglés, vista móvil \\
+10-dic & 7 & Cierre y entrega \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Decisiones clave}
+\begin{tabularx}{\textwidth}{@{}lLL@{}}
+\toprule
+\textbf{Decisión} & \textbf{Alternativa descartada} & \textbf{Evaluación} \\
+\midrule
+Explorar la API antes de diseñar & Diseñar con la documentación & Acertada: tres visualizaciones habrían fallado por particularidades de los datos \\
+El panel solo lee la base & Shiny llama a N2YO & Acertada: consumo fijo de 433 llamadas/h y la key solo en Airflow \\
+Shiny for Python & Shiny en R & Acertada: un solo lenguaje para ingesta, limpieza y presentación \\
+Trayectorias con \code{skyfield} & 3 puntos de \code{radiopasses} & Acertada: 0.01\grad{} de diferencia con N2YO y curva útil para apuntar \\
+Mantener AO-91 con inferencia & Quitarlo del catálogo & Acertada: convierte una limitación en contenido educativo \\
+Local primero, nube al final & Desplegar desde el inicio & Parcial: tres proveedores fallaron cerca de la entrega \\
+Gráficas protagonistas (v3.0) & Párrafos narrados (v2.1) & Acertada: el socio responde de un vistazo \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Cambios de rumbo y lecciones}
+\begin{enumerate}
+  \item \textbf{TLE cada hora en lugar de cada día:} eliminó una condición de carrera en el primer arranque.
+  \item \textbf{Reemplazar pasos en lugar de \emph{upsert}:} N2YO mueve la hora de inicio entre consultas.
+  \item \textbf{Filtro silencioso en SatNOGS:} verificar que un filtro se aplicó antes de confiar en el resultado.
+  \item \textbf{Hosting:} Azure, AWS y Google Cloud fallaron por verificación de cuentas; gracias a Docker Compose, cambiar de proveedor no tocó el código.
+  \item \textbf{Imagen en ARM:} \code{libsass} requirió un compilador en la imagen del panel.
+  \item \textbf{Panel vacío:} Docker Desktop se cerró; el indicador ``Live/Stale'' es lo primero que hay que mirar.
+  \item \textbf{Tres iteraciones de diseño:} revisar el diseño en el navegador real, con datos reales, desde la primera sección.
+\end{enumerate}
+
+% ================================================================ 11
+\section{Uso de asistentes de IA}
+Por limitaciones de tiempo, el profesor autorizó el uso de IA sin restricciones en este proyecto. Se usó \textbf{Claude Code} (Anthropic) en la terminal, con subagentes para construir en paralelo las cuatro secciones del panel y conectado a Figma para el prototipo del rediseño. El detalle por fase, los prompts reales de diseño (en español, con su traducción al inglés) y los controles aplicados están en \code{docs/06\_anexo\_ia.md}.
+
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Control} & \textbf{Cómo se aplicó} \\
+\midrule
+Aprobación & Ningún archivo ni commit se hizo sin aprobación previa \\
+Autoría & La IA no hizo push ni aparece como coautora de los commits \\
+Secretos & \code{.env} nunca se versionó; la API key, que quedó visible una vez en la conversación, se regenera antes de la entrega \\
+Verificación & Las cifras se contrastaron contra la base real y contra N2YO \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\textbf{Evidencia pendiente de adjuntar:} captura de la autorización del profesor y capturas o enlaces de las conversaciones con la IA.}}
+
+% ================================================================ Apéndice
+\appendix
+\section{Pendientes para la entrega}
+\begin{enumerate}
+  \item Adjuntar la autorización del profesor y las capturas de las conversaciones (E-12, E-13).
+  \item Completar la sección ``Qué haríamos distinto'' de la memoria (E-10).
+  \item Regenerar la API key de N2YO y reiniciar Airflow.
+  \item Probar la URL pública desde un celular con datos móviles.
+  \item Ensayar una modificación en vivo (E-16).
+\end{enumerate}
+
+\end{document}
