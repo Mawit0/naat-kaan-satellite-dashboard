@@ -5,12 +5,11 @@ import math
 import pandas as pd
 import plotly.graph_objects as go
 from shiny import module, reactive, render, ui
-from shinywidgets import output_widget, render_plotly
 
 import config
 import db
 import insights
-from sections import fact, readouts, section
+from sections import fact, readouts, section, plot
 
 UPY_LAT = 21.03
 
@@ -180,11 +179,11 @@ def section_ui():
             ui.div(ui.h3("Higher = slower · Kepler's law", class_="card-title"),
                    ui.p("Each dot is a satellite the club studies; the dotted curve is Kepler's law.",
                         class_="card-caption"),
-                   output_widget("kepler"), class_="card-panel hero-chart"),
+                   ui.output_ui("kepler"), class_="card-panel hero-chart"),
             ui.div(ui.h3("Who can pass over the UPY?", class_="card-title"),
                    ui.p("Each band is the range of latitudes it flies over; in blue, those that reach 21° N.",
                         class_="card-caption"),
-                   output_widget("latitude"), class_="card-panel hero-chart"),
+                   ui.output_ui("latitude"), class_="card-panel hero-chart"),
             col_widths={"sm": 12, "lg": (6, 6)}, class_="section-row",
         ),
         ui.output_ui("facts"),
@@ -202,13 +201,13 @@ def section_server(input, output, session, tick: reactive.Calc_):
         tick()
         return load_orbits()
 
-    @render_plotly
+    @render.ui
     def kepler():
-        return build_kepler_figure(orbits())
+        return plot(build_kepler_figure(orbits()))
 
-    @render_plotly
+    @render.ui
     def latitude():
-        return build_latitude_figure(orbits())
+        return plot(build_latitude_figure(orbits()))
 
     @render.text
     def headline():

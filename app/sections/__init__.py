@@ -60,3 +60,13 @@ def section(anchor: str, number: int, title: str, question: str, *children,
         id=anchor,
         class_="panel-section",
     )
+
+
+def plot(fig) -> ui.HTML:
+    """Render a Plotly figure as plain HTML; plotly.js loads once from the CDN (app.py).
+
+    shinywidgets' FigureWidget ships the whole plotly.js bundle (~5 MB) per chart over the
+    websocket, which left the page blank behind the Cloudflare tunnel.
+    """
+    return ui.HTML(fig.to_html(full_html=False, include_plotlyjs=False, default_height=320,
+                               config={"displayModeBar": False, "responsive": True}))

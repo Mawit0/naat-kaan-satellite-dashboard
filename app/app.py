@@ -28,6 +28,7 @@ app_ui = ui.page_fluid(
         ui.tags.link(rel="stylesheet", href=f"styles.css?v={config.ASSET_V}"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/d3@7"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/topojson-client@3"),
+        ui.tags.script(src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"),
         *[ui.tags.script(src=f"{f}?v={config.ASSET_V}", defer=True) for f in ("starfield.js", "globe.js", "intro.js", "tour.js", "motion.js")],
     ),
     ui.tags.header(

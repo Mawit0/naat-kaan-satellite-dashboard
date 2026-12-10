@@ -3,12 +3,11 @@
 import pandas as pd
 import plotly.graph_objects as go
 from shiny import module, reactive, render, ui
-from shinywidgets import output_widget, render_plotly
 
 import config
 import db
 import insights
-from sections import fact, readouts, section
+from sections import fact, readouts, section, plot
 
 ALL = "All satellites"
 _DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -217,8 +216,8 @@ def section_ui():
         ),
         ui.div(
             ui.h3("Windows · next 48 h", class_="card-title"),
-            ui.div(output_widget("strip"), class_="strip"),
-            output_widget("chart"),
+            ui.div(ui.output_ui("strip"), class_="strip"),
+            ui.output_ui("chart"),
             ui.p("Top: passes per hour · bar = whole pass · dot = highest moment · "
                  "degrees only if ≥ 45° · green line = now", class_="card-note"),
             class_="card-panel hero-chart",
@@ -255,10 +254,10 @@ def section_server(input, output, session, tick: reactive.Calc_):
     def facts():
         return build_facts(passes())
 
-    @render_plotly
+    @render.ui
     def strip():
-        return build_strip(filtered())
+        return plot(build_strip(filtered()))
 
-    @render_plotly
+    @render.ui
     def chart():
-        return build_chart(filtered())
+        return plot(build_chart(filtered()))

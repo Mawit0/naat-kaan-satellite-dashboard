@@ -3,13 +3,12 @@
 import pandas as pd
 import plotly.graph_objects as go
 from shiny import module, reactive, render, ui
-from shinywidgets import output_widget, render_plotly
 
 import config
 import db
 import insights
 from glyphs import glyph
-from sections import fact, readouts, section
+from sections import fact, readouts, section, plot
 
 ISS_ID = 25544
 ORBIT_ORDER = ["LEO", "MEO", "GEO", "HEO"]
@@ -279,12 +278,12 @@ def section_ui():
                 ui.h3("UPY radar · live sky", class_="card-title"),
                 ui.p("Center = straight overhead · outer ring = below the horizon, with its next arrival · "
                      "filled = sunlit.", class_="card-caption"),
-                ui.div(output_widget("radar"), ui.div(class_="radar-sweep"), class_="radar-wrap"),
+                ui.div(ui.output_ui("radar"), ui.div(class_="radar-sweep"), class_="radar-wrap"),
                 class_="card-panel hero-chart",
             ),
             ui.div(
                 ui.output_ui("kpis", class_="side-stack"),
-                ui.div(ui.h3("Orbit regime overhead", class_="card-title"), output_widget("orbit_chart"),
+                ui.div(ui.h3("Orbit regime overhead", class_="card-title"), ui.output_ui("orbit_chart"),
                        ui.tags.details(ui.tags.summary("LEO, MEO, GEO, HEO?"), ui.p(ORBIT_HELP, class_="card-note")),
                        class_="card-panel"),
                 class_="side-stack",
@@ -328,13 +327,13 @@ def section_server(input, output, session, tick: reactive.Calc_):
     def facts():
         return build_facts(snapshot(), catalog())
 
-    @render_plotly
+    @render.ui
     def radar():
-        return build_radar(catalog())
+        return plot(build_radar(catalog()))
 
-    @render_plotly
+    @render.ui
     def orbit_chart():
-        return build_orbit_chart(snapshot())
+        return plot(build_orbit_chart(snapshot()))
 
     @render.ui
     def catalog_table():

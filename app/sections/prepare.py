@@ -5,13 +5,12 @@ from datetime import datetime, timezone
 import pandas as pd
 import plotly.graph_objects as go
 from shiny import module, reactive, render, ui
-from shinywidgets import output_widget, render_plotly
 
 import config
 import db
 import insights
 from glyphs import glyph
-from sections import section
+from sections import section, plot
 
 COMPASS_16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
               "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
@@ -340,13 +339,13 @@ def section_ui():
             ui.div(
                 ui.h3("Your sky · seen from below", class_="card-title"),
                 ui.p("Center = straight overhead · edge = horizon · rings at 60° and 30°", class_="card-caption"),
-                output_widget("sky_plot"),
+                ui.output_ui("sky_plot"),
                 class_="card-panel hero-chart",
             ),
             ui.div(
                 ui.h3("Elevation · minute by minute", class_="card-title"),
                 ui.p("Above 10° it clears trees and buildings · above 45° is a great pass", class_="card-caption"),
-                output_widget("elev_plot"),
+                ui.output_ui("elev_plot"),
                 class_="card-panel hero-chart",
             ),
             col_widths={"sm": 12, "lg": (5, 7)}, class_="section-row",
@@ -403,19 +402,19 @@ def section_server(input, output, session, tick: reactive.Calc_):
         now = pd.Timestamp(tick())
         return row["start_ts"] <= now < row["end_ts"]
 
-    @render_plotly
+    @render.ui
     def sky_plot():
         row = selected()
         if row is None:
-            return empty_figure("No upcoming passes.")
-        return build_sky_figure(row, track(), current(), is_live(row))
+            return plot(empty_figure("No upcoming passes."))
+        return plot(build_sky_figure(row, track(), current(), is_live(row)))
 
-    @render_plotly
+    @render.ui
     def elev_plot():
         row = selected()
         if row is None:
-            return empty_figure("No upcoming passes.")
-        return build_elevation_figure(row, track(), pd.Timestamp(tick()), is_live(row))
+            return plot(empty_figure("No upcoming passes."))
+        return plot(build_elevation_figure(row, track(), pd.Timestamp(tick()), is_live(row)))
 
     @render.ui
     def details():
