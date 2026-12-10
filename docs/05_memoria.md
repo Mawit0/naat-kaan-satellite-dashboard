@@ -1,9 +1,9 @@
 # 05 · Memoria del proyecto (análisis retrospectivo)
 
-**Versión:** borrador 0.2 (09-dic-2026) · se completa al cierre del proyecto
+**Versión:** borrador 0.3 (09-dic-2026) · se completa al cierre del proyecto
 
 ## 1. Resumen
-En cuatro días se construyó un panel en línea para el Club de Radioastronomía y Observación Satelital de la UPY. Una ingesta orquestada con Airflow consulta la API de N2YO cada minuto y cada hora, limpia los datos y los guarda en PostgreSQL. Un panel en Shiny for Python los presenta con una narrativa de cuatro pasos (Ahora → Ventanas → Prepárate → Aprende) y se refresca cada 60 segundos.
+En cuatro días se construyó Na'at Ka'an ("entender el cielo" en maya), un panel en línea para el Club de Radioastronomía y Observación Satelital de la UPY. Una ingesta orquestada con Airflow consulta la API de N2YO cada minuto y cada hora, limpia los datos y los guarda en PostgreSQL. Un panel en Shiny for Python los presenta con una narrativa de cuatro pasos (Ahora → Ventanas → Prepárate → Aprende) y se refresca cada 60 segundos. Se publica desde un servidor con Docker mediante un túnel de Cloudflare.
 
 ## 2. Cronología
 | Fecha | Fase | Resultado |
@@ -43,6 +43,7 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 4. **Hosting.** Azure for Students no reconoció a la universidad, AWS falló en la verificación de la cuenta y el crédito de prueba de Google Cloud ya se había usado. Amplify se descartó porque solo hospeda sitios web, no un servidor Shiny con Airflow y Postgres. Se publicó con un túnel de Cloudflare desde el equipo local. Gracias a Docker Compose, ningún cambio de proveedor tocó el código: el mismo `docker compose up -d --build` sirve en cualquier máquina.
 5. **Imagen del panel en ARM.** `libsass` (dependencia de Shiny) no tiene binario precompilado para Linux ARM; hubo que agregar un compilador a la imagen Docker.
 6. **El panel vacío.** Docker Desktop se cerró y el panel quedó sin datos. La API funcionaba; la causa era que la base y Airflow estaban detenidos. **Lección:** el indicador "En vivo / Atrasado" del panel es lo primero que hay que mirar, y Docker debe arrancar con el sistema.
+7. **Tres iteraciones de diseño.** El plan preveía un solo diseño. Hubo tres: tema oscuro con acento rojo (v1.0); identidad con El Caracol y mascotas, prototipada en Figma (v2.1); y consola con gráficas protagonistas (v3.0), porque la v2.1 tenía demasiado texto. En la v3.0 la interfaz pasó al inglés, el nombre cambió de "UPY STAR" a Na'at Ka'an y se corrigió una redacción ambigua: el panel decía "satélites del club", y el club no tiene satélites propios. **Lección:** revisar el diseño en el navegador real, con datos reales, desde la primera sección.
 
 ## 5. Problemas de calidad de datos encontrados
 | Problema | Tratamiento |

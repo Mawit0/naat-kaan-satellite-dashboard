@@ -1,17 +1,19 @@
 # 03 · Manipulación y arquitectura de datos
 
-**Versión:** 1.0 (07-dic-2026) · basada en la exploración de la API (`scripts/explore_api.py`)
+**Versión:** 2.0 (09-dic-2026) · basada en la exploración de la API (`scripts/explore_api.py`). La 2.0 documenta la arquitectura de producción real (§10) y el panel de la versión Na'at Ka'an.
 
 ## 1. Vista general
 
 ```mermaid
 flowchart LR
     N2YO[(API N2YO)] -->|HTTPS + API key| AF
-    subgraph VM["VM · Docker Compose"]
-        AF[Airflow<br/>3 DAGs] -->|extract → clean → load| PG[(PostgreSQL)]
-        PG -->|consulta cada 60 s| SH[App Shiny for Python]
+    subgraph HOST["Servidor · Docker Compose"]
+        AF[Airflow 3<br/>3 DAGs] -->|extract → clean → load| PG[(PostgreSQL 16)]
+        PG -->|solo lectura, cada 60 s| SH[Panel Shiny for Python<br/>:8000]
+        CF[cloudflared] -->|localhost:8000| SH
     end
-    SH -->|HTTP| U[Socios del club / profesor]
+    CF <-->|túnel saliente cifrado| EDGE[Red de Cloudflare<br/>URL pública HTTPS]
+    EDGE -->|HTTPS| U[Socios del club / profesor]
 ```
 
 | Componente | Rol | Tecnología |
@@ -19,7 +21,7 @@ flowchart LR
 | Fuente | Predicciones orbitales, posiciones y TLE | API REST N2YO v1 |
 | Orquestación | Programa, reintenta y registra la ingesta | Apache Airflow 3 (LocalExecutor) |
 | Almacenamiento | Datos limpios listos para graficar; también es la base de metadatos de Airflow | PostgreSQL 16 |
-| Presentación | Panel narrativo con refresco de 60 s | Shiny for Python + Plotly; globo en vivo con d3 + skyfield |
+| Presentación | Panel narrativo con refresco de 60 s | Shiny for Python + Plotly; globo en vivo con d3 (navegador) y posiciones calculadas con skyfield |
 | Despliegue | Todo el sistema con un comando | Docker Compose (`docker compose up -d --build`) |
 | Publicación | URL pública solo para el panel | Túnel de Cloudflare (`cloudflared`) hacia el puerto 8000 |
 
@@ -41,7 +43,9 @@ Otras observaciones:
 - La categoría 0 ("todos") devuelve más de 3000 objetos, en su mayoría basura espacial. Se usa la **categoría 18 (radioaficionado)**.
 - **N2YO no informa si un satélite transmite.** El estado operativo se verificó por separado en SatNOGS (sección 3).
 
-## 3. Catálogo del club
+## 3. Catálogo de estudio
+El club **no es dueño** de ningún satélite: estos son los seis que estudia y sigue, elegidos por estar activos (o ser fotografiables) y pasar sobre la UPY.
+
 
 | NORAD | Satélite | Actividad | Bajada (MHz) | Subida (MHz) | Modo | Nivel | Estado |
 |---|---|---|---|---|---|---|---|
@@ -117,13 +121,51 @@ El margen permite agregar hasta 10 satélites más a `positions`. `above` es el 
 ## 8. Seguridad y operación
 - La API key solo existe en `.env`, fuera del control de versiones, y se inyecta únicamente al contenedor de Airflow.
 - La app se conecta a la base con un usuario de **solo lectura**.
-- La UI de Airflow no se expone públicamente; se accede por túnel SSH.
+- La UI de Airflow y PostgreSQL escuchan solo en `127.0.0.1` del servidor: no son accesibles desde internet. El túnel publica únicamente el puerto 8000 del panel.
+- El túnel de Cloudflare es una conexión **saliente**: no se abren puertos en el router ni se expone la IP del servidor, y Cloudflare termina el HTTPS.
 - `api_log` permite demostrar que el consumo respeta los límites.
 
 ## 9. Decisiones y alternativas descartadas
 | Decisión | Alternativa descartada | Razón |
 |---|---|---|
-| Una VM con Docker Compose | Airflow local + Shiny en shinyapps.io | El panel dejaría de actualizarse al apagar la laptop |
+| Todo el sistema en un solo Docker Compose | Airflow local + Shiny en shinyapps.io | El panel y la ingesta deben vivir juntos; shinyapps.io no alcanza la base local |
+| Servidor propio + túnel de Cloudflare | VM en AWS, Google Cloud o Azure | Las tres cuentas fallaron en la verificación (ver `05_memoria.md` §4). El mismo Compose corre en una VM sin cambios (§10.3) |
 | Shiny lee de la base | Shiny llama a la API | El consumo crecería con cada usuario y se agotaría el límite |
 | Trayectorias con `skyfield` | Solo los 3 puntos de `radiopasses` | La curva de 3 puntos no sirve para apuntar una antena |
 | Categoría 18 en `above` | Categoría 0 | La 0 es mayormente basura espacial y no aporta al club |
+
+## 10. Arquitectura de producción
+
+### 10.1 Componentes en ejecución
+| Contenedor | Imagen | Función | Puerto |
+|---|---|---|---|
+| `postgres` | `postgres:16` | Datos del panel (`satpanel`) y metadatos de Airflow (`airflow`) | `127.0.0.1:5433` (solo el servidor) |
+| `airflow-init` | `satpanel-airflow:3.4.0` | Migra la base de Airflow y crea el usuario admin; termina al arrancar | — |
+| `airflow-apiserver` | `satpanel-airflow:3.4.0` | UI y API de ejecución de Airflow | `127.0.0.1:8080` (solo el servidor) |
+| `airflow-scheduler` | `satpanel-airflow:3.4.0` | Dispara los DAGs y ejecuta las tareas (LocalExecutor) | — |
+| `airflow-dag-processor` | `satpanel-airflow:3.4.0` | Lee y valida los archivos de DAG | — |
+| `dashboard` | `python:3.12-slim` + uv | Panel Shiny (`shiny run app/app.py`) | `8000` (publicado por el túnel) |
+| `cloudflared` (fuera de Compose) | binario de Cloudflare | Túnel saliente hacia la red de Cloudflare | — |
+
+Roles de base de datos (`sql/00_roles.sh`): `airflow` escribe; `dashboard` **solo lee**.
+
+### 10.2 Flujo de una petición
+1. El profesor abre la URL `https://…trycloudflare.com`.
+2. Cloudflare recibe la petición HTTPS y la envía por el túnel ya abierto desde el servidor.
+3. `cloudflared` la entrega a `localhost:8000`, donde responde Shiny.
+4. Shiny abre un WebSocket por el mismo túnel y, cada 60 s, vuelve a consultar PostgreSQL y envía solo lo que cambió.
+
+### 10.3 Despliegue en otra máquina o en la nube
+El sistema no depende del equipo: cualquier servidor con Docker sirve (VM Linux en AWS EC2, Google Compute Engine, Azure VM, DigitalOcean).
+1. Instalar Docker y clonar el repositorio.
+2. Crear `.env` a partir de `.env.example`.
+3. `docker compose up -d --build`.
+4. Publicar el puerto 8000 con una de dos opciones: el mismo túnel de Cloudflare, o abrir el puerto 8000 en el firewall de la VM (de preferencia detrás de un proxy con HTTPS).
+
+### 10.4 Limitaciones conocidas
+| Limitación | Impacto | Mitigación |
+|---|---|---|
+| El servidor actual es un equipo personal | Si se apaga o se suspende, el panel deja de responder | `caffeinate` evita la suspensión; conviene configurar Docker Desktop para abrir al iniciar sesión |
+| La URL del túnel rápido es temporal | Cambia si `cloudflared` se reinicia | Se actualiza en el README; un túnel con nombre y dominio propio la haría fija |
+| Una sola instancia | Sin alta disponibilidad | Suficiente para el club y la evaluación; los contenedores se reinician solos |
+
