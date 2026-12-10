@@ -2,7 +2,6 @@
 
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 from shiny import module, reactive, render, ui
 from shinywidgets import output_widget, render_plotly
 
@@ -43,50 +42,49 @@ def load_orbits() -> pd.DataFrame:
     )
 
 
-def build_orbit_figure(df: pd.DataFrame) -> go.Figure:
-    """Build three side-by-side bar charts (one axis each) sharing the satellite order.
+CAPTIONS = {
+    "mean_alt_km": "Más alto = pasos más largos, pero señal más débil.",
+    "period_min": "Lo que tarda en dar una vuelta completa a la Tierra.",
+    "inclination_deg": "La línea marca la latitud de la UPY: con una inclinación menor, el satélite casi no nos visita.",
+}
+BAR_COLOR = "#64748B"  # neutral slate: these bars compare satellites, not radio vs. photo
 
-    One figure with shared y keeps the satellite labels written once and the
-    rows aligned, while each x axis stays independent.
-    """
+
+def build_metric_figure(df: pd.DataFrame, field: str, title: str, unit: str, dec: int) -> go.Figure:
+    """One bar chart (one axis) for a single orbital parameter, satellites sorted by altitude."""
     df = df.sort_values("mean_alt_km")
-    fig = make_subplots(
-        rows=1, cols=3, shared_yaxes=True, horizontal_spacing=0.04,
-        subplot_titles=[m[1] for m in METRICS],
-    )
-    for col, (field, title, unit, dec) in enumerate(METRICS, start=1):
-        fig.add_trace(
-            go.Bar(
-                x=df[field], y=df["name"], orientation="h",
-                marker_color=config.COLORS["text_muted"],
-                text=df[field].map(lambda v: f"{v:,.{dec}f}"),
-                textposition="outside", cliponaxis=False,
-                textfont={"family": config.FONT_DATA, "color": config.COLORS["text"]},
-                hovertemplate=f"<b>%{{y}}</b><br>{title.split(' (')[0]}: %{{x:,.{dec}f}} {unit}<extra></extra>",
-                showlegend=False,
-            ),
-            row=1, col=col,
-        )
-        top = float(df[field].max()) if len(df) else 1.0
-        fig.update_xaxes(range=[0, max(top, UPY_LAT if col == 3 else 0) * 1.25],
-                         gridcolor=config.COLORS["border"], showticklabels=False,
-                         row=1, col=col)
-    fig.add_vline(x=UPY_LAT, row=1, col=3, line_dash="dash", line_color=config.COLORS["accent"])
-    # Label sits below the plot area: every bar crosses 21°, so any spot inside overlaps one.
-    fig.add_annotation(
-        x=UPY_LAT, xref="x3", y=0, yref="paper", yanchor="top", xanchor="left", showarrow=False,
-        text="Latitud UPY 21°",
-        font={"color": config.COLORS["accent"], "family": config.FONT_DATA, "size": 11},
-    )
-    fig.update_annotations(font={"color": config.COLORS["text_muted"], "size": 13},
-                           selector=lambda a: a.text in {m[1] for m in METRICS})
-    fig.update_layout(**config.plotly_layout(
-        height=max(280, 40 * len(df) + 110), showlegend=False,
-        margin={"l": 110, "r": 24, "t": 60, "b": 32},
+    fig = go.Figure(go.Bar(
+        x=df[field], y=df["name"], orientation="h", marker_color=BAR_COLOR,
+        text=df[field].map(lambda v: f"{v:,.{dec}f}"), textposition="outside", cliponaxis=False,
+        textfont={"family": config.FONT_DATA, "color": config.COLORS["text"]},
+        hovertemplate=f"<b>%{{y}}</b><br>{title.split(' (')[0]}: %{{x:,.{dec}f}} {unit}<extra></extra>",
     ))
-    fig.update_yaxes(tickfont={"color": config.COLORS["text"], "family": config.FONT_TEXT},
-                     gridcolor=config.COLORS["border"])
+    top = float(df[field].max()) if len(df) else 1.0
+    layout = config.plotly_layout(height=max(230, 34 * len(df) + 50), showlegend=False,
+                                  margin={"l": 78, "r": 44, "t": 8, "b": 28})
+    layout["xaxis"] = {**layout["xaxis"], "range": [0, max(top, UPY_LAT) * 1.25], "showticklabels": False}
+    layout["yaxis"] = {**layout["yaxis"], "autorange": "reversed", "showgrid": False,
+                       "tickfont": {"color": config.COLORS["text"], "family": config.FONT_TEXT}}
+    fig.update_layout(**layout)
+    if field == "inclination_deg":
+        fig.add_vline(x=UPY_LAT, line_dash="dash", line_color=config.COLORS["accent"])
+        fig.add_annotation(x=UPY_LAT, y=0, yref="paper", yanchor="top", xanchor="left", showarrow=False,
+                           text="Latitud UPY 21°",
+                           font={"color": config.COLORS["accent"], "family": config.FONT_DATA, "size": 11})
     return fig
+
+
+def build_headline(df: pd.DataFrame) -> str:
+    """Lu'um's takeaway: the ISS numbers and why inclination decides who visits the UPY."""
+    iss = df[df["name"] == "ISS"]
+    if df.empty or iss.empty:
+        return "Más alto significa más lento y más tiempo a la vista. Nuestros satélites lo demuestran."
+    r = iss.iloc[0]
+    low_incl = df.loc[df["inclination_deg"].idxmin()]
+    return (f"La ISS va a {r['mean_alt_km']:,.0f} km y da una vuelta cada {r['period_min']:.0f} min. "
+            f"Como su inclinación ({r['inclination_deg']:.1f}°) supera nuestra latitud ({UPY_LAT:.0f}°), "
+            f"cruza sobre la UPY varias veces al día; {low_incl['name']} ({low_incl['inclination_deg']:.1f}°) "
+            "apenas nos alcanza.")
 
 
 def build_explanation(df: pd.DataFrame) -> ui.Tag:
@@ -145,25 +143,26 @@ def build_facts(df: pd.DataFrame) -> ui.Tag:
 
 
 def build_glossary() -> ui.Tag:
-    """Build the static glossary."""
-    return ui.div(
-        ui.h3("Glosario"),
-        ui.tags.dl(*[x for term, d in GLOSSARY for x in (ui.tags.dt(term), ui.tags.dd(d, class_="muted"))]),
-    )
+    """Build the static glossary as a row of small cards."""
+    return ui.div(*[ui.div(ui.h4(term), ui.p(d), class_="card-panel gloss") for term, d in GLOSSARY],
+                  class_="gloss-row")
 
 
 @module.ui
 def section_ui():
+    charts = [
+        ui.div(ui.h3(title, class_="card-title"), ui.p(CAPTIONS[field], class_="card-caption"),
+               output_widget(f"chart_{field}"), class_="card-panel")
+        for field, title, _, _ in METRICS
+    ]
     return section(
-        "aprende", 4, "Aprende", "¿Por qué pasa cuando pasa?",
-        ui.div(output_widget("orbit_chart"), class_="card-panel"),
+        "aprende", 4, "Aprende", "¿Por qué pasan cuando pasan?",
+        ui.layout_columns(*charts, col_widths={"sm": 12, "lg": (4, 4, 4)}, class_="section-row"),
         ui.output_ui("facts"),
-        ui.layout_columns(
-            ui.div(ui.output_ui("explanation"), class_="card-panel"),
-            ui.div(build_glossary(), class_="card-panel"),
-            col_widths={"sm": 12, "lg": (7, 5)},
-        ),
-        narrator="luum", message="Más alto significa más lento y más tiempo a la vista. Nuestros satélites lo demuestran.",
+        build_glossary(),
+        ui.tags.details(ui.tags.summary("Leer la explicación completa"),
+                        ui.div(ui.output_ui("explanation"), class_="card-panel")),
+        narrator="luum", message=ui.output_text("headline", inline=True),
     )
 
 
@@ -174,9 +173,17 @@ def section_server(input, output, session, tick: reactive.Calc_):
         tick()
         return load_orbits()
 
-    @render_plotly
-    def orbit_chart():
-        return build_orbit_figure(orbits())
+    def _chart(field: str, title: str, unit: str, dec: int):
+        def fn():
+            return build_metric_figure(orbits(), field, title, unit, dec)
+        fn.__name__ = f"chart_{field}"  # the renderer takes its output id from the function name
+        return render_plotly(fn)
+
+    charts = [_chart(*m) for m in METRICS]  # noqa: F841 (kept referenced so they stay registered)
+
+    @render.text
+    def headline():
+        return build_headline(orbits())
 
     @render.ui
     def facts():

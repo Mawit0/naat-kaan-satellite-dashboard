@@ -191,9 +191,17 @@ def section_ui():
                 selected=list(config.ACTIVITY_LABELS), inline=True,
             ),
             ui.input_select("sat", None, [ALL]),
-            style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap;",
+            class_="filter-bar",
         ),
-        ui.div(output_widget("chart"), class_="card-panel"),
+        ui.div(
+            ui.h3("Ventanas de las próximas 48 horas", class_="card-title"),
+            ui.p("Cada barra es un paso de principio a fin; el punto marca el momento más alto. "
+                 "Los grados solo aparecen en los pasos de 45° o más.", class_="card-caption"),
+            output_widget("chart"),
+            ui.p("Azul = radio · ámbar = foto · línea verde = ahora · pasa el cursor para ver la hora exacta.",
+                 class_="card-note"),
+            class_="card-panel",
+        ),
         ui.output_ui("facts"),
         narrator="xook", message=ui.output_text("summary", inline=True),
     )

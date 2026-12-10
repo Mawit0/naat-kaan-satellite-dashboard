@@ -1,5 +1,7 @@
 """Single place for the dashboard's tunable settings: refresh, timezone, palette and fonts."""
 
+from pathlib import Path
+
 REFRESH_S = 60
 TIMEZONE = "America/Merida"
 PASS_HORIZON_H = 48
@@ -51,3 +53,7 @@ def plotly_layout(**overrides) -> dict:
     }
     layout.update(overrides)
     return layout
+
+
+# Cache-busting token for www/ assets: changes whenever any static file changes.
+ASSET_V = str(int(max(p.stat().st_mtime for p in (Path(__file__).parent / "www").rglob("*") if p.is_file())))

@@ -42,7 +42,7 @@
     }
     const last = n === STEPS.length - 1;
     card.innerHTML = `
-      <div class="tour-head"><img src="img/${s.who}.svg" alt="">
+      <div class="tour-head"><img src="img/${s.who}.svg?v=2" alt="">
         <div><div class="tour-step">PASO ${n + 1} DE ${STEPS.length}</div><strong>${s.name}</strong></div></div>
       <p class="tour-msg">${s.msg}</p>
       <div class="tour-foot">

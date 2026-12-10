@@ -25,10 +25,10 @@ app_ui = ui.page_fluid(
         ui.tags.link(rel="icon", type="image/svg+xml", href="favicon.svg"),
         ui.tags.meta(name="description", content="Pasos de satélites sobre la UPY para radio y fotografía, actualizados cada minuto."),
         ui.tags.link(rel="stylesheet", href=FONTS_URL),
-        ui.tags.link(rel="stylesheet", href="styles.css"),
+        ui.tags.link(rel="stylesheet", href=f"styles.css?v={config.ASSET_V}"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/d3@7"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/topojson-client@3"),
-        *[ui.tags.script(src=f, defer=True) for f in ("starfield.js", "globe.js", "intro.js", "tour.js", "motion.js")],
+        *[ui.tags.script(src=f"{f}?v={config.ASSET_V}", defer=True) for f in ("starfield.js", "globe.js", "intro.js", "tour.js", "motion.js")],
     ),
     ui.tags.header(
         ui.a(
@@ -49,9 +49,12 @@ app_ui = ui.page_fluid(
         ui.div(
             ui.span("UPY STAR · Observatorio satelital", class_="hero-kicker"),
             ui.h1("El cielo sobre la UPY cambia cada minuto."),
+            ui.p("Seis satélites del club, sus órbitas reales y el alcance de la UPY, en vivo. "
+                 "Arrastra el globo para girarlo.", class_="hero-sub"),
             class_="hero-text",
         ),
         globe.section_ui("globe"),
+        ui.span("Desliza para explorar ↓", class_="scroll-cue", aria_hidden="true"),
         class_="hero",
         id="inicio",
     ),

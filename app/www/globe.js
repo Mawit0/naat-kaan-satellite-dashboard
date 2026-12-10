@@ -16,7 +16,8 @@
   const ctx = canvas.getContext("2d");
 
   let land = null, data = null, W = 0, H = 0, R = 0, cx = 0, cy = 0;
-  let view = [-88, 15]; // [lon, lat] at the centre of the disc
+  const HOME = [-88, 15]; // [lon, lat] at the centre of the disc: the UPY region
+  let view = HOME.slice(), draggedAt = -1e9;
   const projection = d3.geoOrthographic().clipAngle(90);
   const path = d3.geoPath(projection, ctx);
 
@@ -29,14 +30,15 @@
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    R = Math.min(W, H) * 0.38; cy = H / 2;
-    cx = W > 900 ? W * 0.56 : W / 2; // leave room for the headline on wide screens
+    R = Math.min(W, H) * 0.42; cy = H / 2;
+    cx = W > 900 ? W * 0.6 : W / 2; // leave room for the headline on wide screens
   }
   new ResizeObserver(resize).observe(host);
 
   // Drag to spin the globe.
   d3.select(canvas).call(d3.drag().on("drag", e => {
     view = [view[0] - e.dx * 0.3, Math.max(-80, Math.min(80, view[1] + e.dy * 0.3))];
+    draggedAt = performance.now();
   }));
 
   // Screen position of a point at `r` Earth radii; z < 0 means the far side.
@@ -82,8 +84,17 @@
     ctx.restore();
   }
 
+  // Idle drift: the globe sways ±35° around the UPY (so it never leaves the view) and
+  // eases back after a drag. Paused under reduced motion.
+  function drift(t) {
+    if (reduceMotion || t - draggedAt < 4000) return;
+    const target = [HOME[0] + 35 * Math.sin(t / 26000 * 2 * Math.PI), HOME[1] + 6 * Math.sin(t / 19000 * 2 * Math.PI)];
+    view = [view[0] + (target[0] - view[0]) * 0.02, view[1] + (target[1] - view[1]) * 0.02];
+  }
+
   function frame() {
     const now = Date.now();
+    drift(performance.now());
     ctx.clearRect(0, 0, W, H);
     projection.rotate([-view[0], -view[1]]).scale(R).translate([cx, cy]);
 

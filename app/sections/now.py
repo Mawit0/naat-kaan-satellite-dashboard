@@ -103,7 +103,7 @@ def load_catalog() -> pd.DataFrame:
 def load_next_pass() -> pd.DataFrame:
     """The soonest pass starting after now(), across the whole catalog."""
     return db.query(
-        "SELECT s.name, p.kind, p.start_ts FROM passes p JOIN satellites s USING (norad_id) "
+        "SELECT s.name, p.kind, p.start_ts, p.max_el FROM passes p JOIN satellites s USING (norad_id) "
         "WHERE p.start_ts > now() ORDER BY p.start_ts LIMIT 1"
     )
 
@@ -112,7 +112,7 @@ def _kpi(value: ui.TagChild, label: ui.TagChild, extra: ui.TagChild = "") -> ui.
     return ui.div(
         ui.div(value, class_="kpi-value"),
         ui.div(label, class_="kpi-label"),
-        ui.div(extra, class_="kpi-label") if extra else "",
+        extra,
         class_="card-panel",
     )
 
@@ -123,6 +123,7 @@ def build_kpis(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.Data
         str(len(snapshot)) if len(snapshot) else "—",
         "satélites de radioaficionado sobre el horizonte"
         if len(snapshot) else "Sin lectura reciente del cielo",
+        ui.span("categoría 18 de N2YO · actualizado cada 60 s", class_="kpi-note"),
     )
 
     iss = catalog[catalog["norad_id"] == ISS_ID]
@@ -133,7 +134,8 @@ def build_kpis(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.Data
         iss_card = _kpi(
             ui.span(f"{el:.0f}°", class_="data"),
             f"ISS {horizon_label(el)}",
-            light_label(ecl),
+            ui.span(light_label(ecl), " · ", "visible si es de noche" if not ecl else "no se ve: está en la sombra",
+                    class_="kpi-note"),
         )
 
     if next_pass.empty:
@@ -144,7 +146,7 @@ def build_kpis(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.Data
         pass_card = _kpi(
             fmt_wait(row["start_ts"]),
             ui.span(row["name"], " ", ui.span(config.ACTIVITY_LABELS[kind], class_=f"tag-{kind}")),
-            fmt_local(row["start_ts"]),
+            ui.span(f"{fmt_local(row['start_ts'])} · máx. {row['max_el']:.0f}°", class_="kpi-note"),
         )
     return ui.layout_columns(overhead, iss_card, pass_card, col_widths=(4, 4, 4))
 
@@ -192,7 +194,8 @@ def build_catalog_table(catalog: pd.DataFrame) -> ui.Tag:
     if catalog.empty:
         return ui.p("Aún no hay satélites en el catálogo del club.", class_="muted")
     rows = []
-    for r in catalog.itertuples():
+    # Highest first: what you can use right now leads the table.
+    for r in catalog.sort_values("elevation", ascending=False, na_position="last").itertuples():
         tags = [ui.span(config.ACTIVITY_LABELS[a], class_=f"tag-{a}", style="margin-right:.25rem")
                 for a in r.activities]
         elev = "—" if pd.isna(r.elevation) else f"{r.elevation:.0f}°"
@@ -211,20 +214,32 @@ def build_catalog_table(catalog: pd.DataFrame) -> ui.Tag:
                   style="overflow-x:auto")
 
 
+CATALOG_NOTE = ("Ordenado por elevación: lo que puedes aprovechar ya va primero. "
+                "La iluminación indica si el Sol lo alcanza; de noche, eso es lo que permite verlo.")
+
+
 @module.ui
 def section_ui():
     return section(
         "ahora", 1, "Ahora", "¿Qué hay sobre nosotros en este momento?",
         ui.output_ui("kpis"),
-        ui.output_ui("facts"),
-        ui.div(
-            ui.h3("Objetos de radioaficionado por tipo de órbita", style="font-size:1.1rem"),
-            output_widget("orbit_chart"),
-            ui.tags.details(ui.tags.summary("¿Qué es LEO, MEO, GEO y HEO?"), ui.p(ORBIT_HELP, class_="muted")),
-            class_="card-panel", style="margin-top:1rem",
+        ui.layout_columns(
+            ui.div(
+                ui.h3("¿A qué altura están?", class_="card-title"),
+                ui.p("Objetos de radioaficionado sobre el horizonte, por tipo de órbita.", class_="card-caption"),
+                output_widget("orbit_chart"),
+                ui.p(ORBIT_HELP, class_="card-note"),
+                class_="card-panel",
+            ),
+            ui.div(
+                ui.h3("El catálogo del club, ahora", class_="card-title"),
+                ui.output_ui("catalog_table"),
+                ui.p(CATALOG_NOTE, class_="card-note"),
+                class_="card-panel",
+            ),
+            col_widths=(5, 7), class_="section-row",
         ),
-        ui.h3("El catálogo del club ahora", style="font-size:1.1rem; margin-top:1.5rem"),
-        ui.output_ui("catalog_table"),
+        ui.output_ui("facts"),
         narrator="xook", message=ui.output_text("headline", inline=True),
     )
 

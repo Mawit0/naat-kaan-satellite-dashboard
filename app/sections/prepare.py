@@ -10,7 +10,8 @@ from shinywidgets import output_widget, render_plotly
 import config
 import db
 import insights
-from sections import fact, section
+from glyphs import glyph
+from sections import section
 
 COMPASS_16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
               "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"]
@@ -95,19 +96,57 @@ def load_alt_km(norad_id: int) -> float | None:
     return None if df.empty else float(df["mean_alt_km"].iloc[0])
 
 
-def build_facts(row: pd.Series, sat: pd.Series | None, alt_km: float | None) -> ui.Tag:
-    """Ek's tips for the selected pass: how high to look (in fists) and how far the signal drifts."""
-    n = insights.fists(row["max_el"])
-    cards = [fact("ek", f"{n} puño{'s' if n > 1 else ''}",
-                  f"Así de alto llega ({row['max_el']:.0f}°): con el brazo extendido, cada puño cerrado "
-                  "cubre unos 10° del cielo. Cuenta puños desde el horizonte y ahí lo encuentras.")]
-    if sat is not None and pd.notna(sat["downlink_mhz"]) and alt_km:
-        khz = insights.doppler_max_khz(float(sat["downlink_mhz"]), alt_km)
-        cards.append(fact("ek", f"±{khz:.1f} kHz",
-                          f"se corre la señal de {float(sat['downlink_mhz']):.3f} MHz por efecto Doppler: el satélite "
-                          f"viaja a {insights.orbital_speed_km_s(alt_km):.1f} km/s. Sintoniza un poco arriba al "
-                          "inicio y baja poco a poco."))
-    return ui.div(*cards, class_="fact-row")
+def _stat(kicker: str, big: str, text: str, kind: str) -> ui.Tag:
+    return ui.div(ui.span(kicker, class_="stat-kicker"), ui.div(big, class_=f"stat-big is-{kind}"),
+                  ui.p(text, class_="stat-text"), class_="card-panel stat")
+
+
+def build_stats(row: pd.Series, sat: pd.Series | None, alt_km: float | None) -> ui.Tag:
+    """Ek's three answers for the selected pass: where to look, how high, and what you will get."""
+    kind, n = row["kind"], insights.fists(row["max_el"])
+    where = _stat("Hacia dónde", f"{compass(row['start_az'])} {row['start_az']:.0f}° → {compass(row['end_az'])} {row['end_az']:.0f}°",
+                  f"Aparece por el {compass(row['start_az'])}, alcanza su punto más alto al {compass(row['max_az'])} "
+                  f"y se pierde por el {compass(row['end_az'])}.", kind)
+    high = _stat("Qué tan alto", f"{row['max_el']:.0f}° ≈ {n} puño{'s' if n > 1 else ''}",
+                 "Con el brazo estirado, un puño cerrado tapa unos 10° de cielo: cuenta desde el horizonte.", kind)
+    if kind == "visual":
+        mag = row["mag"]
+        what = _stat("Qué verás", f"{mag:+.1f} mag" if pd.notna(mag) else "brillo n/d",
+                     "Más negativo = más brillante; a simple vista se ve hasta ~4. "
+                     f"Dura {row['duration_s'] / 60:.0f} min a la vista.", kind)
+    elif sat is not None and pd.notna(sat["downlink_mhz"]):
+        f = float(sat["downlink_mhz"])
+        drift = (f" Por efecto Doppler la señal se corre hasta ±{insights.doppler_max_khz(f, alt_km):.1f} kHz: "
+                 "sintoniza un poco arriba al inicio y baja poco a poco.") if alt_km else ""
+        what = _stat("Qué escucharás", f"{f:.3f} MHz", f"Frecuencia de bajada.{drift}", kind)
+    else:
+        what = _stat("Qué escucharás", "—", "Sin datos de transmisor para este satélite.", kind)
+    return ui.layout_columns(where, high, what, col_widths=(4, 4, 4), class_="section-row")
+
+
+def build_summary_bar(row: pd.Series) -> ui.Tag:
+    """One-line pass card: who, when (start → peak → end), how high and how bright."""
+    t = lambda ts: db.to_local(pd.Series([ts])).iloc[0].strftime("%H:%M")
+    label = "paso visible" if row["kind"] == "visual" else "paso de radio"
+    extra = f" · {row['mag']:+.1f} mag" if row["kind"] == "visual" and pd.notna(row["mag"]) else ""
+    return ui.div(
+        glyph("visual" if row["kind"] == "visual" else "radio", "", f"is-{row['kind']}"),
+        ui.div(ui.div(f"{row['name']} · {label} · {fmt_when(row['start_ts']).split(' · ')[0]}", class_="bar-title"),
+               ui.div(f"{t(row['start_ts'])} → {t(row['max_ts'])} → {t(row['end_ts'])} · "
+                      f"máx. {row['max_el']:.0f}°{extra}", class_="bar-sub data")),
+    )
+
+
+def build_best_pass(df: pd.DataFrame, now: pd.Timestamp) -> str:
+    """Ek's headline: the highest pass in the next 24 h and where to stand."""
+    soon = df[df["start_ts"] < now + pd.Timedelta(hours=24)]
+    if soon.empty:
+        return "Elige una pasada y te digo hacia dónde mirar, a qué altura y cuánto tiempo tienes."
+    b = soon.loc[soon["max_el"].idxmax()]
+    hhmm = db.to_local(pd.Series([b["start_ts"]])).iloc[0].strftime("%H:%M")
+    return (f"El mejor paso de las próximas 24 h: {b['name']} a las {hhmm}. Sale por el {compass(b['start_az'])}, "
+            f"sube a {b['max_el']:.0f}° y se pierde por el {compass(b['end_az'])}. "
+            f"Llega 5 minutos antes y mira al {compass(b['start_az'])}.")
 
 
 def effective_track(row: pd.Series, track: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
@@ -189,6 +228,12 @@ def build_sky_figure(row: pd.Series, track: pd.DataFrame, current: pd.Series | N
     return fig
 
 
+def _alpha(hex_color: str, a: float) -> str:
+    """'#RRGGBB' → 'rgba(r,g,b,a)' for translucent fills."""
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{a})"
+
+
 def build_elevation_figure(row: pd.Series, track: pd.DataFrame, now: pd.Timestamp,
                            in_progress: bool) -> go.Figure:
     """Build the elevation-vs-local-time line chart with the max point and 'ahora' line."""
@@ -200,6 +245,7 @@ def build_elevation_figure(row: pd.Series, track: pd.DataFrame, now: pd.Timestam
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=x, y=track["elevation"], mode="lines", line={"color": color, "width": 2},
+        fill="tozeroy", fillcolor=_alpha(color, .16),
         showlegend=False, hovertemplate="%{x|%H:%M:%S}<br>Elevación %{y:.0f}°<extra></extra>"))
     fig.add_trace(go.Scatter(
         x=[x[peak]], y=[track["elevation"][peak]], mode="markers+text",
@@ -207,6 +253,9 @@ def build_elevation_figure(row: pd.Series, track: pd.DataFrame, now: pd.Timestam
         textfont={"color": config.COLORS["text"], "size": 12},
         marker={"size": 10, "color": color, "line": {"color": config.COLORS["text"], "width": 1}},
         showlegend=False, hovertemplate="Máxima %{y:.0f}° a las %{x|%H:%M:%S}<extra></extra>"))
+    fig.add_hline(y=10, line={"color": config.COLORS["text_muted"], "width": 1, "dash": "dash"},
+                  annotation_text="mínimo útil 10°", annotation_position="top right",
+                  annotation_font={"color": config.COLORS["text_muted"], "size": 11, "family": config.FONT_DATA})
     if in_progress:
         now_local = now.tz_convert(config.TIMEZONE).tz_localize(None)
         fig.add_trace(go.Scatter(
@@ -281,26 +330,29 @@ def _visual_details(row: pd.Series) -> list[ui.Tag]:
 @module.ui
 def section_ui():
     return section(
-        "preparate", 3, "Prepárate", "¿Hacia dónde apunto y cuánto dura?",
-        ui.input_select("pass_select", "Elige un paso", choices={}, width="100%"),
+        "preparate", 3, "Prepárate", "¿Hacia dónde miro y con qué?",
+        ui.input_select("pass_select", "Elige un paso", choices={}, width="420px"),
+        ui.div(ui.output_ui("summary_bar"), ui.output_ui("countdown"), class_="card-panel pass-bar"),
         ui.layout_columns(
             ui.div(
+                ui.h3("Tu cielo, visto desde abajo", class_="card-title"),
+                ui.p("El centro es el punto sobre tu cabeza; el borde, el horizonte. "
+                     "Los anillos marcan 60° y 30°.", class_="card-caption"),
                 output_widget("sky_plot"),
-                ui.tags.details(
-                    ui.tags.summary("¿Cómo se lee?"),
-                    ui.p("Vista del cielo desde la UPY: el centro es el cenit (90°), el borde es el "
-                         "horizonte (0°) y los anillos marcan 60° y 30° de elevación.", class_="muted"),
-                ),
                 class_="card-panel",
             ),
             ui.div(
-                ui.div(ui.output_ui("details"), ui.output_ui("countdown"), class_="card-panel"),
-                ui.output_ui("facts"),
+                ui.h3("Qué tan alto sube, minuto a minuto", class_="card-title"),
+                ui.p("Arriba de 10° ya libra árboles y edificios; arriba de 45° es un gran paso.",
+                     class_="card-caption"),
+                output_widget("elev_plot"),
+                class_="card-panel",
             ),
-            col_widths=(7, 5),
+            col_widths=(5, 7), class_="section-row",
         ),
-        ui.div(output_widget("elev_plot"), class_="card-panel", style="margin-top: 1rem;"),
-        narrator="ek", message="Elige una pasada y te digo hacia dónde mirar, a qué altura y cuánto tiempo tienes.",
+        ui.output_ui("stats"),
+        ui.tags.details(ui.tags.summary("Ficha técnica del paso"), ui.div(ui.output_ui("details"), class_="card-panel")),
+        narrator="ek", message=ui.output_text("best", inline=True),
     )
 
 
@@ -372,13 +424,22 @@ def section_server(input, output, session, tick: reactive.Calc_):
         sat = load_satellite(row["norad_id"]) if row["kind"] == "radio" else None
         return build_details(row, sat, current())
 
+    @render.text
+    def best():
+        return build_best_pass(passes(), pd.Timestamp(tick()))
+
     @render.ui
-    def facts():
+    def summary_bar():
+        row = selected()
+        return ui.p("No hay pasos próximos.", class_="muted") if row is None else build_summary_bar(row)
+
+    @render.ui
+    def stats():
         row = selected()
         if row is None:
             return ui.div()
         sat = load_satellite(row["norad_id"]) if row["kind"] == "radio" else None
-        return build_facts(row, sat, load_alt_km(row["norad_id"]))
+        return build_stats(row, sat, load_alt_km(row["norad_id"]))
 
     @render.ui
     def countdown():
@@ -388,5 +449,7 @@ def section_server(input, output, session, tick: reactive.Calc_):
         if row is None:
             return ui.div()
         now = pd.Timestamp(datetime.now(timezone.utc))
-        return ui.p(countdown_text(row["start_ts"], row["end_ts"], now), class_="data",
-                    style="font-size: 1.4rem; margin: .75rem 0 0;")
+        text = countdown_text(row["start_ts"], row["end_ts"], now)
+        label, _, value = text.partition(" en ") if " en " in text else (text, "", "")
+        return ui.div(ui.span(label.lower(), class_="countdown-label"),
+                      ui.span(value or "", class_=f"countdown-value is-{row['kind']}"), class_="countdown")
