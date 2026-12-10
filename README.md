@@ -8,14 +8,14 @@
 
 *Na'at Ka'an* significa "entender el cielo" en maya yucateco.
 
-[![Panel en línea](https://img.shields.io/badge/panel-en%20l%C3%ADnea-10B981)](https://designers-agreed-consultation-lesson.trycloudflare.com)
+[![Panel en línea](https://img.shields.io/badge/panel-en%20l%C3%ADnea-10B981)](https://rid-garden-associates-probably.trycloudflare.com)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Shiny](https://img.shields.io/badge/Shiny%20for%20Python-1.9-75AADB)
 ![Airflow](https://img.shields.io/badge/Apache%20Airflow-3.4-017CEE?logo=apacheairflow&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker%20Compose-2496ED?logo=docker&logoColor=white)
 
-**[Abrir el panel en línea →](https://designers-agreed-consultation-lesson.trycloudflare.com)**
+**[Abrir el panel en línea →](https://rid-garden-associates-probably.trycloudflare.com)**
 
 <img src="docs/img/hero.jpg" alt="Inicio del panel: globo terrestre en vivo con los seis satélites de estudio y la UPY marcada en Yucatán" width="900">
 
