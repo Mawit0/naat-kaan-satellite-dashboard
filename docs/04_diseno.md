@@ -1,6 +1,6 @@
 # 04 · Diseño visual y narrativo
 
-**Versión:** 2.0 (09-dic-2026) · rediseño "UPY STAR". La versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §8).
+**Versión:** 2.1 (09-dic-2026) · rediseño "UPY STAR". La versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §11).
 
 ## 1. Estructura narrativa
 El panel es **una sola página con scroll** (no pestañas): las pestañas rompen el orden del relato. Una barra fija permite saltar entre secciones. Cada sección abre con su **conclusión en una frase**, dicha por una mascota narradora, y después muestra la evidencia.
@@ -91,23 +91,43 @@ Validada con el verificador del skill *dataviz* en modo oscuro: radio vs foto Δ
   - datos atrasados, que reemplaza a ⚠.
 
   Siempre van con texto; el significado nunca depende solo del color.
+- **Datos curiosos de las mascotas:** dos tarjetas por sección con una cifra grande y una frase que la traduce a algo cotidiano (ver §8).
 - **Menos texto:** una frase por sección (la del narrador). Las explicaciones largas se pliegan ("¿Qué es LEO, MEO, GEO y HEO?", "¿Cómo se lee?").
 - **Etiquetas de actividad:** pastillas con contorno del color de la serie.
 
-## 8. Movimiento
+## 8. Datos curiosos (hallazgos)
+Cada cifra sale de los datos reales y se recalcula con cada refresco (`app/insights.py`, funciones puras con autoverificación). Su papel en el relato es traducir el dato técnico a una experiencia: años, puños, amaneceres, kilómetros.
+
+| Sección | Mascota | Dato | Cómo se calcula | Para qué sirve |
+|---|---|---|---|---|
+| Ahora | Xook | Edad del objeto más antiguo sobre la UPY (p. ej. OSCAR 6, 54 años) | Fecha de lanzamiento mínima en `above_snapshot` | Asombro: hay satélites de 1972 que siguen pasando |
+| Ahora | Xook | Cuántos satélites del club reciben luz del Sol | `eclipsed` de la última posición | Liga iluminación con visibilidad y con la inferencia de AO-91 |
+| Ventanas | Xook | Pasadas de la ISS visibles a simple vista vs. totales | Pasos `visual` / todos los de la ISS | Explica por qué hay pocas oportunidades de foto |
+| Ventanas | Xook | Satélite con más ventanas en 48 h | Conteo de pasos por satélite | Recomendación para principiantes |
+| Prepárate | Ek' | Elevación máxima en "puños" | elevación ÷ 10° | Convierte grados en un gesto para apuntar sin instrumentos |
+| Prepárate | Ek' | Corrimiento Doppler máximo (kHz) | f · v / c, con v = √(μ / (R + h)) | Consejo práctico de sintonía para radio |
+| Aprende | Lu'um | Km recorridos desde que se abrió la página (contador en vivo) | Velocidad orbital × tiempo | Hace tangible la velocidad orbital |
+| Aprende | Lu'um | Amaneceres al día | 1 440 ÷ periodo | Consecuencia cotidiana del periodo orbital |
+
+## 9. Movimiento
 | Elemento | Qué hace | Accesibilidad |
 |---|---|---|
 | Animación de entrada (`intro.js`) | ~3.5 s: tres órbitas se dibujan alrededor del Caracol y aparece "UPY STAR" | Una vez por navegador; se salta con clic o Esc; desactivada con "reducir movimiento" |
 | Tour guiado (`tour.js`) | 6 pasos narrados por las mascotas la primera visita | "Saltar tour", Esc, flecha →; botón "Repetir tour" |
 | Fondo estrellado (`starfield.js`) | 3 capas de estrellas a 8/16/32 px por minuto con titileo | Estático con "reducir movimiento" |
 | Globo (`globe.js`) | Satélites en tiempo real, pulso de la UPY | Redibuja 1 vez por segundo con "reducir movimiento" |
+| Mascotas (`motion.js`) | Flotan suavemente; cuando cambia su frase, el avatar hace un gesto y la burbuja aparece | Sin animación con "reducir movimiento" |
+| Entrada al hacer scroll | Cada bloque sube y aparece la primera vez que entra en pantalla | Todo visible de inmediato con "reducir movimiento" |
+| Refresco suave | Se desactiva el atenuado de Shiny; solo lo que cambió hace una transición corta y las cifras cuentan del valor anterior al nuevo | Cambio directo con "reducir movimiento" |
 
-## 9. Reglas de los gráficos
+**Por qué el refresco suave:** con datos que cambian cada minuto, un parpadeo de toda la página llama la atención sobre el mecanismo y no sobre el dato. La transición indica *qué* cambió sin interrumpir la lectura.
+
+## 10. Reglas de los gráficos
 - Las identidades (radio/foto) llevan siempre **leyenda o etiqueta directa**, no solo color.
 - Tooltip al pasar el cursor en todos los gráficos.
 - Un eje por gráfico; magnitudes distintas van en gráficos separados.
 - Rejilla y ejes recesivos; las etiquetas usan los colores de texto, no el de la serie.
 - Las horas siempre se muestran en hora local de Mérida.
 
-## 10. Proceso
+## 11. Proceso
 El rediseño se prototipó en Figma: fundamentos (variables, estilos, componentes), panel principal, ficha de cada gráfica, tour guiado y contraste contra los requisitos. Se compararon cinco direcciones de logo y cuatro de hero (cúpula del cielo, reloj orbital, cascada de radio y globo en vivo). Se eligieron El Caracol y el globo en vivo.
