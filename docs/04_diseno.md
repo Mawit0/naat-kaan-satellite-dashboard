@@ -1,6 +1,6 @@
 # 04 · Diseño visual y narrativo
 
-**Versión:** 2.1 (09-dic-2026) · rediseño "UPY STAR". La versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §11).
+**Versión:** 3.0 (09-dic-2026) · consola Na'at Ka'an (ver §12). La versión 2.1 se llamaba "UPY STAR"; la versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §11).
 
 ## 1. Estructura narrativa
 El panel es **una sola página con scroll** (no pestañas): las pestañas rompen el orden del relato. Una barra fija permite saltar entre secciones. Cada sección abre con su **conclusión en una frase**, dicha por una mascota narradora, y después muestra la evidencia.
@@ -13,8 +13,8 @@ El panel es **una sola página con scroll** (no pestañas): las pestañas rompen
 | 3 | **Prepárate** | Resolución / llamada a la acción | ¿Hacia dónde apunto y cuánto dura? | Ek' |
 | 4 | **Aprende** | Cierre / profundización | ¿Por qué pasa cuando pasa? | Lu'um |
 
-## 2. Identidad: UPY STAR
-- **Nombre:** UPY STAR · Observatorio satelital del Club de Radioastronomía UPY.
+## 2. Identidad: Na'at Ka'an
+- **Nombre:** Na'at Ka'an ("entender el cielo" en maya yucateco) · Observatorio satelital del Club de Radioastronomía UPY. Sustituye a "UPY STAR" para ligar la marca al logo maya y a las mascotas; la UPY se menciona como institución, no en el nombre. Conviene que un hablante de maya confirme la escritura.
 - **Logo:** El Caracol de Chichén Itzá, observatorio astronómico maya, dentro de un círculo nocturno con una órbita moderna y un satélite. Une la astronomía maya con la observación satelital del club; funciona como insignia (al estilo del emblema de la NASA) y a 16 px como favicon.
 - **Mascotas** (nombres en maya yucateco):
   - **Xook** ("contar, leer, estudiar"): un CubeSat; narra Ahora y Ventanas.
@@ -78,7 +78,7 @@ Validada con el verificador del skill *dataviz* en modo oscuro: radio vs foto Δ
 ## 6. Tipografía
 | Uso | Fuente | Razón |
 |---|---|---|
-| Marca "UPY STAR" | **Michroma** | Extendida y geométrica, de aire aeroespacial |
+| Marca "Na'at Ka'an" | **Michroma** | Extendida y geométrica, de aire aeroespacial |
 | Titulares y cifras grandes | **Syne** ExtraBold | Mucha personalidad en tamaños grandes |
 | Texto | **Space Grotesk** | Legible, con un toque técnico |
 | Cifras, frecuencias, horas | **JetBrains Mono** | Las cifras tabulares no "bailan" al actualizarse cada minuto |
@@ -112,7 +112,7 @@ Cada cifra sale de los datos reales y se recalcula con cada refresco (`app/insig
 ## 9. Movimiento
 | Elemento | Qué hace | Accesibilidad |
 |---|---|---|
-| Animación de entrada (`intro.js`) | ~3.5 s: tres órbitas se dibujan alrededor del Caracol y aparece "UPY STAR" | Una vez por navegador; se salta con clic o Esc; desactivada con "reducir movimiento" |
+| Animación de entrada (`intro.js`) | ~6 s: tres órbitas se dibujan alrededor del Caracol y aparece "NA'AT KA'AN" | En cada carga de la página; se salta con clic o Esc; desactivada con "reducir movimiento" |
 | Tour guiado (`tour.js`) | 6 pasos narrados por las mascotas la primera visita | "Saltar tour", Esc, flecha →; botón "Repetir tour" |
 | Fondo estrellado (`starfield.js`) | 3 capas de estrellas a 8/16/32 px por minuto con titileo | Estático con "reducir movimiento" |
 | Globo (`globe.js`) | Satélites en tiempo real, pulso de la UPY | Redibuja 1 vez por segundo con "reducir movimiento" |
@@ -131,3 +131,20 @@ Cada cifra sale de los datos reales y se recalcula con cada refresco (`app/insig
 
 ## 11. Proceso
 El rediseño se prototipó en Figma: fundamentos (variables, estilos, componentes), panel principal, ficha de cada gráfica, tour guiado y contraste contra los requisitos. Se compararon cinco direcciones de logo y cuatro de hero (cúpula del cielo, reloj orbital, cascada de radio y globo en vivo). Se eligieron El Caracol y el globo en vivo.
+
+## 12. Consola Na'at Ka'an (v3.0)
+**Por qué:** la versión 2.1 tenía demasiado texto; la revisión pidió que las gráficas fueran las protagonistas, "como el panel de un astronauta".
+
+| Sección | Gráfica protagonista | Apoyo |
+|---|---|---|
+| Ahora | **Radar del cielo**: cada satélite en su azimut y elevación reales; centro = cenit, anillo exterior = bajo el horizonte con su próxima llegada; relleno = iluminado | Columna con 3 lecturas (sobre el horizonte, ISS, próximo paso) y barras de régimen orbital |
+| Ventanas | **Franja por hora** (pasos por hora, apilados radio/foto) alineada sobre el Gantt de 48 h | Filtros en una barra |
+| Prepárate | **Cielo visto desde abajo** + **elevación minuto a minuto** | Barra del paso con cuenta regresiva y 3 lecturas (dónde, qué tan alto, qué verás/escucharás) |
+| Aprende | **Curva de Kepler** (altitud vs periodo, T² ∝ a³) + **bandas de latitud** (quién alcanza los 21° N de la UPY) | Ambas líneas de referencia en naranja para destacar sobre los datos azules |
+
+- **Lecturas en lugar de párrafos:** cada dato curioso es una lectura con número grande; la explicación de la mascota aparece al pasar el cursor o con el teclado (foco).
+- **Detalle plegado:** catálogo, glosario, ficha técnica y explicación larga van en bloques desplegables.
+- **Idioma:** la interfaz está en inglés; los valores del catálogo que vienen en español de la base se traducen al mostrarse (`config.en`).
+- **Redacción:** el club no tiene satélites propios; el panel habla de *los seis satélites que estudia el club*.
+- **Globo:** etiqueta de la UPY con coordenadas (21.03° N · 89.75° W).
+- **Móvil (≤ 900 px):** todo en una columna, sin scroll horizontal; menú como fila deslizable; mensaje de la mascota bajo el avatar; se ocultan el botón del tour y el barrido del radar.

@@ -13,8 +13,9 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 | 07-dic | 3 | Arquitectura de datos y diseño visual (paleta validada para daltonismo) |
 | 08-dic | 4 | Pipeline: Docker Compose, esquema SQL, paquete de ingesta con pruebas y 3 DAGs |
 | 08-dic | 5 | Panel Shiny: esqueleto común y cuatro secciones desarrolladas en paralelo |
-| 08–09-dic | 5b | Rediseño "UPY STAR" prototipado en Figma: logo El Caracol, mascotas narradoras, globo en vivo, intro y tour guiado |
+| 08–09-dic | 5b | Rediseño (entonces "UPY STAR") prototipado en Figma: logo El Caracol, mascotas narradoras, globo en vivo, intro y tour guiado |
 | 09-dic | 6 | Publicación en línea con un túnel de Cloudflare desde el servidor local con Docker |
+| 09-dic | 6b | Consola Na'at Ka'an: gráficas protagonistas (radar, franja por hora, Kepler, bandas de latitud), interfaz en inglés y vista móvil |
 | 10-dic | 7 | Cierre y entrega *(pendiente)* |
 
 ## 3. Decisiones clave y su evaluación
@@ -32,6 +33,7 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 | D9 | Rediseño completo a un día de la entrega, prototipado en Figma | Mantener el diseño 1.0 y solo pulir | **Sí, con costo.** El prototipo permitió comparar 5 logos y 4 héroes antes de programar, y el resultado comunica mucho más con menos texto. El costo fue tiempo que se restó al despliegue. |
 | D10 | Hero con globo terrestre en vivo calculado desde el TLE | Planeta ASCII; cúpula del cielo; reloj orbital | **Sí.** Es lo más atractivo del panel y no gasta llamadas a la API. Roza la exclusión "mapa con puntos", así que se diseñó para responder una pregunta (quién está al alcance de la UPY) y se justifica en `04_diseno.md`. |
 | D11 | Publicar con un túnel de Cloudflare | VM en la nube (AWS, Google Cloud, Azure, DigitalOcean) | **Suficiente para la entrega.** Gratis, sin cuenta y sin cambiar código, pero depende de que el equipo local esté encendido y la URL cambia si el túnel se reinicia. |
+| D12 | Gráficas protagonistas y texto en lecturas cortas | Párrafos narrados por las mascotas (v2.1) | **Sí.** El socio responde de un vistazo; la explicación sigue disponible al pasar el cursor. |
 
 ## 4. Cambios de rumbo (lo que el plan no anticipó)
 

@@ -1,4 +1,6 @@
-# UPY STAR — Observatorio satelital del Club de Radioastronomía UPY
+# Na'at Ka'an — Observatorio satelital del Club de Radioastronomía UPY
+
+*Na'at Ka'an* significa "entender el cielo" en maya yucateco. El texto del panel está en inglés; la documentación, en español.
 
 Panel dinámico en Shiny for Python que usa la API de [N2YO](https://www.n2yo.com/api/) para planear sesiones de radio-recepción y fotografía satelital. Airflow orquesta la ingesta y los datos se actualizan cada 60 segundos.
 
@@ -39,6 +41,6 @@ caffeinate -dimsu cloudflared tunnel --url http://localhost:8000   # imprime la 
 | [01 · Requerimientos](docs/01_requerimientos.md) | Público, preguntas y requerimientos |
 | [02 · Objetivos](docs/02_objetivos.md) | Objetivo general y específicos |
 | [03 · Arquitectura](docs/03_arquitectura.md) | Componentes, modelo de datos y DAGs |
-| [04 · Diseño](docs/04_diseno.md) | Narrativa, identidad UPY STAR, paleta y movimiento |
+| [04 · Diseño](docs/04_diseno.md) | Narrativa, identidad Na'at Ka'an, consola, paleta y movimiento |
 | [05 · Memoria](docs/05_memoria.md) | Análisis retrospectivo de decisiones |
 | [06 · Anexo IA](docs/06_anexo_ia.md) | Uso de inteligencia artificial |
