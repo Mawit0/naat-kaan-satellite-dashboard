@@ -10,6 +10,20 @@ NARRATORS = {
 }
 
 
+def fact(narrator: str, big: ui.TagChild, text: ui.TagChild) -> ui.Tag:
+    """A mascot's data-driven fact: a big number and one sentence that explains it."""
+    name, img = NARRATORS[narrator]
+    return ui.div(
+        ui.img(src=img, alt="", class_="fact-avatar"),
+        ui.div(
+            ui.span(f"Dato de {name}", class_="fact-kicker"),
+            ui.div(big, class_="fact-big"),
+            ui.p(text, class_="fact-text"),
+        ),
+        class_="fact",
+    )
+
+
 def section(anchor: str, number: int, title: str, question: str, *children,
             narrator: str = "xook", message: ui.TagChild = "") -> ui.Tag:
     """Wrap a section's content with the shared numbered header and its narrator.

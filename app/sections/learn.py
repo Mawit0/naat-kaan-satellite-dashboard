@@ -8,7 +8,8 @@ from shinywidgets import output_widget, render_plotly
 
 import config
 import db
-from sections import section
+import insights
+from sections import fact, section
 
 UPY_LAT = 21.03
 
@@ -125,6 +126,24 @@ def build_explanation(df: pd.DataFrame) -> ui.Tag:
     )
 
 
+def build_facts(df: pd.DataFrame) -> ui.Tag:
+    """Lu'um's facts: a live distance counter for the lowest satellite and its sunrises per day."""
+    if df.empty:
+        return ui.div()
+    low = df.iloc[0]  # df is sorted by altitude
+    speed = insights.orbital_speed_km_s(low["mean_alt_km"])
+    laps = 1440 / low["period_min"]
+    return ui.div(
+        fact("luum", ui.span(ui.span("0", class_="live-km", data_kms=f"{speed:.3f}"), " km"),
+             f"ha recorrido {low['name']} desde que abriste esta página: va a {speed:.1f} km/s, "
+             f"unas {speed * 3600:,.0f} km/h."),
+        fact("luum", f"{laps:.1f} amaneceres",
+             f"ve {low['name']} cada día: da una vuelta a la Tierra cada {low['period_min']:.0f} minutos, "
+             f"así que pasa del día a la noche unas {laps:.0f} veces cada 24 horas."),
+        class_="fact-row",
+    )
+
+
 def build_glossary() -> ui.Tag:
     """Build the static glossary."""
     return ui.div(
@@ -138,6 +157,7 @@ def section_ui():
     return section(
         "aprende", 4, "Aprende", "¿Por qué pasa cuando pasa?",
         ui.div(output_widget("orbit_chart"), class_="card-panel"),
+        ui.output_ui("facts"),
         ui.layout_columns(
             ui.div(ui.output_ui("explanation"), class_="card-panel"),
             ui.div(build_glossary(), class_="card-panel"),
@@ -157,6 +177,10 @@ def section_server(input, output, session, tick: reactive.Calc_):
     @render_plotly
     def orbit_chart():
         return build_orbit_figure(orbits())
+
+    @render.ui
+    def facts():
+        return build_facts(orbits())
 
     @render.ui
     def explanation():

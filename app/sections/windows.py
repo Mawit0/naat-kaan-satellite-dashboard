@@ -7,7 +7,8 @@ from shinywidgets import output_widget, render_plotly
 
 import config
 import db
-from sections import section
+import insights
+from sections import fact, section
 
 ALL = "Todos"
 _DAYS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -161,6 +162,24 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_facts(df: pd.DataFrame) -> ui.Tag:
+    """Xook's facts about the next 48 h: why so few ISS passes are visible, and the busiest satellite."""
+    cards = []
+    share = insights.visibility_share(df)
+    if share:
+        seen, total = share
+        cards.append(fact("xook", f"{seen} de {total}",
+                          "pasadas de la ISS se pueden ver a simple vista. Las demás ocurren de día o con la "
+                          "estación en la sombra de la Tierra: para verla hace falta cielo oscuro y satélite iluminado."))
+    top = insights.busiest(df)
+    if top:
+        name, n = top
+        cards.append(fact("xook", f"{n} ventanas",
+                          f"tiene {name} en las próximas {config.PASS_HORIZON_H} h, el que más visita la UPY. "
+                          "Si es tu primera vez con la radio, es el más fácil de encontrar."))
+    return ui.div(*cards, class_="fact-row") if cards else ui.div()
+
+
 @module.ui
 def section_ui():
     return section(
@@ -175,6 +194,7 @@ def section_ui():
             style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap;",
         ),
         ui.div(output_widget("chart"), class_="card-panel"),
+        ui.output_ui("facts"),
         narrator="xook", message=ui.output_text("summary", inline=True),
     )
 
@@ -200,6 +220,10 @@ def section_server(input, output, session, tick: reactive.Calc_):
     @render.text
     def summary():
         return build_summary(filtered())
+
+    @render.ui
+    def facts():
+        return build_facts(passes())
 
     @render_plotly
     def chart():

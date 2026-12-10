@@ -9,7 +9,8 @@ from shinywidgets import output_widget, render_plotly
 
 import config
 import db
-from sections import section
+import insights
+from sections import fact, section
 
 COMPASS_16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
               "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"]
@@ -85,6 +86,28 @@ def load_satellite(norad_id: int) -> pd.Series | None:
     """Load the catalog row of a satellite, or None."""
     df = db.query("SELECT * FROM satellites WHERE norad_id = %s", (int(norad_id),))
     return None if df.empty else df.iloc[0]
+
+
+def load_alt_km(norad_id: int) -> float | None:
+    """Mean altitude from the latest TLE, or None."""
+    df = db.query("SELECT mean_alt_km FROM tle WHERE norad_id = %s ORDER BY fetched_at DESC LIMIT 1",
+                  (int(norad_id),))
+    return None if df.empty else float(df["mean_alt_km"].iloc[0])
+
+
+def build_facts(row: pd.Series, sat: pd.Series | None, alt_km: float | None) -> ui.Tag:
+    """Ek's tips for the selected pass: how high to look (in fists) and how far the signal drifts."""
+    n = insights.fists(row["max_el"])
+    cards = [fact("ek", f"{n} puño{'s' if n > 1 else ''}",
+                  f"Así de alto llega ({row['max_el']:.0f}°): con el brazo extendido, cada puño cerrado "
+                  "cubre unos 10° del cielo. Cuenta puños desde el horizonte y ahí lo encuentras.")]
+    if sat is not None and pd.notna(sat["downlink_mhz"]) and alt_km:
+        khz = insights.doppler_max_khz(float(sat["downlink_mhz"]), alt_km)
+        cards.append(fact("ek", f"±{khz:.1f} kHz",
+                          f"se corre la señal de {float(sat['downlink_mhz']):.3f} MHz por efecto Doppler: el satélite "
+                          f"viaja a {insights.orbital_speed_km_s(alt_km):.1f} km/s. Sintoniza un poco arriba al "
+                          "inicio y baja poco a poco."))
+    return ui.div(*cards, class_="fact-row")
 
 
 def effective_track(row: pd.Series, track: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
@@ -271,9 +294,8 @@ def section_ui():
                 class_="card-panel",
             ),
             ui.div(
-                ui.output_ui("details"),
-                ui.output_ui("countdown"),
-                class_="card-panel",
+                ui.div(ui.output_ui("details"), ui.output_ui("countdown"), class_="card-panel"),
+                ui.output_ui("facts"),
             ),
             col_widths=(7, 5),
         ),
@@ -349,6 +371,14 @@ def section_server(input, output, session, tick: reactive.Calc_):
             return ui.p("No hay pasos próximos. Vuelve en unos minutos.", class_="muted")
         sat = load_satellite(row["norad_id"]) if row["kind"] == "radio" else None
         return build_details(row, sat, current())
+
+    @render.ui
+    def facts():
+        row = selected()
+        if row is None:
+            return ui.div()
+        sat = load_satellite(row["norad_id"]) if row["kind"] == "radio" else None
+        return build_facts(row, sat, load_alt_km(row["norad_id"]))
 
     @render.ui
     def countdown():

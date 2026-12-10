@@ -172,3 +172,33 @@ details p { font-size: .9rem; margin: .5rem 0 0; }
   html { scroll-behavior: auto; }
   .intro * { animation: none !important; stroke-dashoffset: 0 !important; }
 }
+
+/* Mascot facts (sections/__init__.py: fact) */
+.fact-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.fact {
+  display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.2rem;
+  background: linear-gradient(135deg, rgba(14, 165, 233, .08), rgba(14, 19, 31, .9) 60%);
+  border: 1px solid rgba(14, 165, 233, .25); border-radius: 16px;
+}
+.fact-avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(14, 165, 233, .35); animation: float 5s ease-in-out infinite; }
+.fact-kicker { font-family: var(--font-data); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--radio); }
+.fact-big { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.1; margin: .15rem 0 .3rem; font-variant-numeric: tabular-nums; }
+.fact-text { margin: 0; color: var(--text-muted); font-size: .95rem; line-height: 1.45; }
+
+/* Motion (www/motion.js) */
+.narrator-avatar { animation: float 6s ease-in-out infinite; }
+.narrator.talking .narrator-avatar { animation: talk .6s ease, float 6s ease-in-out .6s infinite; }
+.narrator.talking .narrator-msg { animation: bubble .5s ease; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+@keyframes talk { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.08) rotate(4deg); } 60% { transform: scale(.97) rotate(-3deg); } }
+@keyframes bubble { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+.updated { animation: refresh .6s ease; }
+@keyframes refresh { from { opacity: .55; } to { opacity: 1; } }
+.recalculating { opacity: 1 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fact-avatar, .narrator-avatar, .narrator.talking *, .updated { animation: none !important; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

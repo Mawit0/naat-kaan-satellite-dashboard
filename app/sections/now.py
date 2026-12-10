@@ -7,8 +7,9 @@ from shinywidgets import output_widget, render_plotly
 
 import config
 import db
+import insights
 from glyphs import glyph
-from sections import section
+from sections import fact, section
 
 ISS_ID = 25544
 ORBIT_ORDER = ["LEO", "MEO", "GEO", "HEO"]
@@ -78,7 +79,7 @@ def status_note(note: object, eclipsed: object) -> str:
 def load_snapshot() -> pd.DataFrame:
     """Objects in the most recent ``above_snapshot``, with their orbit class."""
     return db.query(
-        "SELECT norad_id, name, orbit_class FROM above_snapshot "
+        "SELECT norad_id, name, orbit_class, launch_date FROM above_snapshot "
         "WHERE fetched_at = (SELECT max(fetched_at) FROM above_snapshot)"
     )
 
@@ -148,6 +149,23 @@ def build_kpis(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.Data
     return ui.layout_columns(overhead, iss_card, pass_card, col_widths=(4, 4, 4))
 
 
+def build_facts(snapshot: pd.DataFrame, catalog: pd.DataFrame) -> ui.Tag:
+    """Xook's two facts: the oldest object overhead and how much of the catalog is sunlit."""
+    cards = []
+    oldest = insights.oldest_overhead(snapshot, pd.Timestamp.now(tz=config.TIMEZONE))
+    if oldest:
+        name, year, age = oldest
+        cards.append(fact("xook", f"{age} años", f"{name}, lanzado en {year}, está sobre la UPY ahora mismo: "
+                          "es el objeto de radioaficionado más antiguo a la vista y sigue en órbita."))
+    known = catalog.dropna(subset=["eclipsed"])
+    if len(known):
+        lit = int((~known["eclipsed"].astype(bool)).sum())
+        cards.append(fact("xook", f"{lit} de {len(known)}",
+                          "satélites del club reciben luz del Sol en este momento. Sin Sol no se ven, "
+                          "y algunos, como AO-91, ni siquiera transmiten."))
+    return ui.div(*cards, class_="fact-row") if cards else ui.div()
+
+
 def build_orbit_chart(snapshot: pd.DataFrame) -> go.Figure:
     """Horizontal bars with the object count per orbit class (zero classes shown as 0)."""
     counts = snapshot["orbit_class"].value_counts() if len(snapshot) else pd.Series(dtype=int)
@@ -198,6 +216,7 @@ def section_ui():
     return section(
         "ahora", 1, "Ahora", "¿Qué hay sobre nosotros en este momento?",
         ui.output_ui("kpis"),
+        ui.output_ui("facts"),
         ui.div(
             ui.h3("Objetos de radioaficionado por tipo de órbita", style="font-size:1.1rem"),
             output_widget("orbit_chart"),
@@ -234,6 +253,10 @@ def section_server(input, output, session, tick: reactive.Calc_):
     @render.ui
     def kpis():
         return build_kpis(snapshot(), catalog(), next_pass())
+
+    @render.ui
+    def facts():
+        return build_facts(snapshot(), catalog())
 
     @render_plotly
     def orbit_chart():

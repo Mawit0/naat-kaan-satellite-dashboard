@@ -18,6 +18,8 @@ FONTS_URL = (
 )
 
 app_ui = ui.page_fluid(
+    # Refreshes ease in (www/motion.js) instead of dimming every output for a second.
+    ui.busy_indicators.use(spinners=False, pulse=False, fade=False),
     ui.head_content(
         ui.tags.title("UPY STAR · Observatorio satelital del Club de Radioastronomía UPY"),
         ui.tags.link(rel="icon", type="image/svg+xml", href="favicon.svg"),
@@ -26,7 +28,7 @@ app_ui = ui.page_fluid(
         ui.tags.link(rel="stylesheet", href="styles.css"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/d3@7"),
         ui.tags.script(src="https://cdn.jsdelivr.net/npm/topojson-client@3"),
-        *[ui.tags.script(src=f, defer=True) for f in ("starfield.js", "globe.js", "intro.js", "tour.js")],
+        *[ui.tags.script(src=f, defer=True) for f in ("starfield.js", "globe.js", "intro.js", "tour.js", "motion.js")],
     ),
     ui.tags.header(
         ui.a(
