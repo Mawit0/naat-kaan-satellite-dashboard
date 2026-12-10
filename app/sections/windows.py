@@ -174,8 +174,8 @@ def section_ui():
             ui.input_select("sat", None, [ALL]),
             style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap;",
         ),
-        ui.p(ui.output_text("summary"), class_="data", style="margin:.75rem 0;"),
         ui.div(output_widget("chart"), class_="card-panel"),
+        narrator="xook", message=ui.output_text("summary", inline=True),
     )
 
 

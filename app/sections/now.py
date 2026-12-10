@@ -7,6 +7,7 @@ from shinywidgets import output_widget, render_plotly
 
 import config
 import db
+from glyphs import glyph
 from sections import section
 
 ISS_ID = 25544
@@ -50,11 +51,11 @@ def build_headline(snapshot: pd.DataFrame, catalog: pd.DataFrame, next_pass: pd.
     return " ".join(parts)
 
 
-def light_label(eclipsed: object) -> str:
-    """Return icon + text for illumination; a missing value means no data."""
+def light_label(eclipsed: object) -> ui.TagChild:
+    """Return glyph + text for illumination; a missing value means no data."""
     if pd.isna(eclipsed):
         return "—"
-    return "☾ en sombra" if eclipsed else "☀ iluminada"
+    return glyph("shadow", "en sombra") if eclipsed else glyph("lit", "iluminada", "is-lit")
 
 
 def horizon_label(elevation: object) -> str:
@@ -180,7 +181,9 @@ def build_catalog_table(catalog: pd.DataFrame) -> ui.Tag:
         rows.append(ui.tags.tr(
             ui.tags.td(r.name), ui.tags.td(*tags),
             ui.tags.td(elev, class_="data"),
-            ui.tags.td(horizon_label(r.elevation)),
+            ui.tags.td(horizon_label(r.elevation) if pd.isna(r.elevation) else
+                       glyph("above" if r.elevation > 0 else "below", horizon_label(r.elevation),
+                             "is-up" if r.elevation > 0 else "")),
             ui.tags.td(light_label(r.eclipsed)),
             ui.tags.td(status_note(r.status_note, r.eclipsed)),
         ))
@@ -194,16 +197,16 @@ def build_catalog_table(catalog: pd.DataFrame) -> ui.Tag:
 def section_ui():
     return section(
         "ahora", 1, "Ahora", "¿Qué hay sobre nosotros en este momento?",
-        ui.p(ui.output_text("headline", inline=True), class_="lead-text"),
         ui.output_ui("kpis"),
         ui.div(
             ui.h3("Objetos de radioaficionado por tipo de órbita", style="font-size:1.1rem"),
             output_widget("orbit_chart"),
-            ui.p(ORBIT_HELP, class_="muted", style="font-size:.9rem"),
+            ui.tags.details(ui.tags.summary("¿Qué es LEO, MEO, GEO y HEO?"), ui.p(ORBIT_HELP, class_="muted")),
             class_="card-panel", style="margin-top:1rem",
         ),
         ui.h3("El catálogo del club ahora", style="font-size:1.1rem; margin-top:1.5rem"),
         ui.output_ui("catalog_table"),
+        narrator="xook", message=ui.output_text("headline", inline=True),
     )
 
 

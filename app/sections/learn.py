@@ -143,6 +143,7 @@ def section_ui():
             ui.div(build_glossary(), class_="card-panel"),
             col_widths={"sm": 12, "lg": (7, 5)},
         ),
+        narrator="luum", message="Más alto significa más lento y más tiempo a la vista. Nuestros satélites lo demuestran.",
     )
 
 

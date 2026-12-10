@@ -263,9 +263,11 @@ def section_ui():
         ui.layout_columns(
             ui.div(
                 output_widget("sky_plot"),
-                ui.p("Vista del cielo desde la UPY: el centro es el cenit (90°), el borde es el "
-                     "horizonte (0°) y los anillos marcan 60° y 30° de elevación.",
-                     class_="muted", style="font-size:.85rem; margin:0"),
+                ui.tags.details(
+                    ui.tags.summary("¿Cómo se lee?"),
+                    ui.p("Vista del cielo desde la UPY: el centro es el cenit (90°), el borde es el "
+                         "horizonte (0°) y los anillos marcan 60° y 30° de elevación.", class_="muted"),
+                ),
                 class_="card-panel",
             ),
             ui.div(
@@ -276,6 +278,7 @@ def section_ui():
             col_widths=(7, 5),
         ),
         ui.div(output_widget("elev_plot"), class_="card-panel", style="margin-top: 1rem;"),
+        narrator="ek", message="Elige una pasada y te digo hacia dónde mirar, a qué altura y cuánto tiempo tienes.",
     )
 
 
