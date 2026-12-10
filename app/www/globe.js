@@ -1,4 +1,4 @@
-// Live globe (hero): d3 orthographic Earth + club satellites moving in real time.
+// Live globe (hero): d3 orthographic Earth + the studied satellites moving in real time.
 // The server sends sampled tracks every minute; the browser interpolates by clock time.
 (() => {
   const C = {

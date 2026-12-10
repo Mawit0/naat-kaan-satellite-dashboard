@@ -309,7 +309,7 @@ wheels = [
 ]
 
 [[package]]
-name = "n2yo-sat-panel"
+name = "naat-kaan"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

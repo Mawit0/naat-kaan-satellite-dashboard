@@ -66,7 +66,7 @@ services:
     <<: *airflow-common
     command: api-server
     ports:
-      - "127.0.0.1:8080:8080"  # UI reachable only from the host (SSH tunnel on the VM)
+      - "127.0.0.1:8080:8080"  # UI reachable only from the host machine
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
       interval: 30s
@@ -116,7 +116,7 @@ services:
     environment:
       SATPANEL_DSN: postgresql://dashboard:${DASHBOARD_DB_PASSWORD}@postgres/satpanel
     ports:
-      - "8000:8000"  # the only public port
+      - "8000:8000"  # the only port the Cloudflare tunnel publishes
     restart: always
     depends_on:
       postgres:

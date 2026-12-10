@@ -1,4 +1,4 @@
-"""Every minute: positions of the club catalog and amateur-radio objects overhead."""
+"""Every minute: positions of the study catalog and amateur-radio objects overhead."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -21,6 +21,7 @@ AMATEUR_RADIO_CATEGORY = 18
     tags=["n2yo"],
 )
 def n2yo_realtime():
+    """Ingest catalog positions and the amateur-radio objects overhead, in parallel."""
     @task(execution_timeout=timedelta(seconds=40))
     def ingest_positions() -> None:
         with db.connect() as conn:

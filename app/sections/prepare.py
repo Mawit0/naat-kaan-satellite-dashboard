@@ -1,4 +1,4 @@
-"""Section 3 · Prepárate: where to point and for how long."""
+"""Section 3 · Get ready (#preparate): where to point and for how long."""
 
 from datetime import datetime, timezone
 
@@ -330,6 +330,7 @@ def _visual_details(row: pd.Series) -> list[ui.Tag]:
 
 @module.ui
 def section_ui():
+    """Section layout: narrator, hero chart and readouts."""
     return section(
         "preparate", 3, "Get ready", "Where do I look, and with what?",
         ui.input_select("pass_select", "Pick a pass", choices={}, width="420px"),
@@ -357,6 +358,7 @@ def section_ui():
 
 @module.server
 def section_server(input, output, session, tick: reactive.Calc_):
+    """Render the section's outputs on every refresh ``tick``."""
     @reactive.calc
     def passes() -> pd.DataFrame:
         tick()

@@ -14,6 +14,7 @@ UNKNOWN_MAGNITUDE = 100_000  # N2YO sentinel for "brightness not available"
 
 
 def to_utc(unix_ts: int) -> datetime:
+    """Convert a Unix timestamp from N2YO to an aware UTC datetime."""
     return datetime.fromtimestamp(unix_ts, tz=timezone.utc)
 
 

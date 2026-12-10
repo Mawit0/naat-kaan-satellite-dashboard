@@ -1,4 +1,4 @@
-"""Section 2 · Ventanas: upcoming radio and photo opportunities."""
+"""Section 2 · Windows (#ventanas): upcoming radio and photo opportunities."""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -203,6 +203,7 @@ def build_facts(df: pd.DataFrame) -> ui.Tag:
 
 @module.ui
 def section_ui():
+    """Section layout: narrator, hero chart and readouts."""
     return section(
         "ventanas", 2, "Windows", "When is my next chance?",
         ui.div(
@@ -229,6 +230,7 @@ def section_ui():
 
 @module.server
 def section_server(input, output, session, tick: reactive.Calc_):
+    """Render the section's outputs on every refresh ``tick``."""
     @reactive.calc
     def passes() -> pd.DataFrame:
         tick()

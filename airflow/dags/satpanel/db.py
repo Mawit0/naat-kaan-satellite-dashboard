@@ -20,11 +20,12 @@ RETENTION_SQL = (
 
 
 def connect() -> psycopg.Connection:
+    """Open a connection to the satpanel database."""
     return psycopg.connect(os.environ["SATPANEL_DSN"])
 
 
 def catalog(conn: psycopg.Connection, activity: str | None = None) -> list[int]:
-    """Return the NORAD ids of the club catalog, optionally filtered by activity."""
+    """Return the NORAD ids of the study catalog, optionally filtered by activity."""
     if activity is None:
         rows = conn.execute("SELECT norad_id FROM satellites ORDER BY norad_id")
     else:
@@ -36,6 +37,7 @@ def catalog(conn: psycopg.Connection, activity: str | None = None) -> list[int]:
 
 
 def log_call(conn: psycopg.Connection, endpoint: str, payload: dict, norad_id: int | None = None) -> None:
+    """Record one API call and its ``transactionscount`` in ``api_log``."""
     conn.execute(
         "INSERT INTO api_log (endpoint, norad_id, transactions_count) VALUES (%s, %s, %s)",
         (endpoint, norad_id, payload["info"]["transactionscount"]),
@@ -43,6 +45,7 @@ def log_call(conn: psycopg.Connection, endpoint: str, payload: dict, norad_id: i
 
 
 def insert_positions(conn: psycopg.Connection, rows: list[tuple]) -> None:
+    """Insert position rows; rows already stored are skipped."""
     with conn.cursor() as cur:
         cur.executemany(
             "INSERT INTO positions VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING", rows
@@ -50,6 +53,7 @@ def insert_positions(conn: psycopg.Connection, rows: list[tuple]) -> None:
 
 
 def insert_above(conn: psycopg.Connection, rows: list[tuple]) -> None:
+    """Insert one ``above`` snapshot; rows already stored are skipped."""
     with conn.cursor() as cur:
         cur.executemany(
             "INSERT INTO above_snapshot VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING", rows
@@ -79,6 +83,7 @@ def replace_upcoming_passes(conn: psycopg.Connection, norad_id: int, kind: str, 
 
 
 def insert_tle(conn: psycopg.Connection, row: tuple) -> None:
+    """Store a TLE with its derived orbital parameters."""
     conn.execute(
         """INSERT INTO tle (norad_id, line1, line2, inclination_deg, period_min, mean_alt_km)
            VALUES (%s, %s, %s, %s, %s, %s)""",
@@ -109,6 +114,7 @@ def insert_track(
     conn: psycopg.Connection, norad_id: int, kind: str, start_ts: datetime,
     points: list[tuple[datetime, float, float]],
 ) -> None:
+    """Insert the 10 s sky track of one pass."""
     with conn.cursor() as cur:
         cur.executemany(
             "INSERT INTO pass_track VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",

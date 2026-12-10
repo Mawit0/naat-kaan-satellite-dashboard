@@ -1,4 +1,4 @@
-"""Hero · Globo en vivo: where the club's satellites are right now, seen from the UPY."""
+"""Hero · live globe: where the six studied satellites are right now, seen from the UPY."""
 
 from datetime import datetime, timedelta
 
@@ -76,6 +76,7 @@ def build_callout(tracks: list[dict], next_pass: pd.DataFrame) -> ui.Tag:
 
 @module.ui
 def section_ui():
+    """Full-bleed globe canvas with the overhead callout."""
     return ui.div(
         ui.div(id="globe", class_="globe-canvas", role="img",
                aria_label="Globe with the UPY and the six tracked satellites in real time"),
@@ -86,6 +87,7 @@ def section_ui():
 
 @module.server
 def section_server(input, output, session, tick: reactive.Calc_):
+    """Render the section's outputs on every refresh ``tick``."""
     @reactive.calc
     def tracks() -> list[dict]:
         return build_tracks(load_tles(), tick())

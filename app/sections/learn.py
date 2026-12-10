@@ -1,4 +1,4 @@
-"""Section 4 · Aprende: why satellites pass when they do."""
+"""Section 4 · Learn (#aprende): why satellites pass when they do."""
 
 import math
 
@@ -50,7 +50,7 @@ def max_latitude(inclination_deg: float) -> float:
 
 
 def build_kepler_figure(df: pd.DataFrame) -> go.Figure:
-    """Altitude vs period: the club's satellites sitting on Kepler's curve."""
+    """Altitude vs period: the studied satellites sitting on Kepler's curve."""
     hi = max(1500.0, float(df["mean_alt_km"].max()) * 1.1) if len(df) else 1500.0
     h = [300 + k * (hi - 300) / 60 for k in range(61)]
     fig = go.Figure(go.Scatter(
@@ -173,6 +173,7 @@ def build_glossary() -> ui.Tag:
 
 @module.ui
 def section_ui():
+    """Section layout: narrator, hero chart and readouts."""
     return section(
         "aprende", 4, "Learn", "Why do they pass when they do?",
         ui.layout_columns(
@@ -195,6 +196,7 @@ def section_ui():
 
 @module.server
 def section_server(input, output, session, tick: reactive.Calc_):
+    """Render the section's outputs on every refresh ``tick``."""
     @reactive.calc
     def orbits() -> pd.DataFrame:
         tick()

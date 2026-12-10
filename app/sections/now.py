@@ -1,4 +1,4 @@
-"""Section 1 · Ahora: what is above the UPY right now."""
+"""Section 1 · Now (#ahora): what is above the UPY right now."""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -271,6 +271,7 @@ CATALOG_NOTE = ("Sorted by elevation: what you can use right now comes first. "
 
 @module.ui
 def section_ui():
+    """Section layout: narrator, hero chart and readouts."""
     return section(
         "ahora", 1, "Now", "What is above us right now?",
         ui.layout_columns(
@@ -299,6 +300,7 @@ def section_ui():
 
 @module.server
 def section_server(input, output, session, tick: reactive.Calc_):
+    """Render the section's outputs on every refresh ``tick``."""
     @reactive.calc
     def snapshot() -> pd.DataFrame:
         tick()

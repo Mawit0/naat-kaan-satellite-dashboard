@@ -1,4 +1,4 @@
-"""Satellite observation panel for the UPY Radio Astronomy and Satellite Observation Club."""
+"""Na'at Ka'an: satellite observation dashboard for the UPY Radio Astronomy and Satellite Observation Club."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,7 +49,7 @@ app_ui = ui.page_fluid(
         ui.div(
             ui.span("Na'at Ka'an · \"understanding the sky\" in Maya · UPY", class_="hero-kicker"),
             ui.h1("The sky over the UPY changes every minute."),
-            ui.p("Only six satellites studied by the club orbit within the UPY's reach: their real orbits, live. "
+            ui.p("The six satellites the club studies, their real orbits and the UPY's reach, live. "
                  "Drag the globe to spin it.", class_="hero-sub"),
             class_="hero-text",
         ),
@@ -77,6 +77,7 @@ app_ui = ui.page_fluid(
 
 
 def server(input, output, session):
+    """Drive the freshness pill and share one 60 s refresh tick with every section."""
     @reactive.calc
     def tick() -> datetime:
         """Fire every REFRESH_S seconds; every section depends on it."""

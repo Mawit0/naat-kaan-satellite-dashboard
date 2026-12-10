@@ -15,6 +15,7 @@ from satpanel import db
     tags=["maintenance"],
 )
 def satpanel_maintenance():
+    """Purge rows past their retention window (see docs/03_arquitectura.md §4)."""
     @task
     def purge_old_rows() -> None:
         with db.connect() as conn:

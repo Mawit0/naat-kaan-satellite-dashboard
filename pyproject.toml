@@ -1,7 +1,7 @@
 [project]
-name = "n2yo-sat-panel"
+name = "naat-kaan"
 version = "0.1.0"
-description = "Live satellite-tracking dashboard for the UPY Radio Astronomy Club (Shiny + Airflow + N2YO API)."
+description = "Na'at Ka'an: live satellite-tracking dashboard for the UPY Radio Astronomy Club (Shiny + Airflow + N2YO API)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

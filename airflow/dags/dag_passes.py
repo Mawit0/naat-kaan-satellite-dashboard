@@ -21,6 +21,7 @@ MIN_VISIBILITY_S = 60
     tags=["n2yo"],
 )
 def n2yo_passes():
+    """Refresh TLEs and pass predictions, then compute the track of each new pass."""
     @task
     def ingest_tle() -> None:
         with db.connect() as conn:
