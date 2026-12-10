@@ -1,38 +1,38 @@
-# 02 · Identificación de objetivos
+# 02 · Objectives
 
-**Versión:** 1.1 (09-dic-2026) · nombres de sección actualizados a la interfaz en inglés
+**Version:** 1.2 (10-Dec-2026) · section names match the English UI
 
-## 1. Objetivo general
-Brindar al Club de Radioastronomía y Observación Satelital de la UPY un panel en línea, actualizado cada minuto, que convierta los datos de la API de N2YO en decisiones concretas de observación: **qué hay en el cielo, cuándo aprovecharlo y cómo prepararse**.
+## 1. General objective
+Give the UPY Radio Astronomy and Satellite Observation Club an online dashboard, updated every minute, that turns N2YO API data into concrete observing decisions: **what is in the sky, when to make the most of it and how to get ready**.
 
-## 2. Idea central (big idea)
-> *El cielo sobre la UPY cambia cada minuto; este panel te dice cuándo y hacia dónde mirar para no perder la siguiente oportunidad.*
+## 2. Big idea
+> *The sky over the UPY changes every minute; this dashboard tells you when and where to look so you never miss the next opportunity.*
 
-## 3. Objetivos específicos
-| ID | Objetivo | Indicador de cumplimiento | Sección del panel |
+## 3. Specific objectives
+| ID | Objective | Success indicator | Dashboard section |
 |---|---|---|---|
-| OE-1 | Dar una vista inmediata de la actividad satelital sobre la UPY. | Radar con los seis satélites de estudio, conteo sobre el horizonte y estado de la ISS, actualizados cada 60 s. | 1 · Now |
-| OE-2 | Identificar las próximas ventanas de observación por tipo de actividad. | Pasos de radio y visibles de las próximas 48 h en una línea de tiempo, con pasos por hora. | 2 · Windows |
-| OE-3 | Reducir el tiempo de preparación de una sesión. | El detalle del siguiente paso (dirección, elevación, duración, cuenta regresiva) se encuentra en un solo vistazo. | 3 · Get ready |
-| OE-4 | Apoyar el aprendizaje de mecánica orbital. | Altitud, periodo e inclinación de los seis satélites, comparados con la ley de Kepler y con la latitud de la UPY. | 4 · Learn |
-| OE-5 | Garantizar datos confiables y vigentes. | Pipeline orquestado en Airflow, sin fallos, con la hora de la última actualización visible. | Transversal |
+| SO-1 | Give an immediate view of satellite activity over the UPY. | Radar with the six study satellites, count above the horizon and ISS status, refreshed every 60 s. | 1 · Now |
+| SO-2 | Identify the next observing windows by activity type. | Radio and visible passes for the next 48 h on a timeline, with passes per hour. | 2 · Windows |
+| SO-3 | Cut the time needed to prepare a session. | The details of the next pass (direction, elevation, duration, countdown) can be read at a glance. | 3 · Get ready |
+| SO-4 | Support learning about orbital mechanics. | Altitude, period and inclination of the six satellites, compared with Kepler's law and the UPY's latitude. | 4 · Learn |
+| SO-5 | Guarantee reliable, current data. | Pipeline orchestrated in Airflow, running without failures, with the last update time visible. | Cross-cutting |
 
-## 4. Objetivos de comunicación
-- **Qué debe saber** el socio: si hay una oportunidad próxima y de qué tipo.
-- **Qué debe sentir:** urgencia (la ventana es corta) y confianza en el dato.
-- **Qué debe hacer:** preparar el equipo (antena o cámara) y apuntar en la dirección indicada.
+## 4. Communication objectives
+- **What members should know:** whether an opportunity is coming and of what type.
+- **What they should feel:** urgency (the window is short) and trust in the data.
+- **What they should do:** get the equipment ready (antenna or camera) and point it in the indicated direction.
 
-## 5. Trazabilidad
-Cada objetivo específico se cumple con los requerimientos de `01_requerimientos.md`:
+## 5. Traceability
+Each specific objective is met by the requirements in `01_requerimientos.md`:
 
-| Objetivo | Requerimientos |
+| Objective | Requirements |
 |---|---|
-| OE-1 | RF-01, RF-02, RF-09 |
-| OE-2 | RF-03, RF-04 |
-| OE-3 | RF-05, RF-06, RF-07 |
-| OE-4 | RF-08, RF-12 |
-| OE-5 | RF-10, RD-01 a RD-09, RC-01, RC-02 |
+| SO-1 | FR-01, FR-02, FR-09 |
+| SO-2 | FR-03, FR-04 |
+| SO-3 | FR-05, FR-06, FR-07 |
+| SO-4 | FR-08, FR-12 |
+| SO-5 | FR-10, DR-01 to DR-09, QA-01, QA-02 |
 
-## 6. Fuera de objetivo
-- Sustituir software especializado de seguimiento (Gpredict, Orbitron).
-- Predecir condiciones meteorológicas o de nubosidad.
+## 6. Out of scope
+- Replacing specialized tracking software (Gpredict, Orbitron).
+- Forecasting weather or cloud cover.

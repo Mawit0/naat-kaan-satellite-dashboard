@@ -1,5 +1,5 @@
-% Na'at Ka'an: Especificación de Requerimientos de Software (IEEE 830) y expediente del proyecto.
-% Compilar con: tectonic docs/latex/naat_kaan_srs.tex   (XeLaTeX; descarga los paquetes que falten)
+% Na'at Ka'an: Software Requirements Specification (IEEE 830) and project dossier.
+% Build with: tectonic docs/latex/naat_kaan_srs.tex   (XeLaTeX; downloads any missing packages)
 \documentclass[11pt,letterpaper]{article}
 
 \usepackage{fontspec}
@@ -7,7 +7,7 @@
   ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
   ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage[english]{babel}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{xcolor,graphicx,booktabs,tabularx,longtable,array,enumitem,float,caption}
 \usepackage{fancyhdr,titlesec}
@@ -31,7 +31,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted} Na'at Ka'an · SRS}
-\fancyhead[R]{\sffamily\small\color{muted} v2.0 · 09-dic-2026}
+\fancyhead[R]{\sffamily\small\color{muted} v2.1 · 10-Dec-2026}
 \fancyfoot[C]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \setlist{itemsep=2pt, topsep=4pt}
@@ -41,14 +41,14 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \captionsetup{font=small, labelfont={bf,sf}}
 
-\newcommand{\ok}{\textcolor{live}{\textbf{Cumple}}}
-\newcommand{\warn}{\textcolor{photo}{\textbf{Pendiente}}}
+\newcommand{\ok}{\textcolor{live}{\textbf{Met}}}
+\newcommand{\warn}{\textcolor{photo}{\textbf{Pending}}}
 \newcommand{\code}[1]{\texttt{\small #1}}
 \newcommand{\grad}{\ensuremath{^\circ}}
 
 \begin{document}
 
-% ---------------------------------------------------------------- Portada
+% ---------------------------------------------------------------- Cover
 \begin{titlepage}
 \centering
 \vspace*{1.2cm}
@@ -56,100 +56,101 @@
 \vspace{0.8cm}
 {\sffamily\fontsize{34}{40}\selectfont\bfseries\color{night} Na'at Ka'an\par}
 \vspace{0.2cm}
-{\large\itshape ``entender el cielo'' en maya yucateco\par}
+{\large\itshape ``understanding the sky'' in Yucatec Maya\par}
 \vspace{1cm}
-{\sffamily\Large Especificación de Requerimientos de Software\par}
-{\sffamily\large y expediente del proyecto\par}
+{\sffamily\Large Software Requirements Specification\par}
+{\sffamily\large and project dossier\par}
 \vspace{0.4cm}
-{\small Formato IEEE Std 830-1998\par}
+{\small IEEE Std 830-1998 format\par}
 \vspace{1.4cm}
-{\large Panel dinámico de observación satelital para el\\
-\textbf{Club de Radioastronomía y Observación Satelital de la UPY}\par}
+{\large Dynamic satellite-observation dashboard for the\\
+\textbf{UPY Radio Astronomy and Satellite Observation Club}\par}
 \vfill
 \begin{tabular}{rl}
-\textbf{Asignatura} & Visualización de datos · examen extemporáneo, Unidad 3 \\
-\textbf{Institución} & Universidad Politécnica de Yucatán (UPY) \\
-\textbf{Panel en línea} & \url{https://rid-garden-associates-probably.trycloudflare.com} \\
-\textbf{Código} & \url{https://github.com/Mawit0/naat-kaan-satellite-dashboard} \\
-\textbf{Versión} & 2.0 · 9 de diciembre de 2026 \\
+\textbf{Course} & Data Visualization · make-up exam, Unit 3 \\
+\textbf{Institution} & Universidad Politécnica de Yucatán (UPY) \\
+\textbf{Live dashboard} & \url{https://lauren-habits-cds-trigger.trycloudflare.com} \\
+\textbf{Code} & \url{https://github.com/Mawit0/naat-kaan-satellite-dashboard} \\
+\textbf{Version} & 2.1 · December 10, 2026 \\
 \end{tabular}
 \end{titlepage}
 
-\section*{Historial de versiones}
+\section*{Version history}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Versión} & \textbf{Fecha} & \textbf{Cambio} \\
+\textbf{Version} & \textbf{Date} & \textbf{Change} \\
 \midrule
-1.0 & 07-dic-2026 & Análisis preliminar de requerimientos y objetivos, previo a la exploración de la API \\
-2.0 & 09-dic-2026 & Especificación completa en formato IEEE 830, condensando todo el proyecto: arquitectura, datos, diseño, producción, evidencias, trazabilidad contra el enunciado y memoria \\
+1.0 & 07-Dec-2026 & Preliminary requirements and objectives analysis, before exploring the API \\
+2.0 & 09-Dec-2026 & Full IEEE 830 specification condensing the whole project: architecture, data, design, production, evidence, traceability against the brief and retrospective \\
+2.1 & 10-Dec-2026 & Translated to English; retrospective and AI evidence completed \\
 \bottomrule
 \end{tabularx}
 
 \vspace{0.6cm}
-\noindent Este documento es autocontenido. El detalle de cada tema está en los documentos del repositorio (\code{docs/01} a \code{docs/06}); aquí se condensan en un solo expediente.
+\noindent This document is self-contained. Each topic is detailed in the repository documents (\code{docs/01} to \code{docs/06}); here they are condensed into a single dossier.
 
 \tableofcontents
 \newpage
 
 % ================================================================ 1
-\section{Introducción}
+\section{Introduction}
 
-\subsection{Propósito}
-Este documento especifica qué debe hacer el panel Na'at Ka'an, con qué restricciones y cómo se verifica cada requerimiento. Reúne además la evidencia de que el sistema funciona en producción. Está dirigido a:
+\subsection{Purpose}
+This document specifies what the Na'at Ka'an dashboard must do, under which constraints, and how each requirement is verified. It also gathers the evidence that the system works in production. It is intended for:
 \begin{itemize}
-  \item el profesor, para verificar que cada punto del enunciado está cubierto (matriz de trazabilidad, sección~\ref{sec:traza});
-  \item el equipo de desarrollo, como base del diseño, las pruebas y el mantenimiento;
-  \item los socios del club, como referencia de qué responde el panel.
+  \item the professor, to check that every point of the brief is covered (traceability matrix, section~\ref{sec:trace});
+  \item the development team, as the basis for design, testing and maintenance;
+  \item club members, as a reference for what the dashboard answers.
 \end{itemize}
 
-\subsection{Alcance}
-Na'at Ka'an es un \textbf{panel web en línea}, actualizado cada 60 segundos, que convierte los datos de la API de N2YO en decisiones de observación para el club: \textbf{qué hay en el cielo, cuándo aprovecharlo y cómo prepararse}. El observador es la UPY (Ucú, Yucatán; 21.03\grad{} N, 89.75\grad{} O).
+\subsection{Scope}
+Na'at Ka'an is an \textbf{online web dashboard}, refreshed every 60 seconds, that turns N2YO API data into observing decisions for the club: \textbf{what is in the sky, when to make the most of it and how to get ready}. The observer is the UPY (Ucú, Yucatán; 21.03\grad{} N, 89.75\grad{} W).
 
-El sistema:
+The system:
 \begin{enumerate}
-  \item obtiene posiciones, pasos y elementos orbitales (TLE) de seis satélites de estudio, y el conteo de objetos de radioaficionado sobre la UPY;
-  \item limpia los datos y los guarda en PostgreSQL, con la ingesta orquestada por Apache Airflow;
-  \item los presenta en una página narrativa de cuatro secciones (\emph{Now}, \emph{Windows}, \emph{Get ready}, \emph{Learn}) más un globo en vivo.
+  \item retrieves positions, passes and orbital elements (TLE) for six study satellites, plus the count of amateur-radio objects over the UPY;
+  \item cleans the data and stores it in PostgreSQL, with ingestion orchestrated by Apache Airflow;
+  \item presents it on a four-section narrative page (\emph{Now}, \emph{Windows}, \emph{Get ready}, \emph{Learn}) plus a live globe.
 \end{enumerate}
-El club \textbf{no es dueño} de ningún satélite: los seis son satélites públicos que el club estudia y sigue.
+The club \textbf{owns no} satellites: all six are public satellites that the club studies and follows.
 
-\subsection{Definiciones, acrónimos y abreviaturas}
+\subsection{Definitions, acronyms and abbreviations}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Término} & \textbf{Definición} \\
+\textbf{Term} & \textbf{Definition} \\
 \midrule
-N2YO & Servicio web de seguimiento satelital; su API REST v1 es la única fuente de datos \\
-NORAD ID & Número de catálogo que identifica a cada objeto en órbita \\
-TLE & \emph{Two-Line Element set}: dos líneas de texto con los parámetros orbitales de un satélite \\
-Paso & Intervalo en que un satélite está sobre el horizonte del observador \\
-Paso de radio & Paso con elevación máxima $\geq 10\grad$, útil para recibir señales \\
-Paso visible & Paso con el satélite iluminado por el Sol y el cielo del observador oscuro \\
-Azimut / elevación & Dirección sobre el horizonte (0\grad{} = norte) / altura sobre él (90\grad{} = cenit) \\
-Magnitud & Brillo aparente; más negativa = más brillante \\
-LEO, MEO, GEO, HEO & Órbita baja, media, geoestacionaria y altamente elíptica \\
-DAG & \emph{Directed Acyclic Graph}: flujo de tareas programado en Airflow \\
-SGP4 & Modelo estándar para propagar un TLE; lo implementa la librería \code{skyfield} \\
-Socio & Integrante del club; usuario final del panel \\
+N2YO & Satellite-tracking web service; its REST API v1 is the only data source \\
+NORAD ID & Catalog number that identifies each object in orbit \\
+TLE & \emph{Two-Line Element set}: two lines of text with a satellite's orbital parameters \\
+Pass & Interval during which a satellite is above the observer's horizon \\
+Radio pass & Pass with a maximum elevation $\geq 10\grad$, useful for receiving signals \\
+Visible pass & Pass with the satellite sunlit and the observer's sky dark \\
+Azimuth / elevation & Direction along the horizon (0\grad{} = north) / height above it (90\grad{} = zenith) \\
+Magnitude & Apparent brightness; more negative = brighter \\
+LEO, MEO, GEO, HEO & Low, medium, geostationary and highly elliptical orbit \\
+DAG & \emph{Directed Acyclic Graph}: a scheduled task workflow in Airflow \\
+SGP4 & Standard model for propagating a TLE; implemented by the \code{skyfield} library \\
+Member & Club member; the dashboard's end user \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Referencias}
+\subsection{References}
 \begin{enumerate}
-  \item Enunciado del examen extemporáneo de la Unidad 3 (en adelante, \emph{el enunciado}).
+  \item Unit 3 make-up exam brief (hereafter, \emph{the brief}).
   \item IEEE Std 830-1998, \emph{Recommended Practice for Software Requirements Specifications}.
-  \item Documentación de la API de N2YO: \url{https://www.n2yo.com/api/}.
-  \item SatNOGS DB y SatNOGS Network: estado y frecuencias de los transmisores (consultados el 07-dic-2026).
-  \item Repositorio del proyecto: \code{README.md} y \code{docs/01\_requerimientos.md} a \code{docs/06\_anexo\_ia.md}.
+  \item N2YO API documentation: \url{https://www.n2yo.com/api/}.
+  \item SatNOGS DB and SatNOGS Network: transmitter status and frequencies (checked on 07-Dec-2026).
+  \item Project repository: \code{README.md} and \code{docs/01\_requerimientos.md} to \code{docs/06\_anexo\_ia.md}.
 \end{enumerate}
 
-\subsection{Visión general del documento}
-Las secciones 2 a 4 son la especificación IEEE 830: descripción general, requerimientos específicos y casos de uso. Las secciones 5 a 7 describen cómo se cumplen: datos, diseño y producción. La sección 8 reúne las evidencias, la 9 la trazabilidad contra el enunciado, la 10 la memoria y la 11 el uso de IA. El apéndice lista lo pendiente para la entrega.
+\subsection{Document overview}
+Sections 2 to 4 are the IEEE 830 specification: overall description, specific requirements and use cases. Sections 5 to 7 describe how they are met: data, design and production. Section 8 gathers the evidence, 9 the traceability against the brief, 10 the retrospective and 11 the use of AI. The appendix lists what remains before delivery.
 
 % ================================================================ 2
-\section{Descripción general}
+\section{Overall description}
 
-\subsection{Perspectiva del producto}
-Es un producto nuevo e independiente. Hoy los socios consultan predicciones de paso en sitios dispersos (N2YO, Heavens-Above, Gpredict) y planean las sesiones a mano. Na'at Ka'an reúne esa información en un solo lugar y para un solo observador. La figura~\ref{fig:contexto} muestra su contexto.
+\subsection{Product perspective}
+It is a new, standalone product. Today members check pass predictions on scattered sites (N2YO, Heavens-Above, Gpredict) and plan sessions by hand. Na'at Ka'an brings that information together in one place and for one observer. Figure~\ref{fig:context} shows its context.
 
 \begin{figure}[H]
 \centering
@@ -158,173 +159,173 @@ Es un producto nuevo e independiente. Hoy los socios consultan predicciones de p
   ext/.style={box, fill=white, dashed},
   person/.style={draw=night, ellipse, minimum height=0.9cm, align=center, font=\sffamily\small},
   arr/.style={-{Stealth[length=2.5mm]}, thick, color=night}]
-\node[ext] (api) {API N2YO\\\footnotesize(externa)};
-\node[box, right=1.1cm of api] (af) {Ingesta\\Apache Airflow};
+\node[ext] (api) {N2YO API\\\footnotesize(external)};
+\node[box, right=1.1cm of api] (af) {Ingestion\\Apache Airflow};
 \node[box, right=1.1cm of af] (db) {PostgreSQL};
-\node[box, right=1.1cm of db, fill=radio!15] (web) {Panel web\\Shiny for Python};
-\node[person, above right=0.2cm and 0.9cm of web] (s) {Socio};
-\node[person, below right=0.2cm and 0.9cm of web] (p) {Profesor};
+\node[box, right=1.1cm of db, fill=radio!15] (web) {Web dashboard\\Shiny for Python};
+\node[person, above right=0.2cm and 0.9cm of web] (s) {Member};
+\node[person, below right=0.2cm and 0.9cm of web] (p) {Professor};
 \draw[arr] (api) -- (af);
 \draw[arr] (af) -- (db);
 \draw[arr] (db) -- (web);
 \draw[arr] (web) -- (s);
 \draw[arr] (web) -- (p);
 \end{tikzpicture}
-\caption{Contexto del sistema.}
-\label{fig:contexto}
+\caption{System context.}
+\label{fig:context}
 \end{figure}
 
-\subsection{Funciones del producto}
+\subsection{Product functions}
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
 \toprule
-\textbf{Sección} & \textbf{Pregunta que responde} & \textbf{Funciones principales} \\
+\textbf{Section} & \textbf{Question it answers} & \textbf{Main functions} \\
 \midrule
-Inicio (globo) & ¿Dónde están los satélites respecto a la UPY? & Globo en vivo, alcance de la UPY, próximo paso \\
-1 · \emph{Now} & ¿Qué hay sobre nosotros ahora? & Radar del cielo, conteo sobre el horizonte, estado de la ISS, régimen orbital \\
-2 · \emph{Windows} & ¿Cuándo es mi próxima oportunidad? & Línea de tiempo de 48 h, pasos por hora, filtros \\
-3 · \emph{Get ready} & ¿Hacia dónde apunto, a qué altura y con qué? & Trayectoria en el cielo, elevación minuto a minuto, cuenta regresiva, frecuencias \\
-4 · \emph{Learn} & ¿Por qué pasan cuando pasan? & Ley de Kepler, bandas de latitud, glosario \\
+Home (globe) & Where are the satellites relative to the UPY? & Live globe, UPY coverage, next pass \\
+1 · \emph{Now} & What is above us right now? & Sky radar, count above the horizon, ISS status, orbit regime \\
+2 · \emph{Windows} & When is my next opportunity? & 48 h timeline, passes per hour, filters \\
+3 · \emph{Get ready} & Where do I point, how high and with what? & Sky track, minute-by-minute elevation, countdown, frequencies \\
+4 · \emph{Learn} & Why do they pass when they do? & Kepler's law, latitude bands, glossary \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Características de los usuarios}
+\subsection{User characteristics}
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
 \toprule
-\textbf{Perfil} & \textbf{Necesidad} & \textbf{Dato decisivo} \\
+\textbf{Profile} & \textbf{Need} & \textbf{Deciding data} \\
 \midrule
-Radioaficionado & Recibir señales o hacer contactos & Ventana, elevación máxima, azimut de entrada y salida, frecuencia, Doppler \\
-Fotógrafo del cielo & Capturar la ISS u otros satélites brillantes & Pasos visibles, magnitud, duración, dirección \\
-Aprendiz & Entender qué ve y por qué & Altitud, periodo, inclinación, glosario \\
-Profesor (evaluador) & Navegar el panel desde su casa & URL pública con datos vigentes \\
+Radio amateur & Receive signals or make contacts & Window, maximum elevation, rise and set azimuth, frequency, Doppler \\
+Sky photographer & Capture the ISS or other bright satellites & Visible passes, magnitude, duration, direction \\
+Learner & Understand what they see and why & Altitude, period, inclination, glossary \\
+Professor (evaluator) & Browse the dashboard from home & Public URL with current data \\
 \bottomrule
 \end{tabularx}
 
 \medskip
-\noindent El uso típico es \textbf{de noche, al aire libre y desde el celular}, justo antes de una sesión de observación.
+\noindent Typical use is \textbf{at night, outdoors and on a phone}, right before an observing session.
 
-\subsection{Restricciones}
+\subsection{Constraints}
 \begin{tabularx}{\textwidth}{@{}lLl@{}}
 \toprule
-\textbf{ID} & \textbf{Restricción} & \textbf{Origen} \\
+\textbf{ID} & \textbf{Constraint} & \textbf{Origin} \\
 \midrule
-R-01 & El panel se construye con Shiny (se usa Shiny for Python, de Posit) & Enunciado \\
-R-02 & La orquestación de los workflows usa Apache Airflow & Enunciado \\
-R-03 & Las visualizaciones se actualizan cada 60 segundos & Enunciado \\
-R-04 & No se usa un mapa con puntos como visualización & Enunciado \\
-R-05 & Única fuente: API de N2YO, con licencia gratuita y límites por hora & Enunciado, N2YO \\
-R-06 & El panel es accesible en línea, no solo en local & Enunciado \\
-R-07 & Entrega: 10-dic-2026, 17:00. Presentación: 11-dic-2026, 14:00 & Enunciado \\
-R-08 & La API key no puede estar en el repositorio & Seguridad \\
+C-01 & The dashboard is built with Shiny (Posit's Shiny for Python is used) & Brief \\
+C-02 & Workflow orchestration uses Apache Airflow & Brief \\
+C-03 & Visualizations refresh every 60 seconds & Brief \\
+C-04 & A map with dots is not used as a visualization & Brief \\
+C-05 & Single source: the N2YO API, with a free licence and hourly limits & Brief, N2YO \\
+C-06 & The dashboard is reachable online, not only locally & Brief \\
+C-07 & Delivery: 10-Dec-2026, 17:00. Presentation: 11-Dec-2026, 14:00 & Brief \\
+C-08 & The API key must not be in the repository & Security \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Suposiciones y dependencias}
+\subsection{Assumptions and dependencies}
 \begin{itemize}
-  \item La API de N2YO está disponible y mantiene su formato de respuesta.
-  \item El servidor que aloja el sistema está encendido durante la evaluación.
-  \item N2YO no informa si un satélite transmite; el estado se verificó en SatNOGS.
-  \item Las predicciones de N2YO se aceptan como verdad; el sistema no las corrige.
+  \item The N2YO API is available and keeps its response format.
+  \item The server hosting the system stays on during the evaluation.
+  \item N2YO doesn't report whether a satellite transmits; status was checked in SatNOGS.
+  \item N2YO's predictions are taken as ground truth; the system doesn't correct them.
 \end{itemize}
 
-\subsection{Fuera de alcance}
-Control de antenas o rotores; cuentas de usuario; histórico de largo plazo; predicción meteorológica; sustituir software especializado de seguimiento (Gpredict, Orbitron).
+\subsection{Out of scope}
+Antenna or rotator control; user accounts; long-term history; weather forecasting; replacing specialized tracking software (Gpredict, Orbitron).
 
 % ================================================================ 3
-\section{Requerimientos específicos}
-Prioridad: \textbf{A} = obligatorio (lo exige el enunciado o sin él no se responde una pregunta clave), \textbf{M} = importante, \textbf{B} = deseable.
+\section{Specific requirements}
+Priority: \textbf{H} = mandatory (required by the brief, or a key question can't be answered without it), \textbf{M} = important, \textbf{L} = nice to have.
 
-\subsection{Interfaces externas}
+\subsection{External interfaces}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{ID} & \textbf{Tipo} & \textbf{Requerimiento} \\
+\textbf{ID} & \textbf{Type} & \textbf{Requirement} \\
 \midrule
-IE-01 & Usuario & Página única con scroll, navegable en escritorio y celular, sin instalar nada \\
-IE-02 & Usuario & Tema oscuro, apto para uso nocturno al aire libre \\
-IE-03 & Software & API REST de N2YO v1 por HTTPS: \code{tle}, \code{positions}, \code{above}, \code{radiopasses}, \code{visualpasses} \\
-IE-04 & Software & PostgreSQL compartido: la ingesta escribe, el panel solo lee \\
-IE-05 & Comunicaciones & Un solo puerto público (panel); Airflow y PostgreSQL no son accesibles desde fuera \\
-IE-06 & Hardware & Sin hardware especial; el socio usa su propio equipo de radio o cámara \\
+EI-01 & User & Single scrolling page, usable on desktop and phone, with nothing to install \\
+EI-02 & User & Dark theme, suitable for night use outdoors \\
+EI-03 & Software & N2YO REST API v1 over HTTPS: \code{tle}, \code{positions}, \code{above}, \code{radiopasses}, \code{visualpasses} \\
+EI-04 & Software & Shared PostgreSQL: ingestion writes, the dashboard only reads \\
+EI-05 & Communications & A single public port (dashboard); Airflow and PostgreSQL are not reachable from outside \\
+EI-06 & Hardware & No special hardware; members use their own radio or camera equipment \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Requerimientos funcionales}
+\subsection{Functional requirements}
 \begin{longtable}{@{}p{1.3cm}p{10.6cm}p{0.6cm}p{2cm}@{}}
 \toprule
-\textbf{ID} & \textbf{Requerimiento} & \textbf{P} & \textbf{Sección} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{P} & \textbf{Section} \\
 \midrule\endhead
-RF-01 & Mostrar cuántos objetos de radioaficionado (categoría 18) hay sobre el horizonte de la UPY & A & Now \\
-RF-02 & Mostrar la posición actual (azimut, elevación) de los seis satélites en un radar del cielo, distinguiendo los iluminados & A & Now \\
-RF-03 & Listar los pasos de radio y visibles de las próximas 48 h en una línea de tiempo, con un color por actividad & A & Windows \\
-RF-04 & Filtrar los pasos por actividad (radio / foto) y por satélite & M & Windows \\
-RF-05 & Para el paso elegido: dirección de entrada, punto más alto y salida; elevación máxima; duración y cuenta regresiva & A & Get ready \\
-RF-06 & Mostrar la trayectoria del paso en el cielo y su elevación minuto a minuto, con el umbral útil de 10\grad & A & Get ready \\
-RF-07 & Mostrar frecuencia, modo y Doppler máximo (radio), o brillo y consejo de exposición (foto) & M & Get ready \\
-RF-08 & Mostrar altitud, periodo e inclinación derivados del TLE en formato comparativo & A & Learn \\
-RF-09 & Mostrar un globo en vivo con la posición y órbita de los seis satélites y las coordenadas de la UPY & M & Inicio \\
-RF-10 & Indicar la hora de los datos y avisar si tienen más de 2 minutos & A & Barra superior \\
-RF-11 & Abrir cada sección con una conclusión en una frase, narrada por una mascota & M & Todas \\
-RF-12 & Mostrar datos curiosos calculados con los datos reales (p.~ej.\ elevación en ``puños'') & B & Todas \\
-RF-13 & Ofrecer un tour guiado en la primera visita, repetible & B & Todas \\
-RF-14 & Inferir si AO-91 probablemente opera (iluminado) y presentarlo como inferencia & B & Now, Get ready \\
+FR-01 & Show how many amateur-radio objects (category 18) are above the UPY's horizon & H & Now \\
+FR-02 & Show the current position (azimuth, elevation) of the six satellites on a sky radar, marking the sunlit ones & H & Now \\
+FR-03 & List radio and visible passes for the next 48 h on a timeline, with one colour per activity & H & Windows \\
+FR-04 & Filter passes by activity (radio / photo) and by satellite & M & Windows \\
+FR-05 & For the chosen pass: rise direction, highest point and set; maximum elevation; duration and countdown & H & Get ready \\
+FR-06 & Show the pass's track across the sky and its minute-by-minute elevation, with the useful 10\grad{} threshold & H & Get ready \\
+FR-07 & Show frequency, mode and maximum Doppler (radio), or brightness and an exposure tip (photo) & M & Get ready \\
+FR-08 & Show altitude, period and inclination derived from the TLE in a comparative format & H & Learn \\
+FR-09 & Show a live globe with the position and orbit of the six satellites and the UPY's coordinates & M & Home \\
+FR-10 & Show the time of the data and warn if it is more than 2 minutes old & H & Top bar \\
+FR-11 & Open each section with a one-sentence takeaway, told by a mascot & M & All \\
+FR-12 & Show fun facts computed from the real data (e.g.\ elevation in ``fists'') & L & All \\
+FR-13 & Offer a guided tour on the first visit, repeatable & L & All \\
+FR-14 & Infer whether AO-91 is probably operating (sunlit) and present it as an inference & L & Now, Get ready \\
 \bottomrule
 \end{longtable}
 
-\subsection{Requerimientos de la ingesta de datos}
+\subsection{Data ingestion requirements}
 \begin{tabularx}{\textwidth}{@{}lLl@{}}
 \toprule
-\textbf{ID} & \textbf{Requerimiento} & \textbf{P} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{P} \\
 \midrule
-RD-01 & Consultar posiciones y objetos sobre la UPY cada minuto & A \\
-RD-02 & Consultar TLE y pasos de radio y visibles cada hora & A \\
-RD-03 & Convertir tiempos Unix a UTC al guardar y a hora de Mérida al mostrar & A \\
-RD-04 & Tratar valores especiales: \code{mag = 100000} $\rightarrow$ nulo; llave \code{passes} ausente $\rightarrow$ lista vacía & A \\
-RD-05 & Calcular la duración de los pasos de radio (fin $-$ inicio), que la API no incluye & A \\
-RD-06 & Calcular la trayectoria de cada paso cada 10 s a partir del TLE & M \\
-RD-07 & Guardar cada carga en una sola transacción & A \\
-RD-08 & Registrar cada llamada a la API y su contador de transacciones & M \\
-RD-09 & Borrar diariamente los datos que superen su periodo de retención & M \\
+DR-01 & Query positions and objects over the UPY every minute & H \\
+DR-02 & Query TLEs and radio and visible passes every hour & H \\
+DR-03 & Convert Unix times to UTC when storing and to Mérida time when displaying & H \\
+DR-04 & Handle special values: \code{mag = 100000} $\rightarrow$ null; missing \code{passes} key $\rightarrow$ empty list & H \\
+DR-05 & Compute radio pass duration (end $-$ start), which the API doesn't include & H \\
+DR-06 & Compute each pass's track every 10 s from the TLE & M \\
+DR-07 & Store each load in a single transaction & H \\
+DR-08 & Log every API call and its transaction counter & M \\
+DR-09 & Delete data past its retention period, daily & M \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Requerimientos de rendimiento}
+\subsection{Performance requirements}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-RR-01 & Las visualizaciones se refrescan cada 60 s sin recargar la página \\
-RR-02 & El consumo de la API respeta los límites de N2YO y no depende del número de visitantes \\
-RR-03 & Los datos mostrados tienen menos de 2 minutos de antigüedad en operación normal \\
-RR-04 & El refresco no provoca parpadeos de página completa: solo cambia lo que cambió \\
+PR-01 & Visualizations refresh every 60 s without reloading the page \\
+PR-02 & API usage stays within N2YO's limits and doesn't depend on the number of visitors \\
+PR-03 & Displayed data is less than 2 minutes old during normal operation \\
+PR-04 & Refreshes cause no full-page flicker: only what changed is updated \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Restricciones de diseño}
+\subsection{Design constraints}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-RDi-01 & Paleta, tipografía y gráficos coherentes con el público y con el uso nocturno \\
-RDi-02 & Colores de radio y foto distinguibles con daltonismo ($\Delta E \geq 8$, validado) \\
-RDi-03 & Estructura narrativa: contexto $\rightarrow$ oportunidad $\rightarrow$ acción $\rightarrow$ aprendizaje \\
-RDi-04 & Los ajustes que pueden pedirse en la presentación están centralizados en \code{app/config.py} \\
+DC-01 & Palette, typography and charts consistent with the audience and with night use \\
+DC-02 & Radio and photo colours distinguishable with colour blindness ($\Delta E \geq 8$, validated) \\
+DC-03 & Narrative structure: context $\rightarrow$ opportunity $\rightarrow$ action $\rightarrow$ learning \\
+DC-04 & Settings that may be requested during the presentation are centralized in \code{app/config.py} \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Atributos de calidad}
+\subsection{Quality attributes}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{ID} & \textbf{Atributo} & \textbf{Requerimiento} \\
+\textbf{ID} & \textbf{Attribute} & \textbf{Requirement} \\
 \midrule
-RC-01 & Disponibilidad & En línea durante la evaluación; los contenedores se reinician solos (\code{restart: always}) \\
-RC-02 & Confiabilidad & Las tareas de Airflow se reintentan; un fallo de la API no borra los últimos datos válidos \\
-RC-03 & Seguridad & Secretos solo en \code{.env} (fuera del repositorio); el panel usa un usuario de solo lectura \\
-RC-04 & Mantenibilidad & Un módulo de Shiny por sección, docstrings y pruebas automatizadas \\
-RC-05 & Portabilidad & Todo el sistema se levanta con \code{docker compose up -d --build} \\
-RC-06 & Usabilidad & Legible en celular ($\leq 900$ px) sin desplazamiento horizontal \\
-RC-07 & Accesibilidad & El significado no depende solo del color; animaciones desactivables (``reducir movimiento'') \\
+QA-01 & Availability & Online during the evaluation; containers restart on their own (\code{restart: always}) \\
+QA-02 & Reliability & Airflow tasks retry; an API failure doesn't erase the last valid data \\
+QA-03 & Security & Secrets only in \code{.env} (outside the repository); the dashboard uses a read-only user \\
+QA-04 & Maintainability & One Shiny module per section, docstrings and automated tests \\
+QA-05 & Portability & The whole system starts with \code{docker compose up -d --build} \\
+QA-06 & Usability & Readable on a phone ($\leq 900$ px) without horizontal scrolling \\
+QA-07 & Accessibility & Meaning doesn't depend on colour alone; animations can be disabled (``reduce motion'') \\
 \bottomrule
 \end{tabularx}
 
 % ================================================================ 4
-\section{Casos de uso}
+\section{Use cases}
 
-\subsection{Diagrama de casos de uso}
+\subsection{Use case diagram}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -341,18 +342,18 @@ RC-07 & Accesibilidad & El significado no depende solo del color; animaciones de
     \draw (0,-0.1) -- (0.22,-0.5);
     \node[actor, below] at (0,-0.5) {#2};
   \end{scope}}
-\node[uc] (u1) at (0,3) {CU-01\\Consultar el cielo actual};
-\node[uc] (u2) at (0,1.5) {CU-02\\Buscar la próxima ventana};
-\node[uc] (u3) at (0,0) {CU-03\\Preparar un paso};
-\node[uc] (u4) at (0,-1.5) {CU-04\\Aprender mecánica orbital};
-\node[uc] (u5) at (0,-3) {CU-05\\Actualizar los datos};
+\node[uc] (u1) at (0,3) {UC-01\\Check the current sky};
+\node[uc] (u2) at (0,1.5) {UC-02\\Find the next window};
+\node[uc] (u3) at (0,0) {UC-03\\Prepare for a pass};
+\node[uc] (u4) at (0,-1.5) {UC-04\\Learn orbital mechanics};
+\node[uc] (u5) at (0,-3) {UC-05\\Update the data};
 \begin{scope}[on background layer]
-\node[draw=night, rounded corners, fit=(u1)(u5), inner sep=0.45cm, label={[font=\sffamily\small\bfseries]above:Sistema Na'at Ka'an}] {};
+\node[draw=night, rounded corners, fit=(u1)(u5), inner sep=0.45cm, label={[font=\sffamily\small\bfseries]above:Na'at Ka'an system}] {};
 \end{scope}
-\stick{(-6,2.4)}{Radioaficionado}
-\stick{(-6,0)}{Fotógrafo}
-\stick{(-6,-2.4)}{Aprendiz}
-\stick{(6,-3)}{Airflow\\(actor de sistema)}
+\stick{(-6,2.4)}{Radio amateur}
+\stick{(-6,0)}{Photographer}
+\stick{(-6,-2.4)}{Learner}
+\stick{(6,-3)}{Airflow\\(system actor)}
 \draw[line] (-5.6,2.6) -- (u1.west);
 \draw[line] (-5.6,2.6) -- (u2.west);
 \draw[line] (-5.6,2.6) -- (u3.west);
@@ -365,116 +366,116 @@ RC-07 & Accesibilidad & El significado no depende solo del color; animaciones de
 \draw[dep] (u2.east) to[bend right=40] node[right, font=\scriptsize\sffamily] {«include»} (u1.east);
 \draw[dep] (u3.east) to[bend right=40] node[right, font=\scriptsize\sffamily] {«extend»} (u2.east);
 \end{tikzpicture}
-\caption{Diagrama de casos de uso.}
+\caption{Use case diagram.}
 \end{figure}
 
-\subsection{Especificación de los casos de uso}
+\subsection{Use case specifications}
 \newcommand{\cu}[6]{%
 \noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3cm}L@{}}
 \toprule
 \multicolumn{2}{@{}l}{\sffamily\bfseries #1} \\
 \midrule
-Actores & #2 \\
-Flujo principal & #3 \\
-Flujo alterno & #4 \\
-Postcondición & #5 \\
-Requerimientos & #6 \\
+Actors & #2 \\
+Main flow & #3 \\
+Alternate flow & #4 \\
+Postcondition & #5 \\
+Requirements & #6 \\
 \bottomrule
 \end{tabularx}\par\medskip}
 
-\cu{CU-01 · Consultar el cielo actual}{Radioaficionado, fotógrafo, aprendiz}
-{1. Abre la URL. 2. Ve el globo con los seis satélites y el alcance de la UPY. 3. Baja a \emph{Now}. 4. El radar muestra qué satélites están sobre el horizonte y cuándo llega cada uno de los demás.}
-{Si los datos tienen más de 2 min, la barra superior muestra ``Stale'' con la hora del último dato.}
-{El socio sabe si hay algo sobre la UPY y cuál es su próxima oportunidad.}{RF-01, RF-02, RF-09, RF-10}
+\cu{UC-01 · Check the current sky}{Radio amateur, photographer, learner}
+{1. Opens the URL. 2. Sees the globe with the six satellites and the UPY's coverage. 3. Scrolls to \emph{Now}. 4. The radar shows which satellites are above the horizon and when each of the others arrives.}
+{If the data is more than 2 min old, the top bar shows ``Stale'' with the time of the last data.}
+{The member knows whether anything is over the UPY and what their next opportunity is.}{FR-01, FR-02, FR-09, FR-10}
 
-\cu{CU-02 · Buscar la próxima ventana}{Radioaficionado, fotógrafo}
-{1. Va a \emph{Windows}. 2. Filtra por actividad y, si quiere, por satélite. 3. La línea de tiempo y la frase del narrador se actualizan.}
-{Si no hay pasos con esos filtros, aparece un mensaje en lugar de un gráfico vacío.}
-{El socio elige qué paso aprovechar.}{RF-03, RF-04, RF-11}
+\cu{UC-02 · Find the next window}{Radio amateur, photographer}
+{1. Goes to \emph{Windows}. 2. Filters by activity and, optionally, by satellite. 3. The timeline and the narrator's sentence update.}
+{If no passes match the filters, a message appears instead of an empty chart.}
+{The member chooses which pass to use.}{FR-03, FR-04, FR-11}
 
-\cu{CU-03 · Preparar un paso}{Radioaficionado, fotógrafo}
-{1. Va a \emph{Get ready} y elige un paso. 2. Ve hacia dónde mirar, qué tan alto subirá (en grados y en ``puños'') y qué escuchará o verá. 3. Revisa la trayectoria y la elevación. 4. Usa la cuenta regresiva.}
-{Si la trayectoria de 10 s aún no está calculada, se dibuja una aproximada de 3 puntos y se avisa.}
-{El socio sabe hacia dónde apuntar y cuánto tiempo tiene.}{RF-05, RF-06, RF-07, RF-14}
+\cu{UC-03 · Prepare for a pass}{Radio amateur, photographer}
+{1. Goes to \emph{Get ready} and picks a pass. 2. Sees where to look, how high it will rise (in degrees and in ``fists'') and what they will hear or see. 3. Checks the track and the elevation. 4. Uses the countdown.}
+{If the 10 s track hasn't been computed yet, an approximate 3-point track is drawn and a notice is shown.}
+{The member knows where to point and how much time they have.}{FR-05, FR-06, FR-07, FR-14}
 
-\cu{CU-04 · Aprender mecánica orbital}{Aprendiz}
-{1. Va a \emph{Learn}. 2. Ve que los seis satélites caen sobre la curva de Kepler. 3. Ve qué satélites alcanzan la latitud de la UPY. 4. Consulta el glosario.}
-{—}{El aprendiz entiende la relación entre altura, periodo e inclinación.}{RF-08, RF-12}
+\cu{UC-04 · Learn orbital mechanics}{Learner}
+{1. Goes to \emph{Learn}. 2. Sees that the six satellites fall on Kepler's curve. 3. Sees which satellites reach the UPY's latitude. 4. Checks the glossary.}
+{—}{The learner understands the relationship between height, period and inclination.}{FR-08, FR-12}
 
-\cu{CU-05 · Actualizar los datos}{Airflow (actor de sistema)}
-{Cada minuto: posiciones y objetos sobre la UPY. Cada hora: TLE, pasos y trayectorias. Cada día: purga de datos viejos.}
-{Si la API responde con error, la tarea falla sin escribir y Airflow la reintenta.}
-{La base tiene datos vigentes.}{RD-01 a RD-09, RR-02}
+\cu{UC-05 · Update the data}{Airflow (system actor)}
+{Every minute: positions and objects over the UPY. Every hour: TLEs, passes and tracks. Every day: purge of old data.}
+{If the API returns an error, the task fails without writing and Airflow retries it.}
+{The database holds current data.}{DR-01 to DR-09, PR-02}
 
 % ================================================================ 5
-\section{Datos: fuente, modelo y procesos}
+\section{Data: source, model and processes}
 
-\subsection{Hallazgos de la exploración de la API}
-Antes de diseñar se consultaron los cinco endpoints (\code{scripts/explore\_api.py}). Hallazgos que cambiaron el diseño:
+\subsection{API exploration findings}
+Before designing, all five endpoints were queried (\code{scripts/explore\_api.py}). Findings that changed the design:
 \begin{itemize}
-  \item \code{above} no da azimut ni elevación: se usa la altitud para clasificar el régimen orbital, no para un mapa.
-  \item \code{mag = 100000} es un valor centinela de ``desconocido''.
-  \item La llave \code{passes} desaparece cuando no hay pasos, en lugar de llegar vacía.
-  \item Los pasos de radio no traen duración; los visuales traen la del tramo visible.
-  \item La categoría 0 (``todos'') devuelve más de 3\,000 objetos, en su mayoría basura espacial: se usa la categoría 18 (radioaficionado).
-  \item N2YO no informa si un satélite transmite: el estado se verificó en SatNOGS.
+  \item \code{above} gives no azimuth or elevation: altitude is used to classify the orbit regime, not for a map.
+  \item \code{mag = 100000} is a sentinel value meaning ``unknown''.
+  \item The \code{passes} key disappears when there are no passes, instead of arriving empty.
+  \item Radio passes carry no duration; visual passes carry the duration of the visible stretch.
+  \item Category 0 (``all'') returns more than 3,000 objects, mostly space debris: category 18 (amateur radio) is used.
+  \item N2YO doesn't report whether a satellite transmits: status was checked in SatNOGS.
 \end{itemize}
 
-\subsection{Catálogo de estudio}
+\subsection{Study catalog}
 \begin{tabularx}{\textwidth}{@{}llllL@{}}
 \toprule
-\textbf{NORAD} & \textbf{Satélite} & \textbf{Actividad} & \textbf{Bajada (MHz)} & \textbf{Estado} \\
+\textbf{NORAD} & \textbf{Satellite} & \textbf{Activity} & \textbf{Downlink (MHz)} & \textbf{Status} \\
 \midrule
-25544 & ISS & Radio + foto & 145.800 & Activo (FM voz, SSTV) \\
-27607 & SO-50 & Radio & 436.795 & Activo (FM voz) \\
-43017 & AO-91 & Radio & 145.960 & Intermitente: solo con luz solar \\
-44909 & RS-44 & Radio & 435.610 & Activo (transpondedor lineal) \\
-48274 & Tiangong & Foto & — & — \\
-20580 & Hubble & Foto & — & — \\
+25544 & ISS & Radio + photo & 145.800 & Active (FM voice, SSTV) \\
+27607 & SO-50 & Radio & 436.795 & Active (FM voice) \\
+43017 & AO-91 & Radio & 145.960 & Intermittent: only in sunlight \\
+44909 & RS-44 & Radio & 435.610 & Active (linear transponder) \\
+48274 & Tiangong & Photo & — & — \\
+20580 & Hubble & Photo & — & — \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Modelo de datos}
-Todas las marcas de tiempo se guardan como \code{timestamptz} en UTC.
+\subsection{Data model}
+All timestamps are stored as \code{timestamptz} in UTC.
 
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Tabla} & \textbf{Retención} & \textbf{Contenido} \\
+\textbf{Table} & \textbf{Retention} & \textbf{Contents} \\
 \midrule
-\code{satellites} & Permanente & Catálogo: actividades, frecuencias, modo, nivel, estado \\
-\code{positions} & 24 h & Azimut, elevación, altitud e iluminación de cada satélite \\
-\code{above\_snapshot} & 24 h & Objetos de radioaficionado sobre la UPY, con su régimen orbital \\
-\code{passes} & 1 día después del paso & Inicio, máximo, fin, azimuts, elevación máxima, magnitud, duración \\
-\code{pass\_track} & Igual que \code{passes} & Trayectoria de cada paso cada 10 s \\
-\code{tle} & Último por satélite & TLE con inclinación, periodo y altitud media \\
-\code{api\_log} & 7 días & Cada llamada a la API y su contador de transacciones \\
+\code{satellites} & Permanent & Catalog: activities, frequencies, mode, level, status \\
+\code{positions} & 24 h & Azimuth, elevation, altitude and illumination of each satellite \\
+\code{above\_snapshot} & 24 h & Amateur-radio objects over the UPY, with their orbit regime \\
+\code{passes} & 1 day after the pass & Start, maximum, end, azimuths, maximum elevation, magnitude, duration \\
+\code{pass\_track} & Same as \code{passes} & Each pass's track every 10 s \\
+\code{tle} & Latest per satellite & TLE with inclination, period and mean altitude \\
+\code{api\_log} & 7 days & Each API call and its transaction counter \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Limpieza y transformaciones}
+\subsection{Cleaning and transformations}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Regla} & \textbf{Motivo} \\
+\textbf{Rule} & \textbf{Reason} \\
 \midrule
-Unix $\rightarrow$ \code{timestamptz} UTC & Comparación y zona horaria correctas \\
-Duración de radio = fin $-$ inicio & El endpoint no la incluye \\
-Se reemplazan los pasos que aún no empiezan & N2YO mueve la hora de inicio unos segundos entre consultas; un \emph{upsert} duplicaría pasos \\
-\code{mag = 100000} $\rightarrow$ nulo & Graficado distorsionaría la escala \\
-Régimen: LEO $<$ 2\,000 km $\leq$ MEO $<$ 35\,586 $\leq$ GEO $\leq$ 35\,986 $<$ HEO & Usar \code{above} sin pintar un mapa \\
-Periodo = 1440 / $n$; altitud media por la 3.ª ley de Kepler & Sección \emph{Learn} \\
-Trayectoria por SGP4 (\code{skyfield}) cada 10 s & \code{radiopasses} solo da 3 puntos; para apuntar una antena se necesita la curva \\
-Respuesta con \code{error} $\rightarrow$ la tarea falla & No se guardan datos parciales \\
+Unix $\rightarrow$ \code{timestamptz} UTC & Correct comparison and time zone \\
+Radio duration = end $-$ start & The endpoint doesn't include it \\
+Passes that haven't started are replaced & N2YO shifts the start time by a few seconds between queries; an \emph{upsert} would duplicate passes \\
+\code{mag = 100000} $\rightarrow$ null & Charting it would distort the scale \\
+Regime: LEO $<$ 2,000 km $\leq$ MEO $<$ 35,586 $\leq$ GEO $\leq$ 35,986 $<$ HEO & Use \code{above} without drawing a map \\
+Period = 1440 / $n$; mean altitude from Kepler's 3rd law & \emph{Learn} section \\
+Track via SGP4 (\code{skyfield}) every 10 s & \code{radiopasses} gives only 3 points; pointing an antenna needs the full curve \\
+Response with \code{error} $\rightarrow$ the task fails & No partial data is stored \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Orquestación con Airflow}
+\subsection{Orchestration with Airflow}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{DAG} & \textbf{Programación} & \textbf{Tareas y política} \\
+\textbf{DAG} & \textbf{Schedule} & \textbf{Tasks and policy} \\
 \midrule
-\code{n2yo\_realtime} & Cada minuto & \code{ingest\_positions} y \code{ingest\_above} en paralelo; 1 reintento a los 10 s; timeout de 40 s \\
-\code{n2yo\_passes} & Cada hora (min.~5) & [\code{ingest\_tle}, \code{ingest\_passes}] $\rightarrow$ \code{compute\_tracks}; 2 reintentos \\
-\code{satpanel\_maintenance} & Diario, 06:00 UTC & \code{purge\_old\_rows}; 2 reintentos \\
+\code{n2yo\_realtime} & Every minute & \code{ingest\_positions} and \code{ingest\_above} in parallel; 1 retry after 10 s; 40 s timeout \\
+\code{n2yo\_passes} & Hourly (min.~5) & [\code{ingest\_tle}, \code{ingest\_passes}] $\rightarrow$ \code{compute\_tracks}; 2 retries \\
+\code{satpanel\_maintenance} & Daily, 06:00 UTC & \code{purge\_old\_rows}; 2 retries \\
 \bottomrule
 \end{tabularx}
 
@@ -485,53 +486,53 @@ Respuesta con \code{error} $\rightarrow$ la tarea falla & No se guardan datos pa
   dec/.style={draw=night, diamond, aspect=2.2, fill=white, align=center, font=\sffamily\small, inner sep=1pt},
   bad/.style={stp, fill=stale!12},
   arr/.style={-{Stealth[length=2.2mm]}, thick, color=night}]
-\node[stp] (start) {Airflow dispara el DAG};
-\node[stp, below=of start] (call) {Llamada a la API de N2YO};
-\node[dec, below=of call] (err) {¿Respondió\\sin error?};
-\node[bad, right=1.4cm of err] (fail) {La tarea falla sin escribir\\y Airflow la reintenta};
-\node[stp, below=of err] (clean) {Limpieza: UTC, centinelas,\\duración de radio};
-\node[stp, below=of clean] (save) {Guardar en PostgreSQL\\(una sola transacción)};
-\node[stp, below=of save] (log) {Registrar la llamada en \code{api\_log}};
-\node[stp, left=1.4cm of save, fill=radio!12] (track) {Trayectorias cada 10 s\\con \code{skyfield} (horario)};
+\node[stp] (start) {Airflow triggers the DAG};
+\node[stp, below=of start] (call) {Call to the N2YO API};
+\node[dec, below=of call] (err) {No error\\returned?};
+\node[bad, right=1.4cm of err] (fail) {The task fails without writing\\and Airflow retries it};
+\node[stp, below=of err] (clean) {Cleaning: UTC, sentinels,\\radio duration};
+\node[stp, below=of clean] (save) {Store in PostgreSQL\\(single transaction)};
+\node[stp, below=of save] (log) {Log the call in \code{api\_log}};
+\node[stp, left=1.4cm of save, fill=radio!12] (track) {Tracks every 10 s\\with \code{skyfield} (hourly)};
 \draw[arr] (start) -- (call);
 \draw[arr] (call) -- (err);
 \draw[arr] (err) -- node[above, font=\scriptsize] {no} (fail);
 \draw[arr] (fail) |- (call);
-\draw[arr] (err) -- node[right, font=\scriptsize] {sí} (clean);
+\draw[arr] (err) -- node[right, font=\scriptsize] {yes} (clean);
 \draw[arr] (clean) -- (save);
 \draw[arr] (save) -- (log);
 \draw[arr] (track) -- (save);
 \end{tikzpicture}
-\caption{Flujo de la ingesta (CU-05).}
+\caption{Ingestion flow (UC-05).}
 \end{figure}
 
-\subsection{Presupuesto de llamadas a la API}
-El panel nunca llama a la API: solo lee la base. Por eso el consumo es fijo, sin importar cuántas personas abran el panel.
+\subsection{API call budget}
+The dashboard never calls the API: it only reads the database. Usage is therefore fixed, no matter how many people open the dashboard.
 
 \begin{tabularx}{\textwidth}{@{}lrrrL@{}}
 \toprule
-\textbf{Endpoint} & \textbf{Planeado / h} & \textbf{Medido / h} & \textbf{Límite / h} & \textbf{Uso del límite} \\
+\textbf{Endpoint} & \textbf{Planned / h} & \textbf{Measured / h} & \textbf{Limit / h} & \textbf{Share of limit} \\
 \midrule
-\code{positions} & 360 & 360 & 1\,000 & 36\,\% \\
-\code{above} & 60 & 60 & 100 & 60\,\% (cuello de botella) \\
+\code{positions} & 360 & 360 & 1,000 & 36\,\% \\
+\code{above} & 60 & 60 & 100 & 60\,\% (bottleneck) \\
 \code{radiopasses} & 4 & 4 & 100 & 4\,\% \\
 \code{visualpasses} & 3 & 3 & 100 & 3\,\% \\
-\code{tle} & 6 & 6 & 1\,000 & $<$ 1\,\% \\
+\code{tle} & 6 & 6 & 1,000 & $<$ 1\,\% \\
 \midrule
 \textbf{Total} & \textbf{433} & \textbf{433} & & \\
 \bottomrule
 \end{tabularx}
 
 \smallskip
-\noindent\small La columna ``Medido'' sale de \code{api\_log} en la hora previa al 10-dic-2026, 04:03 UTC (sección~\ref{sec:evidencia}).\normalsize
+\noindent\small The ``Measured'' column comes from \code{api\_log} for the hour before 10-Dec-2026, 04:03 UTC (section~\ref{sec:evidence}).\normalsize
 
 % ================================================================ 6
-\section{Diseño de la experiencia}
+\section{Experience design}
 
-\subsection{Estructura narrativa}
-El panel es una sola página con scroll; las pestañas romperían el orden del relato. La idea central:
+\subsection{Narrative structure}
+The dashboard is a single scrolling page; tabs would break the order of the story. The big idea:
 \begin{center}
-\emph{``El cielo sobre la UPY cambia cada minuto; este panel te dice cuándo y hacia dónde mirar\\para no perder la siguiente oportunidad.''}
+\emph{``The sky over the UPY changes every minute; this dashboard tells you when and where to look\\so you never miss the next opportunity.''}
 \end{center}
 
 \begin{figure}[H]
@@ -539,31 +540,31 @@ El panel es una sola página con scroll; las pestañas romperían el orden del r
 \begin{tikzpicture}[
   act/.style={draw=night, rounded corners=4pt, fill=panel, align=center, font=\sffamily\footnotesize, minimum width=2.65cm, minimum height=1.5cm, text width=2.45cm},
   arr/.style={-{Stealth[length=2.2mm]}, thick, color=night}]
-\node[act] (h) {\textbf{Inicio}\\Idea central\\globo en vivo};
-\node[act, right=0.35cm of h] (n) {\textbf{1 · Now}\\Contexto:\\¿qué hay ahora?};
-\node[act, right=0.35cm of n] (w) {\textbf{2 · Windows}\\Tensión: las ventanas son cortas};
-\node[act, right=0.35cm of w, fill=photo!15] (g) {\textbf{3 · Get ready}\\Acción: apunta aquí, a esta hora};
-\node[act, right=0.35cm of g] (l) {\textbf{4 · Learn}\\Cierre: por qué pasa cuando pasa};
+\node[act] (h) {\textbf{Home}\\Big idea\\live globe};
+\node[act, right=0.35cm of h] (n) {\textbf{1 · Now}\\Context:\\what's up now?};
+\node[act, right=0.35cm of n] (w) {\textbf{2 · Windows}\\Tension: windows are short};
+\node[act, right=0.35cm of w, fill=photo!15] (g) {\textbf{3 · Get ready}\\Action: point here, at this time};
+\node[act, right=0.35cm of g] (l) {\textbf{4 · Learn}\\Closure: why it passes when it does};
 \draw[arr] (h) -- (n); \draw[arr] (n) -- (w); \draw[arr] (w) -- (g); \draw[arr] (g) -- (l);
 \end{tikzpicture}
-\caption{Recorrido narrativo del socio.}
+\caption{The member's narrative journey.}
 \end{figure}
 
-Cada sección abre con su conclusión en una frase, dicha por una mascota con nombre maya:
-\textbf{Xook} (``contar, leer'', un CubeSat) narra \emph{Now} y \emph{Windows};
-\textbf{Ek'} (``estrella'', un astronauta) narra \emph{Get ready};
-\textbf{Lu'um} (``tierra'', un planeta) narra \emph{Learn}.
+Each section opens with its one-sentence takeaway, told by a mascot with a Maya name:
+\textbf{Xook} (``to count, to read'', a CubeSat) narrates \emph{Now} and \emph{Windows};
+\textbf{Ek'} (``star'', an astronaut) narrates \emph{Get ready};
+\textbf{Lu'um} (``earth'', a planet) narrates \emph{Learn}.
 
-\subsection{Identidad visual}
+\subsection{Visual identity}
 \begin{itemize}
-  \item \textbf{Nombre:} Na'at Ka'an, ``entender el cielo'' en maya yucateco. La UPY se menciona como institución.
-  \item \textbf{Logo:} El Caracol de Chichén Itzá, observatorio astronómico maya, con una órbita moderna y un satélite.
-  \item \textbf{Paleta ``Noche''}, validada para daltonismo: radio frente a foto, $\Delta E = 30.6$ con visión normal y $26.3$ con protanopia (meta $\geq 8$).
+  \item \textbf{Name:} Na'at Ka'an, ``understanding the sky'' in Yucatec Maya. The UPY is named as the institution.
+  \item \textbf{Logo:} El Caracol at Chichén Itzá, a Maya astronomical observatory, with a modern orbit and a satellite.
+  \item \textbf{``Night'' palette}, validated for colour blindness: radio vs.\ photo, $\Delta E = 30.6$ with normal vision and $26.3$ with protanopia (target $\geq 8$).
 \end{itemize}
 
 \begin{center}
 \begin{tikzpicture}
-\foreach \c/\n/\u [count=\i] in {night/0E131F/Superficie, radio/0EA5E9/Radio, photo/D97706/Foto, live/10B981/En vivo, stale/F43F5E/Atrasado}{
+\foreach \c/\n/\u [count=\i] in {night/0E131F/Surface, radio/0EA5E9/Radio, photo/D97706/Photo, live/10B981/Live, stale/F43F5E/Stale}{
   \fill[\c] (\i*2.7,0) rectangle ++(2.3,0.9);
   \node[font=\sffamily\scriptsize, below] at (\i*2.7+1.15,0) {\u\ · \#\n};
 }
@@ -572,41 +573,41 @@ Cada sección abre con su conclusión en una frase, dicha por una mascota con no
 
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Tipografía} & \textbf{Uso y razón} \\
+\textbf{Typeface} & \textbf{Use and reason} \\
 \midrule
-Michroma & Marca: extendida y geométrica, de aire aeroespacial \\
-Syne ExtraBold & Titulares y cifras grandes \\
-Space Grotesk & Texto: legible, con un toque técnico \\
-JetBrains Mono & Cifras, frecuencias y horas: tabulares, no ``bailan'' al refrescar \\
+Michroma & Brand: extended and geometric, with an aerospace feel \\
+Syne ExtraBold & Headlines and large figures \\
+Space Grotesk & Body text: readable, with a technical touch \\
+JetBrains Mono & Figures, frequencies and times: tabular, they don't ``dance'' on refresh \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Visualizaciones por sección}
+\subsection{Visualizations by section}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Sección} & \textbf{Gráfica protagonista} \\
+\textbf{Section} & \textbf{Lead chart} \\
 \midrule
-Inicio & Globo ortográfico en vivo: seis satélites con estela y órbita futura, alcance de la UPY y sus coordenadas. Posiciones calculadas con \code{skyfield}; no gasta llamadas a la API \\
-Now & Radar del cielo: cada satélite en su azimut y elevación reales; centro = cenit; anillo exterior = bajo el horizonte con su próxima llegada; relleno = iluminado \\
-Windows & Pasos por hora (barras apiladas) alineados sobre una línea de tiempo de 48 h \\
-Get ready & Cielo visto desde abajo y elevación minuto a minuto con el umbral de 10\grad \\
-Learn & Curva de Kepler ($T^2 \propto a^3$) y bandas de latitud: quién alcanza los 21\grad{} N de la UPY \\
+Home & Live orthographic globe: six satellites with trail and future orbit, the UPY's coverage and coordinates. Positions computed with \code{skyfield}; it uses no API calls \\
+Now & Sky radar: each satellite at its real azimuth and elevation; centre = zenith; outer ring = below the horizon with its next arrival; filled = sunlit \\
+Windows & Passes per hour (stacked bars) aligned above a 48 h timeline \\
+Get ready & Sky seen from below and minute-by-minute elevation with the 10\grad{} threshold \\
+Learn & Kepler curve ($T^2 \propto a^3$) and latitude bands: who reaches the UPY's 21\grad{} N \\
 \bottomrule
 \end{tabularx}
 
-\paragraph{Sobre la exclusión ``mapa con puntos''.} Ninguna gráfica es un mapa con puntos. Las posiciones se analizan en coordenadas del observador (radar y cielo polar). El globo no muestra miles de objetos sueltos: muestra seis satélites con identidad, trayectoria y estado, y responde una pregunta concreta, quién está al alcance de la UPY.
+\paragraph{On the ``map with dots'' exclusion.} No chart is a map with dots. Positions are analysed in observer coordinates (radar and polar sky). The globe doesn't show thousands of loose objects: it shows six satellites with an identity, track and status, and answers a specific question, who is within reach of the UPY.
 
-\subsection{Movimiento, refresco y adaptabilidad}
+\subsection{Motion, refresh and responsiveness}
 \begin{itemize}
-  \item Animación de entrada (unos 6 s) en cada carga; se salta con clic o Esc.
-  \item Al hacer scroll, cada bloque aparece y sus datos se despliegan: las barras crecen, las curvas se dibujan y las cifras cuentan.
-  \item \textbf{Refresco suave:} cada 60 s solo cambian las salidas que cambiaron, y las cifras cuentan del valor anterior al nuevo.
-  \item Con ``reducir movimiento'' activado, todas las animaciones se desactivan.
-  \item En celular ($\leq 900$ px) todo va en una columna, sin desplazamiento horizontal.
+  \item Intro animation (about 6 s) on every load; skipped with a click or Esc.
+  \item On scroll, each block appears and its data unfolds: bars grow, curves draw and figures count up.
+  \item \textbf{Smooth refresh:} every 60 s only the outputs that changed are updated, and figures count from the old value to the new one.
+  \item With ``reduce motion'' enabled, all animations are disabled.
+  \item On a phone ($\leq 900$ px) everything goes in one column, without horizontal scrolling.
 \end{itemize}
 
 % ================================================================ 7
-\section{Arquitectura de producción}
+\section{Production architecture}
 
 \begin{figure}[H]
 \centering
@@ -614,44 +615,44 @@ Learn & Curva de Kepler ($T^2 \propto a^3$) y bandas de latitud: quién alcanza 
   box/.style={draw=night, rounded corners=3pt, fill=white, align=center, font=\sffamily\small, minimum width=2.7cm, minimum height=1cm},
   arr/.style={-{Stealth[length=2.2mm]}, thick, color=night},
   lab/.style={font=\sffamily\scriptsize, color=muted}]
-\node[box, dashed] (api) at (-2.9,2.4) {API N2YO};
+\node[box, dashed] (api) at (-2.9,2.4) {N2YO API};
 \node[box] (af) at (2.2,2.4) {Airflow 3.4\\\footnotesize scheduler · api-server\\\footnotesize dag-processor};
 \node[box] (pg) at (6.2,2.4) {PostgreSQL 16};
-\node[box, fill=radio!12] (sh) at (6.2,0) {Panel Shiny\\\footnotesize puerto 8000};
+\node[box, fill=radio!12] (sh) at (6.2,0) {Shiny dashboard\\\footnotesize port 8000};
 \node[box] (cf) at (2.2,0) {cloudflared};
 \begin{scope}[on background layer]
-\node[draw=night, fill=panel, rounded corners, fit=(af)(pg)(sh)(cf), inner sep=0.4cm, label={[font=\sffamily\small\bfseries]above:Servidor · Docker Compose}] (host) {};
+\node[draw=night, fill=panel, rounded corners, fit=(af)(pg)(sh)(cf), inner sep=0.4cm, label={[font=\sffamily\small\bfseries]above:Server · Docker Compose}] (host) {};
 \end{scope}
-\node[box] (edge) at (-2.9,0) {Red de Cloudflare\\\footnotesize URL pública HTTPS};
-\node[box, ellipse] (u) at (-2.9,-2.1) {Socios y profesor};
+\node[box] (edge) at (-2.9,0) {Cloudflare network\\\footnotesize public HTTPS URL};
+\node[box, ellipse] (u) at (-2.9,-2.1) {Members and professor};
 \draw[arr] (api) -- node[above, lab] {HTTPS + key} (af);
-\draw[arr] (af) -- node[above, lab] {escribe} (pg);
-\draw[arr] (pg) -- node[right, lab] {solo lectura} (sh);
+\draw[arr] (af) -- node[above, lab] {writes} (pg);
+\draw[arr] (pg) -- node[right, lab] {read only} (sh);
 \draw[arr] (cf) -- node[above, lab] {localhost} (sh);
-\draw[arr, {Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (edge) -- node[above, lab] {túnel saliente} (cf);
+\draw[arr, {Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (edge) -- node[above, lab] {outbound tunnel} (cf);
 \draw[arr] (u) -- node[right, lab] {HTTPS} (edge);
 \end{tikzpicture}
-\caption{Arquitectura de producción.}
+\caption{Production architecture.}
 \end{figure}
 
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Contenedor} & \textbf{Puerto} & \textbf{Función} \\
+\textbf{Container} & \textbf{Port} & \textbf{Role} \\
 \midrule
-\code{postgres} & 127.0.0.1:5433 & Datos del panel y metadatos de Airflow \\
-\code{airflow-apiserver} & 127.0.0.1:8080 & UI y API de ejecución de Airflow (solo el servidor) \\
-\code{airflow-scheduler} & — & Dispara los DAGs y ejecuta las tareas (LocalExecutor) \\
-\code{airflow-dag-processor} & — & Lee y valida los DAGs \\
-\code{dashboard} & 8000 & Panel Shiny; el único puerto que publica el túnel \\
-\code{cloudflared} & — & Túnel saliente hacia Cloudflare (fuera de Compose) \\
+\code{postgres} & 127.0.0.1:5433 & Dashboard data and Airflow metadata \\
+\code{airflow-apiserver} & 127.0.0.1:8080 & Airflow UI and execution API (server only) \\
+\code{airflow-scheduler} & — & Triggers the DAGs and runs the tasks (LocalExecutor) \\
+\code{airflow-dag-processor} & — & Parses and validates the DAGs \\
+\code{dashboard} & 8000 & Shiny dashboard; the only port the tunnel publishes \\
+\code{cloudflared} & — & Outbound tunnel to Cloudflare (outside Compose) \\
 \bottomrule
 \end{tabularx}
 
-\paragraph{Seguridad.} La API key solo existe en \code{.env} (fuera del repositorio) y solo la recibe Airflow. El panel usa el rol \code{dashboard}, con permiso \code{SELECT} únicamente. Airflow y PostgreSQL escuchan solo en el propio servidor. El túnel es una conexión saliente: no se abren puertos en el router y Cloudflare termina el HTTPS.
+\paragraph{Security.} The API key exists only in \code{.env} (outside the repository) and only Airflow receives it. The dashboard uses the \code{dashboard} role, with \code{SELECT} permission only. Airflow and PostgreSQL listen only on the server itself. The tunnel is an outbound connection: no router ports are opened and Cloudflare terminates HTTPS.
 
-\paragraph{Portabilidad.} El mismo \code{docker compose up -d --build} corre sin cambios en una VM de AWS, Google Cloud, Azure o DigitalOcean.
+\paragraph{Portability.} The same \code{docker compose up -d --build} runs unchanged on a VM in AWS, Google Cloud, Azure or DigitalOcean.
 
-\paragraph{Limitaciones.} El servidor actual es un equipo personal: si se apaga, el panel deja de responder (\code{caffeinate} evita la suspensión). La URL del túnel rápido cambia si \code{cloudflared} se reinicia; un túnel con nombre y dominio propio la haría fija.
+\paragraph{Limitations.} The current server is a personal computer: if it shuts down or sleeps, the dashboard stops responding (\code{caffeinate} prevents idle sleep). The quick-tunnel URL changes if \code{cloudflared} restarts or Cloudflare drops the tunnel after a network outage; a named tunnel with its own domain would make it permanent.
 
 \begin{figure}[H]
 \centering
@@ -660,263 +661,335 @@ Learn & Curva de Kepler ($T^2 \propto a^3$) y bandas de latitud: quién alcanza 
   msg/.style={-{Stealth[length=2mm]}, thick, color=night},
   ret/.style={-{Stealth[length=2mm]}, dashed, color=muted},
   lab/.style={font=\sffamily\scriptsize, above}]
-\node[life] (s) at (0,0) {Socio (navegador)};
-\node[life] (p) at (5.5,0) {Panel Shiny};
+\node[life] (s) at (0,0) {Member (browser)};
+\node[life] (p) at (5.5,0) {Shiny dashboard};
 \node[life] (d) at (11,0) {PostgreSQL};
 \foreach \x in {0,5.5,11} \draw[dashed, color=muted] (\x,-0.35) -- (\x,-6.2);
-\draw[msg] (0,-1) -- node[lab] {abre la URL} (5.5,-1);
-\draw[msg] (5.5,-1.6) -- node[lab] {consultas de solo lectura} (11,-1.6);
-\draw[ret] (11,-2.2) -- node[lab] {datos limpios} (5.5,-2.2);
-\draw[ret] (5.5,-2.8) -- node[lab] {página con gráficas} (0,-2.8);
+\draw[msg] (0,-1) -- node[lab] {opens the URL} (5.5,-1);
+\draw[msg] (5.5,-1.6) -- node[lab] {read-only queries} (11,-1.6);
+\draw[ret] (11,-2.2) -- node[lab] {clean data} (5.5,-2.2);
+\draw[ret] (5.5,-2.8) -- node[lab] {page with charts} (0,-2.8);
 \draw[color=night, rounded corners] (-0.6,-3.3) rectangle (11.6,-6.0);
-\node[font=\sffamily\scriptsize\bfseries, fill=white] at (0.4,-3.3) {cada 60 s};
-\draw[msg] (5.5,-4.0) -- node[lab] {vuelve a consultar} (11,-4.0);
-\draw[ret] (11,-4.6) -- node[lab] {datos nuevos} (5.5,-4.6);
-\draw[ret] (5.5,-5.4) -- node[lab] {solo lo que cambió} (0,-5.4);
+\node[font=\sffamily\scriptsize\bfseries, fill=white] at (0.4,-3.3) {every 60 s};
+\draw[msg] (5.5,-4.0) -- node[lab] {queries again} (11,-4.0);
+\draw[ret] (11,-4.6) -- node[lab] {new data} (5.5,-4.6);
+\draw[ret] (5.5,-5.4) -- node[lab] {only what changed} (0,-5.4);
 \end{tikzpicture}
-\caption{Secuencia del refresco de 60 s (RR-01).}
+\caption{The 60 s refresh sequence (PR-01).}
 \end{figure}
 
 % ================================================================ 8
-\section{Evidencias}
-\label{sec:evidencia}
+\section{Evidence}
+\label{sec:evidence}
 
-\subsection{Panel en funcionamiento}
-Capturas del panel tomadas el 9-dic-2026, entre las 21:54 y las 22:03 (hora de Mérida), con datos reales.
+\subsection{Dashboard in operation}
+Screenshots of the dashboard taken on 9-Dec-2026, between 21:54 and 22:03 (Mérida time), with real data.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{img/hero.jpg}
-\caption{Inicio: globo en vivo, alcance y coordenadas de la UPY, próximo paso.}
+\caption{Home: live globe, the UPY's coverage and coordinates, next pass.}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{img/now.jpg}
-\caption{\emph{Now}: radar del cielo y lecturas de estado (RF-01, RF-02, RF-10).}
+\caption{\emph{Now}: sky radar and status readouts (FR-01, FR-02, FR-10).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{img/windows.jpg}
-\caption{\emph{Windows}: pasos por hora sobre la línea de tiempo de 48 h, con filtros (RF-03, RF-04).}
+\caption{\emph{Windows}: passes per hour above the 48 h timeline, with filters (FR-03, FR-04).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{img/getready.jpg}
-\caption{\emph{Get ready}: cuenta regresiva, lecturas, trayectoria en el cielo y elevación minuto a minuto (RF-05 a RF-07).}
+\caption{\emph{Get ready}: countdown, readouts, sky track and minute-by-minute elevation (FR-05 to FR-07).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{img/learn.jpg}
-\caption{\emph{Learn}: ley de Kepler, bandas de latitud y datos curiosos (RF-08, RF-12).}
+\caption{\emph{Learn}: Kepler's law, latitude bands and fun facts (FR-08, FR-12).}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[height=11cm]{img/mobile.png}
-\caption{Vista en celular, a 390 px de ancho (RC-06).}
+\caption{Phone view, 390 px wide (QA-06).}
 \end{figure}
 
-\subsection{Operación del sistema}
-Datos consultados directamente en el servidor de producción el 10-dic-2026 a las 04:03 UTC (9-dic, 22:03 en Mérida).
+\subsection{System operation}
+Data queried directly on the production server on 10-Dec-2026 at 04:03 UTC (9-Dec, 22:03 in Mérida).
 
-\subsubsection*{Contenedores}
+\subsubsection*{Containers}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Servicio} & \textbf{Imagen} & \textbf{Estado} \\
+\textbf{Service} & \textbf{Image} & \textbf{Status} \\
 \midrule
-\code{postgres} & \code{postgres:16} & En ejecución (healthy) \\
-\code{airflow-apiserver} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
-\code{airflow-scheduler} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
-\code{airflow-dag-processor} & \code{satpanel-airflow:3.4.0} & En ejecución (healthy) \\
-\code{dashboard} & imagen del proyecto & En ejecución \\
+\code{postgres} & \code{postgres:16} & Running (healthy) \\
+\code{airflow-apiserver} & \code{satpanel-airflow:3.4.0} & Running (healthy) \\
+\code{airflow-scheduler} & \code{satpanel-airflow:3.4.0} & Running (healthy) \\
+\code{airflow-dag-processor} & \code{satpanel-airflow:3.4.0} & Running (healthy) \\
+\code{dashboard} & project image & Running \\
 \bottomrule
 \end{tabularx}
 
-\subsubsection*{Ejecuciones de los DAGs (desde el 8-dic-2026)}
+\subsubsection*{DAG runs (since 8-Dec-2026)}
 \begin{tabularx}{\textwidth}{@{}lrrL@{}}
 \toprule
-\textbf{DAG} & \textbf{Exitosas} & \textbf{Fallidas} & \textbf{Nota} \\
+\textbf{DAG} & \textbf{Succeeded} & \textbf{Failed} & \textbf{Note} \\
 \midrule
-\code{n2yo\_realtime} & 402 & 13 & Las 13 fallas ocurrieron antes del 9-dic, 00:05 UTC, cuando Docker Desktop se cerró y la base quedó detenida (memoria, cambio de rumbo 6). Desde entonces, sin fallas \\
+\code{n2yo\_realtime} & 402 & 13 & All 13 failures happened before 9-Dec, 00:05 UTC, when Docker Desktop closed and the database stopped (retrospective, change of course 6). No failures since \\
 \code{n2yo\_passes} & 15 & 0 & \\
 \code{satpanel\_maintenance} & 2 & 0 & \\
 \bottomrule
 \end{tabularx}
 
-\subsubsection*{Volumen de datos}
+\subsubsection*{Data volume}
 \begin{tabularx}{\textwidth}{@{}lrL@{}}
 \toprule
-\textbf{Tabla} & \textbf{Filas} & \textbf{Comentario} \\
+\textbf{Table} & \textbf{Rows} & \textbf{Comment} \\
 \midrule
-\code{positions} & 53\,361 & Ventana de retención de 24 h \\
-\code{above\_snapshot} & 5\,148 & Ventana de retención de 24 h \\
-\code{passes} & 51 & Pasos vigentes de los seis satélites \\
-\code{pass\_track} & 3\,968 & Trayectorias cada 10 s \\
-\code{tle} & 30 & Historial reciente de TLE \\
-\code{api\_log} & 3\,047 & Llamadas desde el 8-dic-2026, 15:15 UTC \\
+\code{positions} & 53,361 & 24 h retention window \\
+\code{above\_snapshot} & 5,148 & 24 h retention window \\
+\code{passes} & 51 & Current passes of the six satellites \\
+\code{pass\_track} & 3,968 & Tracks every 10 s \\
+\code{tle} & 30 & Recent TLE history \\
+\code{api\_log} & 3,047 & Calls since 8-Dec-2026, 15:15 UTC \\
 \bottomrule
 \end{tabularx}
 
-\paragraph{Consumo de la API.} En la última hora se registraron 433 llamadas, exactamente las planeadas (sección~5.6).
+\paragraph{API usage.} 433 calls were logged in the last hour, exactly as planned (section~5.6).
 
-\subsection{Pruebas automatizadas}
-\code{uv run pytest}: \textbf{13 pruebas, 13 aprobadas}. Usan respuestas reales de N2YO capturadas el 7-dic-2026.
+\subsection{Automated tests}
+\code{uv run pytest}: \textbf{13 tests, 13 passed}. They use real N2YO responses captured on 7-Dec-2026.
 
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Prueba} & \textbf{Qué verifica} \\
+\textbf{Test} & \textbf{What it checks} \\
 \midrule
-\code{test\_orbit\_class} (7 casos) & Los límites LEO/MEO/GEO/HEO, incluidos los bordes \\
-\code{test\_pass\_rows\_without\_passes\_key} & La llave \code{passes} ausente se trata como lista vacía \\
-\code{test\_radio\_pass\_duration\_is\_derived} & La duración de radio = fin $-$ inicio \\
-\code{test\_visual\_pass\_keeps\_api\_duration\ldots} & Se conserva la duración visible y \code{mag = 100000} pasa a nulo \\
-\code{test\_above\_rows\_accepts\_missing\_launch\_date} & Objetos sin fecha de lanzamiento no rompen la carga \\
-\code{test\_tle\_row\_matches\_known\_iss\_orbit} & Inclinación y periodo de la ISS calculados del TLE \\
-\code{test\_pass\_track\_agrees\_with\_n2yo\_prediction} & La trayectoria de \code{skyfield} coincide con N2YO \\
+\code{test\_orbit\_class} (7 cases) & LEO/MEO/GEO/HEO limits, including the edges \\
+\code{test\_pass\_rows\_without\_passes\_key} & A missing \code{passes} key is treated as an empty list \\
+\code{test\_radio\_pass\_duration\_is\_derived} & Radio duration = end $-$ start \\
+\code{test\_visual\_pass\_keeps\_api\_duration\ldots} & The visible duration is kept and \code{mag = 100000} becomes null \\
+\code{test\_above\_rows\_accepts\_missing\_launch\_date} & Objects without a launch date don't break the load \\
+\code{test\_tle\_row\_matches\_known\_iss\_orbit} & ISS inclination and period computed from the TLE \\
+\code{test\_pass\_track\_agrees\_with\_n2yo\_prediction} & The \code{skyfield} track matches N2YO \\
 \bottomrule
 \end{tabularx}
 
-\paragraph{Validación de las trayectorias.} Para un paso real de la ISS (7-dic-2026), \code{skyfield} calculó una elevación máxima de \textbf{82.77\grad} contra \textbf{82.76\grad} de N2YO, y azimuts de entrada y salida con menos de 0.01\grad{} de diferencia.
+\paragraph{Track validation.} For a real ISS pass (7-Dec-2026), \code{skyfield} computed a maximum elevation of \textbf{82.77\grad} versus N2YO's \textbf{82.76\grad}, and rise and set azimuths within 0.01\grad.
 
-\paragraph{Autoverificación de los datos curiosos.} \code{uv run python app/insights.py} comprueba, entre otros, que el periodo de la ISS a 417 km es de 92.9 min y que una inclinación de 97.4\grad{} sobrevuela hasta 82.6\grad{} de latitud.
+\paragraph{Fun-fact self-check.} \code{uv run python app/insights.py} checks, among other things, that the ISS period at 417 km is 92.9 min and that a 97.4\grad{} inclination reaches up to 82.6\grad{} of latitude.
 
-\subsection{Historial de desarrollo}
-31 commits con Conventional Commits. Selección de los hitos:
+\subsection{Development history}
+Commits follow Conventional Commits. Selected milestones:
 
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Fecha} & \textbf{Commit} & \textbf{Hito} \\
+\textbf{Date} & \textbf{Commit} & \textbf{Milestone} \\
 \midrule
-07-dic & \code{82eb23d} & Estructura del proyecto \\
-07-dic & \code{8822cbc} & Exploración de los 5 endpoints de N2YO \\
-07-dic & \code{945164c} & Stack de PostgreSQL y Airflow con el esquema \\
-08-dic & \code{e20fb17} & DAGs de tiempo real, pasos y mantenimiento \\
-08-dic & \code{58b209a} & Página narrativa con refresco de 60 s \\
-09-dic & \code{fd6cac9} & Globo en vivo con trayectorias reales \\
-09-dic & \code{ae06297} & Mascotas narradoras \\
-09-dic & \code{73579f0} & Datos curiosos, animación al hacer scroll y refresco suave \\
-09-dic & \code{4934148} & Consola Na'at Ka'an, interfaz en inglés y vista móvil \\
+07-Dec & \code{82eb23d} & Project structure \\
+07-Dec & \code{8822cbc} & Exploration of the 5 N2YO endpoints \\
+07-Dec & \code{945164c} & PostgreSQL and Airflow stack with the schema \\
+08-Dec & \code{e20fb17} & Real-time, passes and maintenance DAGs \\
+08-Dec & \code{58b209a} & Narrative page with a 60 s refresh \\
+09-Dec & \code{fd6cac9} & Live globe with real tracks \\
+09-Dec & \code{ae06297} & Narrator mascots \\
+09-Dec & \code{73579f0} & Fun facts, scroll animation and smooth refresh \\
+09-Dec & \code{4934148} & Na'at Ka'an console, English UI and mobile layout \\
+10-Dec & \code{e9efd97} & Charts as plain Plotly HTML to keep the tunnel fast \\
 \bottomrule
 \end{tabularx}
 
 % ================================================================ 9
-\section{Matriz de trazabilidad contra el enunciado}
-\label{sec:traza}
+\section{Traceability matrix against the brief}
+\label{sec:trace}
 
 {\small
 \begin{longtable}{@{}p{0.8cm}p{4.3cm}p{1.6cm}p{6.4cm}p{1.6cm}@{}}
 \toprule
-\textbf{\#} & \textbf{Punto del enunciado} & \textbf{Req.} & \textbf{Cómo se cumple} & \textbf{Estado} \\
+\textbf{\#} & \textbf{Point of the brief} & \textbf{Req.} & \textbf{How it is met} & \textbf{Status} \\
 \midrule\endhead
-E-01 & Panel dinámico en Shiny con la API de N2YO & R-01, IE-03 & Shiny for Python; 5 endpoints de N2YO & \ok \\
-E-02 & Público: el club (radio, fotografía, seguimiento, aprendizaje) & §2.3 & Un perfil y una sección por actividad & \ok \\
-E-03 & Estructura narrativa (storytelling) & RDi-03, RF-11 & Idea central y cuatro actos, narrados por mascotas & \ok \\
-E-04 & Gráficos, paleta y fuentes consistentes con el público & RDi-01, RDi-02 & Consola nocturna, paleta validada, tipografías técnicas & \ok \\
-E-05 & Actualización cada 60 s & R-03, RR-01 & \code{REFRESH\_S = 60} y DAG cada minuto (evidencia §8.2) & \ok \\
-E-06 & Arquitectura con Airflow & R-02 & 3 DAGs; 419 ejecuciones exitosas & \ok \\
-E-07 & Documentación: análisis de requerimientos & — & Este documento y \code{docs/01} & \ok \\
-E-08 & Documentación: identificación de objetivos & — & \code{docs/02} y §2.2 & \ok \\
-E-09 & Documentación: manipulación y arquitectura de datos & — & §5, §7 y \code{docs/03} & \ok \\
-E-10 & Documentación: memoria retrospectiva & — & §10 y \code{docs/05} & \warn{} (§6 de la memoria) \\
-E-11 & No un mapa con puntos & R-04 & Coordenadas del observador; globo justificado (§6.3) & \ok \\
-E-12 & IA solo en las fases permitidas & — & Autorización del profesor para uso sin restricciones & \warn{} (adjuntar evidencia) \\
-E-13 & Captura o enlace de la conversación con la IA y sus prompts & — & \code{docs/06} y §11 & \warn{} (capturas) \\
-E-14 & Entrega del código & — & Repositorio en GitHub & \ok \\
-E-15 & Acceso en línea, no en local & R-06, RC-01 & Docker + túnel de Cloudflare (§7) & \ok \\
-E-16 & Presentación con modificación en vivo & RDi-04 & Ajustes centralizados en \code{app/config.py} & \warn{} (ensayo) \\
+B-01 & Dynamic Shiny dashboard with the N2YO API & C-01, EI-03 & Shiny for Python; 5 N2YO endpoints & \ok \\
+B-02 & Audience: the club (radio, photography, tracking, learning) & §2.3 & One profile and one section per activity & \ok \\
+B-03 & Narrative structure (storytelling) & DC-03, FR-11 & Big idea and four acts, narrated by mascots & \ok \\
+B-04 & Charts, palette and fonts consistent with the audience & DC-01, DC-02 & Night-time console, validated palette, technical typefaces & \ok \\
+B-05 & Refresh every 60 s & C-03, PR-01 & \code{REFRESH\_S = 60} and a DAG every minute (evidence §8.2) & \ok \\
+B-06 & Architecture with Airflow & C-02 & 3 DAGs; 419 successful runs & \ok \\
+B-07 & Documentation: requirements analysis & — & This document and \code{docs/01} & \ok \\
+B-08 & Documentation: objectives & — & \code{docs/02} and §2.2 & \ok \\
+B-09 & Documentation: data handling and architecture & — & §5, §7 and \code{docs/03} & \ok \\
+B-10 & Documentation: retrospective & — & §10 and \code{docs/05} & \ok \\
+B-11 & Not a map with dots & C-04 & Observer coordinates; globe justified (§6.3) & \ok \\
+B-12 & AI only in the allowed phases & — & Use documented in \code{docs/06} and §11 & \warn{} (see §11) \\
+B-13 & Screenshot or link of the AI conversation and its prompts & — & \code{docs/06} and §11 with screenshots & \ok \\
+B-14 & Code delivery & — & GitHub repository & \ok \\
+B-15 & Online access, not local & C-06, QA-01 & Docker + Cloudflare tunnel (§7) & \ok \\
+B-16 & Presentation with a live change & DC-04 & Settings centralized in \code{app/config.py} & \warn{} (rehearsal) \\
 \bottomrule
 \end{longtable}
 }
 
-\subsection*{Criterios de aceptación}
+\subsection*{Acceptance criteria}
 \begin{tabularx}{\textwidth}{@{}lLl@{}}
 \toprule
-\textbf{\#} & \textbf{Criterio} & \textbf{Estado} \\
+\textbf{\#} & \textbf{Criterion} & \textbf{Status} \\
 \midrule
-1 & El profesor abre la URL desde su casa y ve datos con menos de 2 min & \ok{} (verificar el día de la entrega) \\
-2 & Cada pregunta de §2.2 se responde en una sección identificable & \ok \\
-3 & Los DAGs corren sin fallos durante la evaluación & \ok{} (sin fallas desde el 9-dic) \\
-4 & Las pruebas automatizadas pasan & \ok{} (13/13) \\
-5 & El panel se lee en celular sin desplazamiento horizontal & \ok \\
-6 & Ninguna visualización es un mapa con puntos & \ok \\
+1 & The professor opens the URL from home and sees data less than 2 min old & \ok{} (check on delivery day) \\
+2 & Each question in §2.2 is answered in an identifiable section & \ok \\
+3 & The DAGs run without failures during the evaluation & \ok{} (no failures since 9-Dec) \\
+4 & The automated tests pass & \ok{} (13/13) \\
+5 & The dashboard reads on a phone without horizontal scrolling & \ok \\
+6 & No visualization is a map with dots & \ok \\
 \bottomrule
 \end{tabularx}
 
 % ================================================================ 10
 \clearpage
-\section{Memoria del proyecto}
+\section{Project retrospective}
 
-\subsection{Cronología}
+\subsection{Timeline}
 \begin{tabularx}{\textwidth}{@{}llL@{}}
 \toprule
-\textbf{Fecha} & \textbf{Fase} & \textbf{Resultado} \\
+\textbf{Date} & \textbf{Phase} & \textbf{Outcome} \\
 \midrule
-07-dic & 0--3 & Estructura, requerimientos, exploración de la API, arquitectura y diseño inicial \\
-08-dic & 4--5 & Pipeline con Airflow y panel Shiny de cuatro secciones \\
-08--09-dic & 5b & Rediseño en Figma: El Caracol, mascotas, globo en vivo, intro y tour \\
-09-dic & 6 & Publicación con un túnel de Cloudflare \\
-09-dic & 6b & Consola Na'at Ka'an: gráficas protagonistas, interfaz en inglés, vista móvil \\
-10-dic & 7 & Cierre y entrega \\
+07-Dec & 0--3 & Structure, requirements, API exploration, architecture and initial design \\
+08-Dec & 4--5 & Airflow pipeline and four-section Shiny dashboard \\
+08--09-Dec & 5b & Figma redesign: El Caracol, mascots, live globe, intro and tour \\
+09-Dec & 6 & Published through a Cloudflare tunnel \\
+09-Dec & 6b & Na'at Ka'an console: charts take centre stage, English UI, mobile layout \\
+10-Dec & 7 & Wrap-up and delivery \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Decisiones clave}
+\subsection{Key decisions}
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
 \toprule
-\textbf{Decisión} & \textbf{Alternativa descartada} & \textbf{Evaluación} \\
+\textbf{Decision} & \textbf{Discarded alternative} & \textbf{Assessment} \\
 \midrule
-Explorar la API antes de diseñar & Diseñar con la documentación & Acertada: tres visualizaciones habrían fallado por particularidades de los datos \\
-El panel solo lee la base & Shiny llama a N2YO & Acertada: consumo fijo de 433 llamadas/h y la key solo en Airflow \\
-Shiny for Python & Shiny en R & Acertada: un solo lenguaje para ingesta, limpieza y presentación \\
-Trayectorias con \code{skyfield} & 3 puntos de \code{radiopasses} & Acertada: 0.01\grad{} de diferencia con N2YO y curva útil para apuntar \\
-Mantener AO-91 con inferencia & Quitarlo del catálogo & Acertada: convierte una limitación en contenido educativo \\
-Local primero, nube al final & Desplegar desde el inicio & Parcial: tres proveedores fallaron cerca de la entrega \\
-Gráficas protagonistas (v3.0) & Párrafos narrados (v2.1) & Acertada: el socio responde de un vistazo \\
+Explore the API before designing & Design from the documentation & Right: three visualizations would have failed because of data quirks \\
+The dashboard only reads the database & Shiny calls N2YO & Right: fixed usage of 433 calls/h and the key only in Airflow \\
+Shiny for Python & Shiny in R & Right: one language for ingestion, cleaning and presentation \\
+Tracks with \code{skyfield} & 3 points from \code{radiopasses} & Right: 0.01\grad{} difference from N2YO and a curve useful for pointing \\
+Keep AO-91 with an inference & Remove it from the catalog & Right: turns a limitation into educational content \\
+Local first, cloud at the end & Deploy from day one & Partly: three providers failed close to the deadline \\
+Charts take centre stage (v3.0) & Narrated paragraphs (v2.1) & Right: members get the answer at a glance \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Cambios de rumbo y lecciones}
+\subsection{Changes of course and lessons}
 \begin{enumerate}
-  \item \textbf{TLE cada hora en lugar de cada día:} eliminó una condición de carrera en el primer arranque.
-  \item \textbf{Reemplazar pasos en lugar de \emph{upsert}:} N2YO mueve la hora de inicio entre consultas.
-  \item \textbf{Filtro silencioso en SatNOGS:} verificar que un filtro se aplicó antes de confiar en el resultado.
-  \item \textbf{Hosting:} Azure, AWS y Google Cloud fallaron por verificación de cuentas; gracias a Docker Compose, cambiar de proveedor no tocó el código.
-  \item \textbf{Imagen en ARM:} \code{libsass} requirió un compilador en la imagen del panel.
-  \item \textbf{Panel vacío:} Docker Desktop se cerró; el indicador ``Live/Stale'' es lo primero que hay que mirar.
-  \item \textbf{Tres iteraciones de diseño:} revisar el diseño en el navegador real, con datos reales, desde la primera sección.
+  \item \textbf{Hourly TLE instead of daily:} removed a race condition on first start.
+  \item \textbf{Replace passes instead of \emph{upsert}:} N2YO shifts the start time between queries.
+  \item \textbf{Silent filter in SatNOGS:} check that a filter was applied before trusting the result.
+  \item \textbf{Hosting:} Azure, AWS and Google Cloud failed account verification; thanks to Docker Compose, switching provider didn't touch the code.
+  \item \textbf{ARM image:} \code{libsass} needed a compiler in the dashboard image.
+  \item \textbf{Empty dashboard:} Docker Desktop closed; the ``Live/Stale'' indicator is the first thing to check.
+  \item \textbf{Three design iterations:} review the design in a real browser, with real data, from the first section.
 \end{enumerate}
 
-% ================================================================ 11
-\section{Uso de asistentes de IA}
-Por limitaciones de tiempo, el profesor autorizó el uso de IA sin restricciones en este proyecto. Se usó \textbf{Claude Code} (Anthropic) en la terminal, con subagentes para construir en paralelo las cuatro secciones del panel y conectado a Figma para el prototipo del rediseño. El detalle por fase, los prompts reales de diseño (en español, con su traducción al inglés) y los controles aplicados están en \code{docs/06\_anexo\_ia.md}.
+\subsection{What we would do differently}
+\begin{itemize}
+  \item \textbf{More sources and APIs.} N2YO was the only source; cross-checking it with others (for example SatNOGS, CelesTrak or Space-Track) would make the analysis more robust and let the sources validate each other.
+  \item \textbf{An interactive workshop with the characters.} Use Xook, Ek' and Lu'um as guides for a workshop that teaches, step by step, everything needed for the club's radio-frequency activities: find a pass, point the antenna, tune in and log the contact.
+\end{itemize}
 
+% ================================================================ 11
+\section{Use of AI assistants}
+The full detail is in \code{docs/06\_anexo\_ia.md}; this section summarizes it.
+
+\subsection{Tools}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Control} & \textbf{Cómo se aplicó} \\
+\textbf{Tool} & \textbf{Use} \\
 \midrule
-Aprobación & Ningún archivo ni commit se hizo sin aprobación previa \\
-Autoría & La IA no hizo push ni aparece como coautora de los commits \\
-Secretos & \code{.env} nunca se versionó; la API key, que quedó visible una vez en la conversación, se regenera antes de la entrega \\
-Verificación & Las cifras se contrastaron contra la base real y contra N2YO \\
+Claude Code (Anthropic), in the terminal & Planning, code, documentation, browser checks \\
+Claude Code subagents & Parallel development of the dashboard's four sections (phase 5) \\
+Figma (connected to Claude Code) & Redesign prototype: foundations, logo, hero and chart cards \\
 \bottomrule
 \end{tabularx}
 
-\medskip
-\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\textbf{Evidencia pendiente de adjuntar:} captura de la autorización del profesor y capturas o enlaces de las conversaciones con la IA.}}
+\subsection{Design prompts}
+The real prompts from the design stage, in order. The original is in Spanish; the English version is a translation made for this document.
 
-% ================================================================ Apéndice
+\begin{longtable}{@{}p{.06\textwidth}p{.33\textwidth}p{.31\textwidth}p{.22\textwidth}@{}}
+\toprule
+\textbf{\#} & \textbf{Original prompt} & \textbf{English translation} & \textbf{Result} \\
+\midrule\endhead
+D-1 & \small ``\ldots{}hay que ver el contenido de la pagina, esta un poco vacia\ldots{} podemos utilizar los personajes que creamos para que den datos curiosos o informacion de insights\ldots{} recuerda que debe tener storytelling, igual faltan las animaciones, de los personajes y del movimiento de la pagina\ldots{} que cada ves que se refrescan los datos que no sea tan brusco\ldots{}'' & \small ``\ldots{}let's look at the page content, it feels a bit empty\ldots{} we can use the characters we created to share fun facts or insights from the data\ldots{} remember it needs storytelling; the characters and the page also need animation\ldots{} and data refreshes shouldn't feel so abrupt\ldots{}'' & \small Computed fun facts (app/insights.py), scroll animations and a smooth refresh \\
+D-2 & \small ``checa la distribucion de espacios para optimizar el espacio y has que los personajes se muevan con las animaciones que te habia compartido\ldots{}'' & \small ``Review the spacing to make better use of space, and make the characters move with the animations I shared\ldots{}'' & \small Animated SVG mascots and a more compact layout \\
+D-3 & \small ``cuando este en pantalla completa quiero que el planeta cubra todo el espacio\ldots{} checa las graficas no se ven ahora\ldots{} quiero animaciones que desplieguen los datos\ldots{} revisa como teniamos anteriormente los datos y los insights en el figma\ldots{} que el globo terraquio gire\ldots{}'' & \small ``In full screen I want the planet to fill the whole tab\ldots{} the charts aren't showing\ldots{} I want scroll animations that unfold the data\ldots{} check how we had the data and insights in Figma\ldots{} and make the globe rotate\ldots{}'' & \small Full-screen globe with a gentle spin; hidden charts fixed; data that unfolds on scroll \\
+D-4 & \small ``creo que tiene mucho texto, me gustaria que lo que predomine sean las graficas, que se vea como el panel de un astronauta\ldots{} si tienes mas sugerencias de visualizaciones igual las podemos usar'' & \small ``It has too much text. I'd like the charts to dominate, like an astronaut's console\ldots{} if you have more visualization ideas, we can use them'' & \small v3.0 console: sky radar, hourly strip, Kepler curve and latitude bands \\
+D-5 & \small ``\ldots{}ponle las cordenadas de la upy y hay que cambiar todo el texto de explicaciones al ingles, igual la animacion me gustaria verla cada ves que recargo la pagina y hacerla un poco mas lenta\ldots{} dame propuestas para cambiar el nombre con algo en maya'' & \small ``\ldots{}add the UPY coordinates, switch all explanatory text to English, play the intro on every reload and a bit slower\ldots{} and give me Maya-language name ideas'' & \small Coordinates on the globe, English UI, slower intro, five name proposals \\
+D-6 & \small ``estas lineas las puedes hacer naranja\ldots{} el upy radar hazlo un poco mas largo\ldots{} hay que hacer la pagina compatible con la vista mobil\ldots{} vamos a ponerle de nombre Na'at Ka'an\ldots{} el club no tiene ningun satelite propio\ldots{}'' & \small ``Make these lines orange\ldots{} make the UPY radar a bit taller\ldots{} make the page mobile-friendly\ldots{} let's name it Na'at Ka'an\ldots{} the club doesn't own any satellite, so reword it\ldots{}'' & \small Orange reference lines, taller radar, mobile layout, new name and corrected wording \\
+\bottomrule
+\end{longtable}
+
+\subsection{Evidence}
+Code changes produced by each prompt. They were taken from the repository's git history and are shown in Claude Code's terminal diff format; each one can be checked with \code{git show <commit>}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d1_insights.jpg}
+\caption{D-1 · \code{app/insights.py}: fun-fact calculations (commit \code{73579f0}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d1_motion.jpg}
+\caption{D-1 · \code{app/www/motion.js}: reveal on scroll and smooth refresh (commit \code{73579f0}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d2_xook.jpg}
+\caption{D-2 · \code{app/www/img/xook.svg}: animated mascot (commit \code{7965ae8}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d2_styles.jpg}
+\caption{D-2 · \code{app/www/styles.css}: narrator scene (commit \code{7965ae8}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d3_globe.jpg}
+\caption{D-3 · \code{app/www/globe.js}: larger, spinning globe (commit \code{7965ae8}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d4_now.jpg}
+\caption{D-4 · \code{app/sections/now.py}: console readouts and radar (commit \code{4934148}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d5_globe.jpg}
+\caption{D-5 · \code{app/www/globe.js}: label with the UPY's coordinates (commit \code{4934148}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{img/ia_d6_learn.jpg}
+\caption{D-6 · \code{app/sections/learn.py}: Kepler curve and latitude bands (commit \code{4934148}).}
+\end{figure}
+
+\subsection{Controls applied}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Control} & \textbf{How it was applied} \\
+\midrule
+Approval & No file or commit was made without prior approval \\
+Authorship & The AI didn't push and isn't listed as a co-author of any commit \\
+Secrets & \code{.env} was never versioned \\
+Verification & Figures were checked against the real database and against N2YO \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================ Appendix
 \appendix
-\section{Pendientes para la entrega}
+\section{Remaining before delivery}
 \begin{enumerate}
-  \item Adjuntar la autorización del profesor y las capturas de las conversaciones (E-12, E-13).
-  \item Completar la sección ``Qué haríamos distinto'' de la memoria (E-10).
-  \item Regenerar la API key de N2YO y reiniciar Airflow.
-  \item Probar la URL pública desde un celular con datos móviles.
-  \item Ensayar una modificación en vivo (E-16).
+  \item Test the public URL from a phone on mobile data.
+  \item Rehearse a live change (B-16).
 \end{enumerate}
 
 \end{document}

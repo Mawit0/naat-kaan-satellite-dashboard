@@ -1,171 +1,169 @@
-# 03 · Manipulación y arquitectura de datos
+# 03 · Data handling and architecture
 
-**Versión:** 2.0 (09-dic-2026) · basada en la exploración de la API (`scripts/explore_api.py`). La 2.0 documenta la arquitectura de producción real (§10) y el panel de la versión Na'at Ka'an.
+**Version:** 2.1 (10-Dec-2026) · based on the API exploration (`scripts/explore_api.py`). Version 2.0 documents the real production architecture (§10) and the Na'at Ka'an dashboard.
 
-## 1. Vista general
+## 1. Overview
 
 ```mermaid
 flowchart LR
-    N2YO[(API N2YO)] -->|HTTPS + API key| AF
-    subgraph HOST["Servidor · Docker Compose"]
+    N2YO[(N2YO API)] -->|HTTPS + API key| AF
+    subgraph HOST["Server · Docker Compose"]
         AF[Airflow 3<br/>3 DAGs] -->|extract → clean → load| PG[(PostgreSQL 16)]
-        PG -->|solo lectura, cada 60 s| SH[Panel Shiny for Python<br/>:8000]
+        PG -->|read only, every 60 s| SH[Shiny for Python dashboard<br/>:8000]
         CF[cloudflared] -->|localhost:8000| SH
     end
-    CF <-->|túnel saliente cifrado| EDGE[Red de Cloudflare<br/>URL pública HTTPS]
-    EDGE -->|HTTPS| U[Socios del club / profesor]
+    CF <-->|encrypted outbound tunnel| EDGE[Cloudflare network<br/>public HTTPS URL]
+    EDGE -->|HTTPS| U[Club members / professor]
 ```
 
-| Componente | Rol | Tecnología |
+| Component | Role | Technology |
 |---|---|---|
-| Fuente | Predicciones orbitales, posiciones y TLE | API REST N2YO v1 |
-| Orquestación | Programa, reintenta y registra la ingesta | Apache Airflow 3 (LocalExecutor) |
-| Almacenamiento | Datos limpios listos para graficar; también es la base de metadatos de Airflow | PostgreSQL 16 |
-| Presentación | Panel narrativo con refresco de 60 s | Shiny for Python + Plotly; globo en vivo con d3 (navegador) y posiciones calculadas con skyfield |
-| Despliegue | Todo el sistema con un comando | Docker Compose (`docker compose up -d --build`) |
-| Publicación | URL pública solo para el panel | Túnel de Cloudflare (`cloudflared`) hacia el puerto 8000 |
+| Source | Orbital predictions, positions and TLEs | N2YO REST API v1 |
+| Orchestration | Schedules, retries and logs ingestion | Apache Airflow 3 (LocalExecutor) |
+| Storage | Clean data ready to chart; also Airflow's metadata database | PostgreSQL 16 |
+| Presentation | Narrative dashboard with a 60 s refresh | Shiny for Python + Plotly; live globe with d3 (browser) and positions computed with skyfield |
+| Deployment | The whole system with one command | Docker Compose (`docker compose up -d --build`) |
+| Publishing | Public URL for the dashboard only | Cloudflare tunnel (`cloudflared`) to port 8000 |
 
-**Principio:** la app Shiny **nunca llama a la API**. Solo lee la base. Así el consumo de la API es fijo y predecible, sin importar cuántas personas abran el panel, y la key solo existe en el contenedor de Airflow.
+**Principle:** the Shiny app **never calls the API**. It only reads the database. API usage is therefore fixed and predictable, no matter how many people open the dashboard, and the key exists only in the Airflow container.
 
-## 2. Hallazgos de la exploración de la API
+## 2. API exploration findings
 
-| Endpoint | Qué devuelve | Implicación |
+| Endpoint | What it returns | Implication |
 |---|---|---|
-| `tle/{id}` | Dos líneas TLE | Base para calcular parámetros orbitales y trayectorias |
-| `positions/{id}/{obs}/{s}` | Un punto por segundo (máx. 300): azimut, elevación, lat/lng, altitud, `eclipsed` | Posición actual y estado de iluminación |
-| `above/{obs}/{radio}/{cat}` | Lista de objetos con lat/lng/altitud (**sin azimut ni elevación**) | Se usa la altitud para clasificar el régimen orbital, no para un mapa |
-| `radiopasses/...` | Inicio, máximo y fin (UTC, azimut, elevación máx.) | Duración = `endUTC − startUTC` (no viene en la respuesta) |
-| `visualpasses/...` | Lo mismo + `mag` (brillo) y `duration` | Datos clave para fotografía |
+| `tle/{id}` | Two TLE lines | Basis for computing orbital parameters and tracks |
+| `positions/{id}/{obs}/{s}` | One point per second (max. 300): azimuth, elevation, lat/lng, altitude, `eclipsed` | Current position and illumination state |
+| `above/{obs}/{radius}/{cat}` | List of objects with lat/lng/altitude (**no azimuth or elevation**) | Altitude is used to classify the orbit regime, not for a map |
+| `radiopasses/...` | Start, maximum and end (UTC, azimuth, max. elevation) | Duration = `endUTC − startUTC` (not in the response) |
+| `visualpasses/...` | The same + `mag` (brightness) and `duration` | Key data for photography |
 
-Otras observaciones:
-- Todos los tiempos vienen en **Unix UTC** y se convierten a `America/Merida` solo en la capa de presentación.
-- `transactionscount` es **por endpoint** y cuenta las llamadas previas a la actual.
-- La categoría 0 ("todos") devuelve más de 3000 objetos, en su mayoría basura espacial. Se usa la **categoría 18 (radioaficionado)**.
-- **N2YO no informa si un satélite transmite.** El estado operativo se verificó por separado en SatNOGS (sección 3).
+Other observations:
+- All times come as **Unix UTC** and are converted to `America/Merida` only in the presentation layer.
+- `transactionscount` is **per endpoint** and counts the calls made before the current one.
+- Category 0 ("all") returns more than 3,000 objects, mostly space debris. **Category 18 (amateur radio)** is used.
+- **N2YO doesn't report whether a satellite transmits.** Operational status was checked separately in SatNOGS (section 3).
 
-## 3. Catálogo de estudio
-El club **no es dueño** de ningún satélite: estos son los seis que estudia y sigue, elegidos por estar activos (o ser fotografiables) y pasar sobre la UPY.
+## 3. Study catalog
+The club **owns no** satellites: these are the six it studies and follows, chosen because they are active (or photographable) and pass over the UPY.
 
-
-| NORAD | Satélite | Actividad | Bajada (MHz) | Subida (MHz) | Modo | Nivel | Estado |
+| NORAD | Satellite | Activity | Downlink (MHz) | Uplink (MHz) | Mode | Level | Status |
 |---|---|---|---|---|---|---|---|
-| 25544 | ISS | Radio + Foto | 145.800 | 145.200 / 144.490 | FM voz, SSTV | Básico | Activo |
-| 27607 | SO-50 | Radio | 436.795 | 145.850 (tono 67 Hz) | FM voz | Básico | Activo |
-| 43017 | AO-91 | Radio | 145.960 | 435.250 | FM voz | Básico | Intermitente: solo con luz solar |
-| 44909 | RS-44 | Radio | 435.610 | 145.935 | Transpondedor lineal USB/CW | Avanzado | Activo |
-| 48274 | Tiangong | Foto | — | — | — | — | — |
-| 20580 | Hubble | Foto | — | — | — | — | — |
+| 25544 | ISS | Radio + Photo | 145.800 | 145.200 / 144.490 | FM voice, SSTV | Basic | Active |
+| 27607 | SO-50 | Radio | 436.795 | 145.850 (67 Hz tone) | FM voice | Basic | Active |
+| 43017 | AO-91 | Radio | 145.960 | 435.250 | FM voice | Basic | Intermittent: only in sunlight |
+| 44909 | RS-44 | Radio | 435.610 | 145.935 | Linear transponder USB/CW | Advanced | Active |
+| 48274 | Tiangong | Photo | — | — | — | — | — |
+| 20580 | Hubble | Photo | — | — | — | — | — |
 
-**Fuente del estado y las frecuencias:** SatNOGS DB y SatNOGS Network (observaciones con señal confirmada), consultados el 07-dic-2026.
+**Source of status and frequencies:** SatNOGS DB and SatNOGS Network (observations with a confirmed signal), checked on 07-Dec-2026.
 
-**Regla para AO-91:** si `eclipsed = false` en su posición más reciente, el panel muestra *"iluminado: probablemente operable"*; si es `true`, muestra *"en sombra: probablemente apagado"*. Es una inferencia y se presenta como tal.
+**AO-91 rule:** if `eclipsed = false` in its latest position, the dashboard shows *"sunlit: probably operating"*; if `true`, it shows *"in shadow: probably off"*. It is an inference and is presented as such.
 
-## 4. Modelo de datos
+## 4. Data model
 
-Todas las marcas de tiempo se guardan como `timestamptz` en UTC.
+All timestamps are stored as `timestamptz` in UTC.
 
-| Tabla | Clave primaria | Columnas principales | Retención |
+| Table | Primary key | Main columns | Retention |
 |---|---|---|---|
-| `satellites` | `norad_id` | `name`, `activities`, `downlink_mhz`, `uplink_mhz`, `mode`, `level`, `status_note` | Permanente |
+| `satellites` | `norad_id` | `name`, `activities`, `downlink_mhz`, `uplink_mhz`, `mode`, `level`, `status_note` | Permanent |
 | `positions` | `norad_id, ts` | `azimuth`, `elevation`, `sat_alt_km`, `eclipsed` | 24 h |
 | `above_snapshot` | `fetched_at, norad_id` | `name`, `launch_date`, `sat_alt_km`, `orbit_class` | 24 h |
-| `passes` | `norad_id, kind, start_ts` | `max_ts`, `end_ts`, `start_az`, `max_az`, `end_az`, `max_el`, `mag`, `duration_s` | Hasta 1 día después de terminado |
-| `pass_track` | `norad_id, kind, start_ts, ts` | `azimuth`, `elevation` | Igual que `passes` |
-| `tle` | `norad_id, fetched_at` | `line1`, `line2`, `inclination_deg`, `period_min`, `mean_alt_km` | Último por satélite |
-| `api_log` | `id` | `called_at`, `endpoint`, `norad_id`, `transactions_count` | 7 días |
+| `passes` | `norad_id, kind, start_ts` | `max_ts`, `end_ts`, `start_az`, `max_az`, `end_az`, `max_el`, `mag`, `duration_s` | Until 1 day after it ends |
+| `pass_track` | `norad_id, kind, start_ts, ts` | `azimuth`, `elevation` | Same as `passes` |
+| `tle` | `norad_id, fetched_at` | `line1`, `line2`, `inclination_deg`, `period_min`, `mean_alt_km` | Latest per satellite |
+| `api_log` | `id` | `called_at`, `endpoint`, `norad_id`, `transactions_count` | 7 days |
 
-`kind` ∈ {`radio`, `visual`}. `orbit_class` ∈ {`LEO`, `MEO`, `GEO`, `HEO`}, según la altitud.
+`kind` ∈ {`radio`, `visual`}. `orbit_class` ∈ {`LEO`, `MEO`, `GEO`, `HEO`}, by altitude.
 
-## 5. Transformaciones (limpieza)
+## 5. Transformations (cleaning)
 
-| Paso | Regla | Motivo |
+| Step | Rule | Reason |
 |---|---|---|
-| Tiempos | Unix → `timestamptz` UTC | Comparación y zona horaria correctas |
-| Duración de pasos de radio | `end_ts − start_ts` | El endpoint no la incluye |
-| Duplicados | En cada consulta se **reemplazan los pasos que aún no empiezan**; los pasos en curso se conservan | N2YO puede mover la hora de inicio unos segundos entre consultas: un *upsert* por `start_ts` duplicaría pasos |
-| Brillo desconocido | `mag = 100000` → nulo | Es el valor centinela de N2YO; graficado distorsionaría la escala |
-| Sin pasos | Llave `passes` ausente → lista vacía | La API omite la llave en lugar de enviar una lista vacía |
-| Duración de pasos visibles | Se conserva `duration` de la API | Mide solo el tramo visible, no `end − start` |
-| Régimen orbital | LEO < 2 000 km ≤ MEO < 35 586 ≤ GEO ≤ 35 986 < HEO | Permite usar `above` sin pintar un mapa |
-| Parámetros orbitales | Inclinación y movimiento medio leídos del TLE; periodo = 1440 / n; altitud media por la 3.ª ley de Kepler | Sección "Aprende" |
-| Trayectoria de cada paso | Propagación del TLE (SGP4, librería `skyfield`) cada 10 s entre inicio y fin | `radiopasses` solo da 3 puntos; para apuntar la antena se necesita la curva completa |
-| Positions | Se pide una ventana de 60 s por llamada | Cubre exactamente un ciclo del DAG sin acumular filas de más |
-| Respuesta con `error` | La tarea falla y Airflow la reintenta | No se guardan datos parciales |
+| Times | Unix → `timestamptz` UTC | Correct comparison and time zone |
+| Radio pass duration | `end_ts − start_ts` | The endpoint doesn't include it |
+| Duplicates | Each query **replaces passes that haven't started yet**; passes in progress are kept | N2YO may shift the start time by a few seconds between queries: an upsert on `start_ts` would duplicate passes |
+| Unknown brightness | `mag = 100000` → null | It is N2YO's sentinel value; charting it would distort the scale |
+| No passes | Missing `passes` key → empty list | The API omits the key instead of sending an empty list |
+| Visible pass duration | The API's `duration` is kept | It measures only the visible stretch, not `end − start` |
+| Orbit regime | LEO < 2,000 km ≤ MEO < 35,586 ≤ GEO ≤ 35,986 < HEO | Lets us use `above` without drawing a map |
+| Orbital parameters | Inclination and mean motion read from the TLE; period = 1440 / n; mean altitude from Kepler's 3rd law | "Learn" section |
+| Track of each pass | TLE propagation (SGP4, `skyfield` library) every 10 s between start and end | `radiopasses` gives only 3 points; pointing an antenna needs the full curve |
+| Positions | A 60 s window is requested per call | Covers exactly one DAG cycle without piling up extra rows |
+| Response with `error` | The task fails and Airflow retries it | No partial data is stored |
 
-**Validación de las trayectorias:** para un paso real de la ISS (07-dic-2026), `skyfield` dio una elevación máxima de 82.77° contra 82.76° de N2YO, y azimuts de entrada y salida con menos de 0.01° de diferencia (prueba automatizada en `tests/test_transform.py`).
+**Track validation:** for a real ISS pass (07-Dec-2026), `skyfield` gave a maximum elevation of 82.77° versus N2YO's 82.76°, and rise and set azimuths within 0.01° (automated test in `tests/test_transform.py`).
 
-## 6. DAGs de Airflow
+## 6. Airflow DAGs
 
-| DAG | Programación | Tareas | Política |
+| DAG | Schedule | Tasks | Policy |
 |---|---|---|---|
-| `n2yo_realtime` | Cada minuto (`* * * * *`) | `ingest_positions`, `ingest_above` (en paralelo) | `max_active_runs=1`, `catchup=False`, 1 reintento a los 10 s, timeout de 40 s por tarea |
-| `n2yo_passes` | Cada hora (minuto 5) | [`ingest_tle`, `ingest_passes`] → `compute_tracks` | 2 reintentos a los 2 min |
-| `satpanel_maintenance` | Diario, 06:00 UTC | `purge_old_rows` | 2 reintentos a los 5 min |
+| `n2yo_realtime` | Every minute (`* * * * *`) | `ingest_positions`, `ingest_above` (in parallel) | `max_active_runs=1`, `catchup=False`, 1 retry after 10 s, 40 s timeout per task |
+| `n2yo_passes` | Hourly (minute 5) | [`ingest_tle`, `ingest_passes`] → `compute_tracks` | 2 retries after 2 min |
+| `satpanel_maintenance` | Daily, 06:00 UTC | `purge_old_rows` | 2 retries after 5 min |
 
-- Cada tarea ejecuta *extract → clean → load* para su fuente dentro de **una sola transacción**: si una llamada falla, no queda nada a medias y el reintento es seguro.
-- Todas las tareas registran cada llamada en `api_log`.
-- El TLE se descarga **cada hora, justo antes de calcular las trayectorias**. Así `compute_tracks` siempre tiene un TLE reciente, incluso en el primer arranque. Antes estaba planeado una vez al día, y eso dejaba el primer día sin trayectorias.
+- Each task runs *extract → clean → load* for its source inside **a single transaction**: if a call fails, nothing is left half-written and the retry is safe.
+- Every task logs each call in `api_log`.
+- The TLE is downloaded **every hour, right before computing the tracks**. That way `compute_tracks` always has a recent TLE, even on first start. It was originally planned once a day, which left the first day without tracks.
 
-## 7. Presupuesto de llamadas (6 satélites)
+## 7. Call budget (6 satellites)
 
-| Endpoint | Llamadas por hora | Límite por hora | Uso |
+| Endpoint | Calls per hour | Hourly limit | Usage |
 |---|---|---|---|
 | `positions` | 6 × 60 = 360 | 1000 | 36 % |
 | `above` | 60 | 100 | 60 % |
-| `radiopasses` | 4 (satélites de radio) | 100 | 4 % |
-| `visualpasses` | 3 (satélites de foto) | 100 | 3 % |
+| `radiopasses` | 4 (radio satellites) | 100 | 4 % |
+| `visualpasses` | 3 (photo satellites) | 100 | 3 % |
 | `tle` | 6 | 1000 | < 1 % |
 
-El margen permite agregar hasta 10 satélites más a `positions`. `above` es el cuello de botella: **no** se puede consultar más de una categoría por minuto.
+The headroom allows up to 10 more satellites in `positions`. `above` is the bottleneck: more than one category per minute **cannot** be queried.
 
-## 8. Seguridad y operación
-- La API key solo existe en `.env`, fuera del control de versiones, y se inyecta únicamente al contenedor de Airflow.
-- La app se conecta a la base con un usuario de **solo lectura**.
-- La UI de Airflow y PostgreSQL escuchan solo en `127.0.0.1` del servidor: no son accesibles desde internet. El túnel publica únicamente el puerto 8000 del panel.
-- El túnel de Cloudflare es una conexión **saliente**: no se abren puertos en el router ni se expone la IP del servidor, y Cloudflare termina el HTTPS.
-- `api_log` permite demostrar que el consumo respeta los límites.
+## 8. Security and operations
+- The API key exists only in `.env`, outside version control, and is injected only into the Airflow container.
+- The app connects to the database with a **read-only** user.
+- The Airflow UI and PostgreSQL listen only on the server's `127.0.0.1`: they are not reachable from the internet. The tunnel publishes only the dashboard's port 8000.
+- The Cloudflare tunnel is an **outbound** connection: no router ports are opened, the server's IP is not exposed, and Cloudflare terminates HTTPS.
+- `api_log` makes it possible to show that usage stays within the limits.
 
-## 9. Decisiones y alternativas descartadas
-| Decisión | Alternativa descartada | Razón |
+## 9. Decisions and discarded alternatives
+| Decision | Discarded alternative | Reason |
 |---|---|---|
-| Todo el sistema en un solo Docker Compose | Airflow local + Shiny en shinyapps.io | El panel y la ingesta deben vivir juntos; shinyapps.io no alcanza la base local |
-| Servidor propio + túnel de Cloudflare | VM en AWS, Google Cloud o Azure | Las tres cuentas fallaron en la verificación (ver `05_memoria.md` §4). El mismo Compose corre en una VM sin cambios (§10.3) |
-| Shiny lee de la base | Shiny llama a la API | El consumo crecería con cada usuario y se agotaría el límite |
-| Trayectorias con `skyfield` | Solo los 3 puntos de `radiopasses` | La curva de 3 puntos no sirve para apuntar una antena |
-| Categoría 18 en `above` | Categoría 0 | La 0 es mayormente basura espacial y no aporta al club |
+| The whole system in a single Docker Compose | Local Airflow + Shiny on shinyapps.io | The dashboard and ingestion must live together; shinyapps.io can't reach the local database |
+| Own server + Cloudflare tunnel | VM on AWS, Google Cloud or Azure | All three accounts failed verification (see `05_memoria.md` §4). The same Compose runs on a VM unchanged (§10.3) |
+| Shiny reads from the database | Shiny calls the API | Usage would grow with every user and exhaust the limit |
+| Tracks with `skyfield` | Only the 3 points from `radiopasses` | A 3-point curve is useless for pointing an antenna |
+| Category 18 in `above` | Category 0 | Category 0 is mostly space debris and adds nothing for the club |
 
-## 10. Arquitectura de producción
+## 10. Production architecture
 
-### 10.1 Componentes en ejecución
-| Contenedor | Imagen | Función | Puerto |
+### 10.1 Running components
+| Container | Image | Role | Port |
 |---|---|---|---|
-| `postgres` | `postgres:16` | Datos del panel (`satpanel`) y metadatos de Airflow (`airflow`) | `127.0.0.1:5433` (solo el servidor) |
-| `airflow-init` | `satpanel-airflow:3.4.0` | Migra la base de Airflow y crea el usuario admin; termina al arrancar | — |
-| `airflow-apiserver` | `satpanel-airflow:3.4.0` | UI y API de ejecución de Airflow | `127.0.0.1:8080` (solo el servidor) |
-| `airflow-scheduler` | `satpanel-airflow:3.4.0` | Dispara los DAGs y ejecuta las tareas (LocalExecutor) | — |
-| `airflow-dag-processor` | `satpanel-airflow:3.4.0` | Lee y valida los archivos de DAG | — |
-| `dashboard` | `python:3.12-slim` + uv | Panel Shiny (`shiny run app/app.py`) | `8000` (publicado por el túnel) |
-| `cloudflared` (fuera de Compose) | binario de Cloudflare | Túnel saliente hacia la red de Cloudflare | — |
+| `postgres` | `postgres:16` | Dashboard data (`satpanel`) and Airflow metadata (`airflow`) | `127.0.0.1:5433` (server only) |
+| `airflow-init` | `satpanel-airflow:3.4.0` | Migrates the Airflow database and creates the admin user; exits after startup | — |
+| `airflow-apiserver` | `satpanel-airflow:3.4.0` | Airflow UI and execution API | `127.0.0.1:8080` (server only) |
+| `airflow-scheduler` | `satpanel-airflow:3.4.0` | Triggers the DAGs and runs the tasks (LocalExecutor) | — |
+| `airflow-dag-processor` | `satpanel-airflow:3.4.0` | Parses and validates the DAG files | — |
+| `dashboard` | `python:3.12-slim` + uv | Shiny dashboard (`shiny run app/app.py`) | `8000` (published by the tunnel) |
+| `cloudflared` (outside Compose) | Cloudflare binary | Outbound tunnel to the Cloudflare network | — |
 
-Roles de base de datos (`sql/00_roles.sh`): `airflow` escribe; `dashboard` **solo lee**.
+Database roles (`sql/00_roles.sh`): `airflow` writes; `dashboard` **only reads**.
 
-### 10.2 Flujo de una petición
-1. El profesor abre la URL `https://…trycloudflare.com`.
-2. Cloudflare recibe la petición HTTPS y la envía por el túnel ya abierto desde el servidor.
-3. `cloudflared` la entrega a `localhost:8000`, donde responde Shiny.
-4. Shiny abre un WebSocket por el mismo túnel y, cada 60 s, vuelve a consultar PostgreSQL y envía solo lo que cambió.
+### 10.2 Request flow
+1. The professor opens the URL `https://…trycloudflare.com`.
+2. Cloudflare receives the HTTPS request and forwards it through the tunnel the server already opened.
+3. `cloudflared` delivers it to `localhost:8000`, where Shiny responds.
+4. Shiny opens a WebSocket through the same tunnel and, every 60 s, queries PostgreSQL again and sends only what changed. Charts travel as plain Plotly HTML; the plotly.js library loads once from a CDN.
 
-### 10.3 Despliegue en otra máquina o en la nube
-El sistema no depende del equipo: cualquier servidor con Docker sirve (VM Linux en AWS EC2, Google Compute Engine, Azure VM, DigitalOcean).
-1. Instalar Docker y clonar el repositorio.
-2. Crear `.env` a partir de `.env.example`.
+### 10.3 Deploying on another machine or in the cloud
+The system doesn't depend on this machine: any server with Docker works (Linux VM on AWS EC2, Google Compute Engine, Azure VM, DigitalOcean).
+1. Install Docker and clone the repository.
+2. Create `.env` from `.env.example`.
 3. `docker compose up -d --build`.
-4. Publicar el puerto 8000 con una de dos opciones: el mismo túnel de Cloudflare, o abrir el puerto 8000 en el firewall de la VM (de preferencia detrás de un proxy con HTTPS).
+4. Publish port 8000 in one of two ways: the same Cloudflare tunnel, or by opening port 8000 in the VM's firewall (ideally behind an HTTPS proxy).
 
-### 10.4 Limitaciones conocidas
-| Limitación | Impacto | Mitigación |
+### 10.4 Known limitations
+| Limitation | Impact | Mitigation |
 |---|---|---|
-| El servidor actual es un equipo personal | Si se apaga o se suspende, el panel deja de responder | `caffeinate` evita la suspensión; conviene configurar Docker Desktop para abrir al iniciar sesión |
-| La URL del túnel rápido es temporal | Cambia si `cloudflared` se reinicia | Se actualiza en el README; un túnel con nombre y dominio propio la haría fija |
-| Una sola instancia | Sin alta disponibilidad | Suficiente para el club y la evaluación; los contenedores se reinician solos |
-
+| The current server is a personal computer | If it shuts down or sleeps, the dashboard stops responding | `caffeinate` prevents idle sleep; keep the lid open and plugged in; set Docker Desktop to open at login |
+| The quick-tunnel URL is temporary | It changes if `cloudflared` restarts or Cloudflare drops the tunnel after a network outage | It is updated in the README; a named tunnel with its own domain would make it permanent |
+| A single instance | No high availability | Enough for the club and the evaluation; containers restart on their own |

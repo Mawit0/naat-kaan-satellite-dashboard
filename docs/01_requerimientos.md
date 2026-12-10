@@ -1,223 +1,224 @@
-# 01 · Especificación de requerimientos de software (SRS)
+# 01 · Software Requirements Specification (SRS)
 
-**Producto:** Na'at Ka'an, observatorio satelital del Club de Radioastronomía y Observación Satelital de la UPY
-**Formato:** IEEE 830-1998 (*Recommended Practice for Software Requirements Specifications*)
-**Versión:** 2.0 (09-dic-2026). La 1.0 (07-dic) era un análisis preliminar previo a la exploración de la API.
-**Fuente de los requerimientos:** enunciado del examen extemporáneo de la Unidad 3 (en adelante, *el enunciado*).
+**Product:** Na'at Ka'an, satellite observatory of the UPY Radio Astronomy and Satellite Observation Club
+**Format:** IEEE 830-1998 (*Recommended Practice for Software Requirements Specifications*)
+**Version:** 2.1 (10-Dec-2026). Version 1.0 (07-Dec) was a preliminary analysis written before exploring the API.
+**Source of the requirements:** the Unit 3 make-up exam brief (hereafter, *the brief*).
 
-| Versión | Fecha | Cambio |
+| Version | Date | Change |
 |---|---|---|
-| 1.0 | 07-dic-2026 | Público, preguntas y requerimientos iniciales |
-| 2.0 | 09-dic-2026 | Reescritura en formato IEEE 830: casos de uso, diagramas, interfaces, atributos de calidad y matriz de trazabilidad contra el enunciado |
+| 1.0 | 07-Dec-2026 | Audience, questions and initial requirements |
+| 2.0 | 09-Dec-2026 | Rewritten in IEEE 830 format: use cases, diagrams, interfaces, quality attributes and traceability matrix against the brief |
+| 2.1 | 10-Dec-2026 | Translated to English |
 
 ---
 
-## 1. Introducción
+## 1. Introduction
 
-### 1.1 Propósito
-Este documento especifica qué debe hacer el panel Na'at Ka'an y con qué restricciones. Sirve para:
-- el equipo de desarrollo, como base del diseño y de las pruebas;
-- el profesor, para verificar que cada punto del enunciado está cubierto (ver la matriz de trazabilidad en §6).
+### 1.1 Purpose
+This document specifies what the Na'at Ka'an dashboard must do and under which constraints. It serves:
+- the development team, as the basis for design and testing;
+- the professor, to check that every point of the brief is covered (see the traceability matrix in §6).
 
-### 1.2 Alcance
-Na'at Ka'an es un **panel web en línea**, actualizado cada 60 segundos, que convierte los datos de la API de N2YO en decisiones de observación para el club: **qué hay en el cielo, cuándo aprovecharlo y cómo prepararse**.
+### 1.2 Scope
+Na'at Ka'an is an **online web dashboard**, refreshed every 60 seconds, that turns N2YO API data into observing decisions for the club: **what is in the sky, when to make the most of it and how to get ready**.
 
-El sistema:
-- obtiene posiciones, pasos y elementos orbitales (TLE) de seis satélites de estudio y el conteo de objetos de radioaficionado sobre la UPY;
-- limpia los datos y los guarda en una base de datos, con la ingesta orquestada por Apache Airflow;
-- los presenta en una página narrativa de cuatro secciones (Now, Windows, Get ready, Learn) más un globo en vivo.
+The system:
+- retrieves positions, passes and orbital elements (TLE) for six study satellites, plus the count of amateur-radio objects over the UPY;
+- cleans the data and stores it in a database, with ingestion orchestrated by Apache Airflow;
+- presents it on a four-section narrative page (Now, Windows, Get ready, Learn) plus a live globe.
 
-El sistema **no** controla antenas ni rotores, no gestiona cuentas de usuario y no predice el clima (ver §2.6).
+The system does **not** control antennas or rotators, manage user accounts or forecast the weather (see §2.6).
 
-### 1.3 Definiciones, acrónimos y abreviaturas
-| Término | Definición |
+### 1.3 Definitions, acronyms and abbreviations
+| Term | Definition |
 |---|---|
-| **N2YO** | Servicio web de seguimiento satelital; su API REST v1 es la única fuente de datos |
-| **NORAD ID** | Número de catálogo que identifica a cada objeto en órbita |
-| **TLE** | *Two-Line Element set*: dos líneas de texto con los parámetros orbitales de un satélite |
-| **Paso** | Intervalo en que un satélite está sobre el horizonte del observador |
-| **Paso de radio** | Paso con elevación máxima ≥ 10°, útil para recibir señales |
-| **Paso visible** | Paso en que el satélite está iluminado por el Sol y el cielo del observador está oscuro; se puede fotografiar |
-| **Azimut** | Dirección sobre el horizonte (0° = norte, 90° = este) |
-| **Elevación** | Altura sobre el horizonte (0° = horizonte, 90° = cenit) |
-| **Magnitud** | Brillo aparente; más negativa = más brillante |
-| **LEO / MEO / GEO / HEO** | Órbita baja, media, geoestacionaria y altamente elíptica |
-| **DAG** | *Directed Acyclic Graph*: flujo de tareas programado en Airflow |
-| **Catálogo de estudio** | Los seis satélites que el club sigue (§3 de `03_arquitectura.md`). El club no es dueño de ningún satélite |
-| **Socio** | Integrante del club, usuario final del panel |
+| **N2YO** | Satellite-tracking web service; its REST API v1 is the only data source |
+| **NORAD ID** | Catalog number that identifies each object in orbit |
+| **TLE** | *Two-Line Element set*: two lines of text with a satellite's orbital parameters |
+| **Pass** | Interval during which a satellite is above the observer's horizon |
+| **Radio pass** | Pass with a maximum elevation ≥ 10°, useful for receiving signals |
+| **Visible pass** | Pass during which the satellite is sunlit and the observer's sky is dark; it can be photographed |
+| **Azimuth** | Direction along the horizon (0° = north, 90° = east) |
+| **Elevation** | Height above the horizon (0° = horizon, 90° = zenith) |
+| **Magnitude** | Apparent brightness; more negative = brighter |
+| **LEO / MEO / GEO / HEO** | Low, medium, geostationary and highly elliptical orbit |
+| **DAG** | *Directed Acyclic Graph*: a scheduled task workflow in Airflow |
+| **Study catalog** | The six satellites the club follows (§3 of `03_arquitectura.md`). The club owns no satellites |
+| **Member** | Club member, the dashboard's end user |
 
-### 1.4 Referencias
-1. Enunciado del examen extemporáneo, Unidad 3 (Visualización de datos, UPY).
+### 1.4 References
+1. Make-up exam brief, Unit 3 (Data Visualization, UPY).
 2. IEEE Std 830-1998, *Recommended Practice for Software Requirements Specifications*.
-3. Documentación de la API de N2YO: https://www.n2yo.com/api/
-4. Documentos del proyecto: `02_objetivos.md`, `03_arquitectura.md`, `04_diseno.md`, `05_memoria.md`, `06_anexo_ia.md`.
+3. N2YO API documentation: https://www.n2yo.com/api/
+4. Project documents: `02_objetivos.md`, `03_arquitectura.md`, `04_diseno.md`, `05_memoria.md`, `06_anexo_ia.md`.
 
-### 1.5 Visión general del documento
-- §2 describe el producto, sus usuarios y sus restricciones.
-- §3 lista los requerimientos específicos: interfaces, funciones y atributos de calidad.
-- §4 modela los casos de uso.
-- §5 muestra los flujos principales.
-- §6 relaciona cada punto del enunciado con un requerimiento y con su evidencia.
-- §7 define los criterios de aceptación.
+### 1.5 Document overview
+- §2 describes the product, its users and its constraints.
+- §3 lists the specific requirements: interfaces, functions and quality attributes.
+- §4 models the use cases.
+- §5 shows the main flows.
+- §6 maps each point of the brief to a requirement and its evidence.
+- §7 defines the acceptance criteria.
 
 ---
 
-## 2. Descripción general
+## 2. Overall description
 
-### 2.1 Perspectiva del producto
-Es un producto nuevo e independiente. Hoy los socios consultan predicciones de paso en sitios dispersos (N2YO, Heavens-Above, Gpredict) y planean las sesiones a mano. Na'at Ka'an reúne esa información en un solo lugar, para un solo observador: la UPY (Ucú, Yucatán; 21.03° N, 89.75° O).
+### 2.1 Product perspective
+It is a new, standalone product. Today members check pass predictions on scattered sites (N2YO, Heavens-Above, Gpredict) and plan sessions by hand. Na'at Ka'an brings that information together in one place, for one observer: the UPY (Ucú, Yucatán; 21.03° N, 89.75° W).
 
 ```mermaid
 flowchart LR
-    N2YO[(API N2YO)] --> ING[Ingesta<br/>Apache Airflow]
+    N2YO[(N2YO API)] --> ING[Ingestion<br/>Apache Airflow]
     ING --> DB[(PostgreSQL)]
-    DB --> WEB[Panel web<br/>Shiny for Python]
-    WEB --> S([Socio del club])
-    WEB --> P([Profesor / evaluador])
+    DB --> WEB[Web dashboard<br/>Shiny for Python]
+    WEB --> S([Club member])
+    WEB --> P([Professor / evaluator])
 ```
 
-### 2.2 Funciones del producto
-| Sección | Pregunta que responde | Funciones principales |
+### 2.2 Product functions
+| Section | Question it answers | Main functions |
 |---|---|---|
-| Inicio (globo) | ¿Dónde están los satélites respecto a la UPY? | Globo en vivo, alcance de la UPY, próximo paso |
-| 1 · Now | ¿Qué hay sobre nosotros ahora? | Radar del cielo, conteo sobre el horizonte, estado de la ISS, régimen orbital |
-| 2 · Windows | ¿Cuándo es mi próxima oportunidad? | Línea de tiempo de 48 h, pasos por hora, filtros |
-| 3 · Get ready | ¿Hacia dónde apunto, a qué altura y con qué? | Selección de paso, trayectoria en el cielo, elevación minuto a minuto, cuenta regresiva, frecuencias |
-| 4 · Learn | ¿Por qué pasan cuando pasan? | Ley de Kepler, bandas de latitud, glosario |
+| Home (globe) | Where are the satellites relative to the UPY? | Live globe, UPY coverage, next pass |
+| 1 · Now | What is above us right now? | Sky radar, count above the horizon, ISS status, orbit regime |
+| 2 · Windows | When is my next opportunity? | 48 h timeline, passes per hour, filters |
+| 3 · Get ready | Where do I point, how high and with what? | Pass selection, sky track, minute-by-minute elevation, countdown, frequencies |
+| 4 · Learn | Why do they pass when they do? | Kepler's law, latitude bands, glossary |
 
-### 2.3 Características de los usuarios
-| Perfil | Experiencia | Necesidad principal | Dato decisivo |
+### 2.3 User characteristics
+| Profile | Experience | Main need | Deciding data |
 |---|---|---|---|
-| **Radioaficionado** | Media o alta en radio; conoce frecuencias y modos | Recibir señales o hacer contactos | Ventana de paso, elevación máxima, azimut de entrada y salida, frecuencia, Doppler |
-| **Fotógrafo del cielo** | Media en fotografía; baja en mecánica orbital | Capturar la ISS u otros satélites brillantes | Pasos visibles, magnitud, duración, dirección |
-| **Aprendiz / nuevo integrante** | Baja | Entender qué ve y por qué | Altitud, periodo, inclinación, glosario |
-| **Profesor (evaluador)** | Alta | Navegar el panel desde su casa y verificar los requisitos | URL pública, datos vigentes |
+| **Radio amateur** | Medium to high in radio; knows frequencies and modes | Receive signals or make contacts | Pass window, maximum elevation, rise and set azimuth, frequency, Doppler |
+| **Sky photographer** | Medium in photography; low in orbital mechanics | Capture the ISS or other bright satellites | Visible passes, magnitude, duration, direction |
+| **Learner / new member** | Low | Understand what they see and why | Altitude, period, inclination, glossary |
+| **Professor (evaluator)** | High | Browse the dashboard from home and check the requirements | Public URL, current data |
 
-El uso típico es **de noche, al aire libre y desde el celular**, justo antes de una sesión de observación.
+Typical use is **at night, outdoors and on a phone**, right before an observing session.
 
-### 2.4 Restricciones
-| ID | Restricción | Origen |
+### 2.4 Constraints
+| ID | Constraint | Origin |
 |---|---|---|
-| R-01 | El panel se construye con **Shiny** (se usa Shiny for Python, de Posit) | Enunciado |
-| R-02 | La orquestación de los workflows usa **Apache Airflow** | Enunciado |
-| R-03 | Las visualizaciones se actualizan **cada 60 segundos** | Enunciado |
-| R-04 | **No** se usa un mapa con puntos como visualización | Enunciado |
-| R-05 | Única fuente de datos: API de N2YO, con licencia gratuita (requiere registro) y límites de llamadas por hora | Enunciado y N2YO |
-| R-06 | El panel debe ser accesible **en línea**, no solo en local | Enunciado (criterio Desarrollo) |
-| R-07 | Entrega: 10-dic-2026, 17:00. Presentación: 11-dic-2026, 14:00 (Teams) | Enunciado |
-| R-08 | La API key no puede estar en el repositorio | Buenas prácticas de seguridad |
+| C-01 | The dashboard is built with **Shiny** (Posit's Shiny for Python is used) | Brief |
+| C-02 | Workflow orchestration uses **Apache Airflow** | Brief |
+| C-03 | Visualizations refresh **every 60 seconds** | Brief |
+| C-04 | A map with dots is **not** used as a visualization | Brief |
+| C-05 | Single data source: the N2YO API, with a free licence (registration required) and hourly call limits | Brief and N2YO |
+| C-06 | The dashboard must be reachable **online**, not only locally | Brief (Development criterion) |
+| C-07 | Delivery: 10-Dec-2026, 17:00. Presentation: 11-Dec-2026, 14:00 (Teams) | Brief |
+| C-08 | The API key must not be in the repository | Security best practice |
 
-### 2.5 Suposiciones y dependencias
-- La API de N2YO está disponible y mantiene su formato de respuesta.
-- El servidor que aloja el sistema (hoy, un equipo con Docker publicado mediante un túnel de Cloudflare) está encendido durante la evaluación.
-- El estado operativo de cada satélite (si transmite o no) no lo da N2YO; se verificó por separado en SatNOGS el 07-dic-2026.
-- Las predicciones de N2YO se aceptan como verdad; el sistema no las corrige.
+### 2.5 Assumptions and dependencies
+- The N2YO API is available and keeps its response format.
+- The server hosting the system (currently a Docker machine published through a Cloudflare tunnel) stays on during the evaluation.
+- N2YO doesn't report each satellite's operational status (whether it transmits); this was checked separately in SatNOGS on 07-Dec-2026.
+- N2YO's predictions are taken as ground truth; the system doesn't correct them.
 
-### 2.6 Fuera de alcance
-- Control de antenas o rotores.
-- Cuentas de usuario o personalización por socio.
-- Histórico de largo plazo y análisis de tendencias.
-- Predicción meteorológica o de nubosidad.
-- Sustituir software especializado de seguimiento (Gpredict, Orbitron).
+### 2.6 Out of scope
+- Antenna or rotator control.
+- User accounts or per-member personalization.
+- Long-term history and trend analysis.
+- Weather or cloud-cover forecasting.
+- Replacing specialized tracking software (Gpredict, Orbitron).
 
 ---
 
-## 3. Requerimientos específicos
+## 3. Specific requirements
 
-Prioridad: **A** = obligatorio (lo exige el enunciado o sin él no se responde una pregunta clave), **M** = importante, **B** = deseable.
+Priority: **H** = mandatory (required by the brief, or a key question can't be answered without it), **M** = important, **L** = nice to have.
 
-### 3.1 Interfaces externas
+### 3.1 External interfaces
 
-| ID | Tipo | Requerimiento |
+| ID | Type | Requirement |
 |---|---|---|
-| IE-01 | Usuario | Interfaz web de una sola página con scroll, navegable desde un navegador moderno de escritorio o de celular, sin instalar nada |
-| IE-02 | Usuario | Tema oscuro, apto para uso nocturno al aire libre (no deslumbra ni arruina la adaptación del ojo a la oscuridad) |
-| IE-03 | Software | Consumo de la API REST de N2YO v1 por HTTPS, con los endpoints `tle`, `positions`, `above`, `radiopasses` y `visualpasses` |
-| IE-04 | Software | Base de datos PostgreSQL compartida entre la ingesta (lectura y escritura) y el panel (solo lectura) |
-| IE-05 | Comunicaciones | El panel se sirve por HTTP en un solo puerto público; Airflow y PostgreSQL no son accesibles desde fuera del servidor |
-| IE-06 | Hardware | No requiere hardware especial; el socio usa sus propios equipos de radio o cámara fuera del sistema |
+| EI-01 | User | Single scrolling web page, usable from a modern desktop or mobile browser, with nothing to install |
+| EI-02 | User | Dark theme suitable for night use outdoors (no glare, doesn't ruin the eye's dark adaptation) |
+| EI-03 | Software | Uses the N2YO REST API v1 over HTTPS, with the `tle`, `positions`, `above`, `radiopasses` and `visualpasses` endpoints |
+| EI-04 | Software | PostgreSQL database shared by ingestion (read and write) and the dashboard (read only) |
+| EI-05 | Communications | The dashboard is served over HTTP on a single public port; Airflow and PostgreSQL are not reachable from outside the server |
+| EI-06 | Hardware | No special hardware; members use their own radio or camera equipment outside the system |
 
-### 3.2 Requerimientos funcionales
+### 3.2 Functional requirements
 
-| ID | Requerimiento | Prioridad | Sección |
+| ID | Requirement | Priority | Section |
 |---|---|---|---|
-| RF-01 | Mostrar cuántos objetos de radioaficionado (categoría 18 de N2YO) hay sobre el horizonte de la UPY | A | Now |
-| RF-02 | Mostrar la posición actual (azimut y elevación) de los seis satélites de estudio en un radar del cielo, distinguiendo los que están iluminados por el Sol | A | Now |
-| RF-03 | Listar los pasos de radio y visibles de las próximas 48 h en una línea de tiempo, con un color distinto para cada actividad | A | Windows |
-| RF-04 | Permitir filtrar los pasos por actividad (radio / foto) y por satélite | M | Windows |
-| RF-05 | Para el paso que el socio elija, mostrar: dirección de entrada, punto más alto y salida; elevación máxima; duración y cuenta regresiva | A | Get ready |
-| RF-06 | Mostrar la trayectoria del paso en el cielo y su elevación minuto a minuto, con el umbral útil de 10° | A | Get ready |
-| RF-07 | Mostrar la frecuencia de bajada, el modo y el corrimiento Doppler máximo (radio), o el brillo y un consejo de exposición (foto) | M | Get ready |
-| RF-08 | Mostrar los parámetros orbitales derivados del TLE (altitud, periodo, inclinación) en formato comparativo | A | Learn |
-| RF-09 | Mostrar en un globo en vivo la posición y la órbita de los seis satélites respecto a la UPY, con las coordenadas de la UPY | M | Inicio |
-| RF-10 | Indicar en todo momento la hora de los datos y avisar si tienen más de 2 minutos de antigüedad | A | Barra superior |
-| RF-11 | Abrir cada sección con una conclusión en una frase, narrada por una mascota | M | Todas |
-| RF-12 | Mostrar datos curiosos calculados a partir de los datos reales (p. ej. elevación en "puños", amaneceres por día) | B | Todas |
-| RF-13 | Ofrecer un tour guiado en la primera visita, repetible desde la barra superior | B | Todas |
-| RF-14 | Inferir si AO-91 probablemente está operando (iluminado = probablemente sí) y presentarlo como inferencia | B | Now, Get ready |
+| FR-01 | Show how many amateur-radio objects (N2YO category 18) are above the UPY's horizon | H | Now |
+| FR-02 | Show the current position (azimuth and elevation) of the six study satellites on a sky radar, marking the ones that are sunlit | H | Now |
+| FR-03 | List radio and visible passes for the next 48 h on a timeline, with a different colour per activity | H | Windows |
+| FR-04 | Let users filter passes by activity (radio / photo) and by satellite | M | Windows |
+| FR-05 | For the pass the member chooses, show: rise direction, highest point and set; maximum elevation; duration and countdown | H | Get ready |
+| FR-06 | Show the pass's track across the sky and its minute-by-minute elevation, with the useful 10° threshold | H | Get ready |
+| FR-07 | Show the downlink frequency, mode and maximum Doppler shift (radio), or the brightness and an exposure tip (photo) | M | Get ready |
+| FR-08 | Show the orbital parameters derived from the TLE (altitude, period, inclination) in a comparative format | H | Learn |
+| FR-09 | Show on a live globe the position and orbit of the six satellites relative to the UPY, with the UPY's coordinates | M | Home |
+| FR-10 | Always show the time of the data and warn if it is more than 2 minutes old | H | Top bar |
+| FR-11 | Open each section with a one-sentence takeaway, told by a mascot | M | All |
+| FR-12 | Show fun facts computed from the real data (e.g. elevation in "fists", sunrises per day) | L | All |
+| FR-13 | Offer a guided tour on the first visit, repeatable from the top bar | L | All |
+| FR-14 | Infer whether AO-91 is probably operating (sunlit = probably yes) and present it as an inference | L | Now, Get ready |
 
-### 3.3 Requerimientos de la ingesta de datos
+### 3.3 Data ingestion requirements
 
-| ID | Requerimiento | Prioridad |
+| ID | Requirement | Priority |
 |---|---|---|
-| RD-01 | Consultar posiciones y objetos sobre la UPY **cada minuto** | A |
-| RD-02 | Consultar TLE y pasos de radio y visibles **cada hora** | A |
-| RD-03 | Convertir los tiempos Unix a UTC al guardar y a hora de Mérida al mostrar | A |
-| RD-04 | Tratar los valores especiales de la API (`mag = 100000` → nulo; llave `passes` ausente → lista vacía) | A |
-| RD-05 | Calcular la duración de los pasos de radio (`fin − inicio`), que la API no incluye | A |
-| RD-06 | Calcular la trayectoria de cada paso cada 10 s a partir del TLE | M |
-| RD-07 | Guardar cada carga en una sola transacción, para que un fallo no deje datos a medias | A |
-| RD-08 | Registrar cada llamada a la API y su contador de transacciones | M |
-| RD-09 | Borrar los datos que superen su periodo de retención (diariamente) | M |
+| DR-01 | Query positions and objects over the UPY **every minute** | H |
+| DR-02 | Query TLEs and radio and visible passes **every hour** | H |
+| DR-03 | Convert Unix times to UTC when storing and to Mérida time when displaying | H |
+| DR-04 | Handle the API's special values (`mag = 100000` → null; missing `passes` key → empty list) | H |
+| DR-05 | Compute the duration of radio passes (`end − start`), which the API doesn't include | H |
+| DR-06 | Compute each pass's track every 10 s from the TLE | M |
+| DR-07 | Store each load in a single transaction, so a failure never leaves half-written data | H |
+| DR-08 | Log every API call and its transaction counter | M |
+| DR-09 | Delete data past its retention period (daily) | M |
 
-### 3.4 Requerimientos de rendimiento
+### 3.4 Performance requirements
 
-| ID | Requerimiento |
+| ID | Requirement |
 |---|---|
-| RR-01 | Las visualizaciones se refrescan cada **60 s** sin recargar la página |
-| RR-02 | El consumo de la API respeta los límites de N2YO y **no depende del número de visitantes** (el panel nunca llama a la API) |
-| RR-03 | Los datos mostrados tienen menos de 2 minutos de antigüedad en operación normal |
-| RR-04 | El refresco no provoca parpadeos de página completa: solo cambia lo que cambió |
+| PR-01 | Visualizations refresh every **60 s** without reloading the page |
+| PR-02 | API usage stays within N2YO's limits and **does not depend on the number of visitors** (the dashboard never calls the API) |
+| PR-03 | Displayed data is less than 2 minutes old during normal operation |
+| PR-04 | Refreshes cause no full-page flicker: only what changed is updated |
 
-### 3.5 Restricciones de diseño
-| ID | Restricción |
+### 3.5 Design constraints
+| ID | Constraint |
 |---|---|
-| RDi-01 | Paleta, tipografía y gráficos coherentes con el público (aficionados al espacio y la radio) y con el uso nocturno (`04_diseno.md` §5–§6) |
-| RDi-02 | Colores de radio y foto distinguibles con daltonismo (ΔE ≥ 8, validado) |
-| RDi-03 | Estructura narrativa de storytelling: contexto → oportunidad → acción → aprendizaje |
-| RDi-04 | Los ajustes que pueden pedirse en la presentación (refresco, colores, horizonte, catálogo) están centralizados en `app/config.py` y en la tabla `satellites` |
+| DC-01 | Palette, typography and charts consistent with the audience (space and radio hobbyists) and with night use (`04_diseno.md` §5–§6) |
+| DC-02 | Radio and photo colours distinguishable with colour blindness (ΔE ≥ 8, validated) |
+| DC-03 | Storytelling structure: context → opportunity → action → learning |
+| DC-04 | Settings that may be requested during the presentation (refresh, colours, horizon, catalog) are centralized in `app/config.py` and the `satellites` table |
 
-### 3.6 Atributos de calidad
+### 3.6 Quality attributes
 
-| ID | Atributo | Requerimiento |
+| ID | Attribute | Requirement |
 |---|---|---|
-| RC-01 | Disponibilidad | El panel está en línea durante el periodo de evaluación; los contenedores se reinician solos si fallan (`restart: always`) |
-| RC-02 | Confiabilidad | Las tareas de Airflow se reintentan automáticamente; un fallo de la API no borra los últimos datos válidos |
-| RC-03 | Seguridad | La API key y las contraseñas viven solo en `.env` (fuera del repositorio); el panel usa un usuario de base de datos de solo lectura |
-| RC-04 | Mantenibilidad | Código modular (un módulo de Shiny por sección), con docstrings y pruebas automatizadas de la limpieza de datos |
-| RC-05 | Portabilidad | Todo el sistema se levanta con un solo comando (`docker compose up -d --build`) en cualquier equipo con Docker |
-| RC-06 | Usabilidad | Diseño adaptable: legible en celular (≤ 900 px) sin desplazamiento horizontal |
-| RC-07 | Accesibilidad | El significado nunca depende solo del color; las animaciones se desactivan con "reducir movimiento" |
+| QA-01 | Availability | The dashboard is online during the evaluation period; containers restart on their own if they fail (`restart: always`) |
+| QA-02 | Reliability | Airflow tasks retry automatically; an API failure doesn't erase the last valid data |
+| QA-03 | Security | The API key and passwords live only in `.env` (outside the repository); the dashboard uses a read-only database user |
+| QA-04 | Maintainability | Modular code (one Shiny module per section), with docstrings and automated tests for data cleaning |
+| QA-05 | Portability | The whole system starts with a single command (`docker compose up -d --build`) on any machine with Docker |
+| QA-06 | Usability | Responsive design: readable on a phone (≤ 900 px) without horizontal scrolling |
+| QA-07 | Accessibility | Meaning never depends on colour alone; animations are disabled with "reduce motion" |
 
 ---
 
-## 4. Casos de uso
+## 4. Use cases
 
-### 4.1 Diagrama de casos de uso
+### 4.1 Use case diagram
 
 ```mermaid
 flowchart LR
-    R(["👤 Radioaficionado"])
-    F(["👤 Fotógrafo"])
-    A(["👤 Aprendiz"])
-    T(["⏱ Airflow<br/>(actor de sistema)"])
+    R(["👤 Radio amateur"])
+    F(["👤 Photographer"])
+    A(["👤 Learner"])
+    T(["⏱ Airflow<br/>(system actor)"])
 
-    subgraph SYS["Sistema Na'at Ka'an"]
-        UC1((CU-01<br/>Consultar el cielo actual))
-        UC2((CU-02<br/>Buscar la próxima ventana))
-        UC3((CU-03<br/>Preparar un paso))
-        UC4((CU-04<br/>Aprender mecánica orbital))
-        UC5((CU-05<br/>Actualizar los datos))
+    subgraph SYS["Na'at Ka'an system"]
+        UC1((UC-01<br/>Check the current sky))
+        UC2((UC-02<br/>Find the next window))
+        UC3((UC-03<br/>Prepare for a pass))
+        UC4((UC-04<br/>Learn orbital mechanics))
+        UC5((UC-05<br/>Update the data))
     end
 
     R --- UC1
@@ -233,133 +234,133 @@ flowchart LR
     UC3 -. «extend» .-> UC2
 ```
 
-### 4.2 Especificación de casos de uso
+### 4.2 Use case specifications
 
-**CU-01 · Consultar el cielo actual**
-| Campo | Descripción |
+**UC-01 · Check the current sky**
+| Field | Description |
 |---|---|
-| Actores | Radioaficionado, fotógrafo, aprendiz |
-| Precondición | La ingesta corrió en los últimos 2 minutos |
-| Flujo principal | 1. El socio abre la URL. 2. Ve el globo con los seis satélites y el alcance de la UPY. 3. Baja a *Now*. 4. El radar muestra qué satélites están sobre el horizonte y cuándo llega cada uno de los demás |
-| Flujo alterno | 2a. Si los datos tienen más de 2 min, la barra superior muestra "Stale" con la hora del último dato |
-| Postcondición | El socio sabe si hay algo sobre la UPY y cuál es su próxima oportunidad |
-| Requerimientos | RF-01, RF-02, RF-09, RF-10 |
+| Actors | Radio amateur, photographer, learner |
+| Precondition | Ingestion ran within the last 2 minutes |
+| Main flow | 1. The member opens the URL. 2. They see the globe with the six satellites and the UPY's coverage. 3. They scroll to *Now*. 4. The radar shows which satellites are above the horizon and when each of the others arrives |
+| Alternate flow | 2a. If the data is more than 2 min old, the top bar shows "Stale" with the time of the last data |
+| Postcondition | The member knows whether anything is over the UPY and what their next opportunity is |
+| Requirements | FR-01, FR-02, FR-09, FR-10 |
 
-**CU-02 · Buscar la próxima ventana**
-| Campo | Descripción |
+**UC-02 · Find the next window**
+| Field | Description |
 |---|---|
-| Actores | Radioaficionado, fotógrafo |
-| Flujo principal | 1. El socio va a *Windows*. 2. Filtra por actividad (radio o foto) y, si quiere, por satélite. 3. La línea de tiempo y la frase del narrador se actualizan con los pasos filtrados |
-| Flujo alterno | 2a. Si no hay pasos con esos filtros, se muestra un mensaje en lugar de un gráfico vacío |
-| Postcondición | El socio elige qué paso aprovechar |
-| Requerimientos | RF-03, RF-04, RF-11 |
+| Actors | Radio amateur, photographer |
+| Main flow | 1. The member goes to *Windows*. 2. They filter by activity (radio or photo) and, optionally, by satellite. 3. The timeline and the narrator's sentence update with the filtered passes |
+| Alternate flow | 2a. If no passes match the filters, a message is shown instead of an empty chart |
+| Postcondition | The member chooses which pass to use |
+| Requirements | FR-03, FR-04, FR-11 |
 
-**CU-03 · Preparar un paso**
-| Campo | Descripción |
+**UC-03 · Prepare for a pass**
+| Field | Description |
 |---|---|
-| Actores | Radioaficionado, fotógrafo |
-| Precondición | Existe al menos un paso futuro |
-| Flujo principal | 1. El socio va a *Get ready* y elige un paso. 2. Ve hacia dónde mirar, qué tan alto subirá (en grados y en "puños") y qué escuchará o verá. 3. Revisa la trayectoria y la elevación minuto a minuto. 4. Usa la cuenta regresiva para salir a tiempo |
-| Flujo alterno | 1a. Si aún no está calculada la trayectoria de 10 s, se dibuja una aproximada de 3 puntos y se avisa |
-| Postcondición | El socio sabe hacia dónde apuntar la antena o la cámara y cuánto tiempo tiene |
-| Requerimientos | RF-05, RF-06, RF-07, RF-14 |
+| Actors | Radio amateur, photographer |
+| Precondition | There is at least one upcoming pass |
+| Main flow | 1. The member goes to *Get ready* and picks a pass. 2. They see where to look, how high it will rise (in degrees and in "fists") and what they will hear or see. 3. They check the track and the minute-by-minute elevation. 4. They use the countdown to head out on time |
+| Alternate flow | 1a. If the 10 s track hasn't been computed yet, an approximate 3-point track is drawn and a notice is shown |
+| Postcondition | The member knows where to point the antenna or camera and how much time they have |
+| Requirements | FR-05, FR-06, FR-07, FR-14 |
 
-**CU-04 · Aprender mecánica orbital**
-| Campo | Descripción |
+**UC-04 · Learn orbital mechanics**
+| Field | Description |
 |---|---|
-| Actores | Aprendiz |
-| Flujo principal | 1. El aprendiz va a *Learn*. 2. Ve que los seis satélites caen sobre la curva de Kepler (más alto = más lento). 3. Ve qué satélites alcanzan la latitud de la UPY según su inclinación. 4. Abre el glosario si necesita un término |
-| Requerimientos | RF-08, RF-12 |
+| Actors | Learner |
+| Main flow | 1. The learner goes to *Learn*. 2. They see that the six satellites fall on Kepler's curve (higher = slower). 3. They see which satellites reach the UPY's latitude given their inclination. 4. They open the glossary if they need a term |
+| Requirements | FR-08, FR-12 |
 
-**CU-05 · Actualizar los datos** (actor de sistema)
-| Campo | Descripción |
+**UC-05 · Update the data** (system actor)
+| Field | Description |
 |---|---|
-| Actor | Airflow (programador de tareas) |
-| Flujo principal | Cada minuto: posiciones y objetos sobre la UPY. Cada hora: TLE, pasos y trayectorias. Cada día: purga de datos viejos |
-| Flujo alterno | Si la API responde con error, la tarea falla sin escribir y Airflow la reintenta |
-| Requerimientos | RD-01 a RD-09, RR-02 |
+| Actor | Airflow (task scheduler) |
+| Main flow | Every minute: positions and objects over the UPY. Every hour: TLEs, passes and tracks. Every day: purge of old data |
+| Alternate flow | If the API returns an error, the task fails without writing and Airflow retries it |
+| Requirements | DR-01 to DR-09, PR-02 |
 
 ---
 
-## 5. Flujos principales
+## 5. Main flows
 
-### 5.1 Ingesta de datos (CU-05)
+### 5.1 Data ingestion (UC-05)
 
 ```mermaid
 flowchart TD
-    A([Airflow dispara el DAG]) --> B{¿Qué DAG?}
-    B -->|cada minuto| C[positions × 6 satélites<br/>+ above categoría 18]
-    B -->|cada hora| D[TLE × 6<br/>+ radiopasses + visualpasses]
-    B -->|cada día| M[Purgar datos vencidos]
-    C --> E{¿La API respondió<br/>sin error?}
+    A([Airflow triggers the DAG]) --> B{Which DAG?}
+    B -->|every minute| C[positions × 6 satellites<br/>+ above category 18]
+    B -->|every hour| D[TLE × 6<br/>+ radiopasses + visualpasses]
+    B -->|every day| M[Purge expired data]
+    C --> E{Did the API respond<br/>without error?}
     D --> E
-    E -->|no| F[La tarea falla<br/>sin escribir nada] --> G[Airflow reintenta]
+    E -->|no| F[The task fails<br/>without writing anything] --> G[Airflow retries]
     G --> E
-    E -->|sí| H[Limpiar: Unix → UTC,<br/>centinelas → nulo,<br/>duración de radio]
-    H --> I[(Guardar en PostgreSQL<br/>en una sola transacción)]
-    I --> J[Registrar la llamada<br/>en api_log]
-    D -.-> K[Calcular trayectorias<br/>cada 10 s con skyfield] --> I
+    E -->|yes| H[Clean: Unix → UTC,<br/>sentinels → null,<br/>radio duration]
+    H --> I[(Store in PostgreSQL<br/>in a single transaction)]
+    I --> J[Log the call<br/>in api_log]
+    D -.-> K[Compute tracks<br/>every 10 s with skyfield] --> I
 ```
 
-### 5.2 Refresco del panel (RR-01)
+### 5.2 Dashboard refresh (PR-01)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S as Socio (navegador)
-    participant P as Panel Shiny
+    participant S as Member (browser)
+    participant P as Shiny dashboard
     participant DB as PostgreSQL
-    S->>P: Abre la URL
-    P->>DB: Consultas de solo lectura
-    DB-->>P: Datos limpios
-    P-->>S: Página con gráficas
-    loop cada 60 s
-        P->>P: El temporizador invalida las salidas
-        P->>DB: Vuelve a consultar
-        DB-->>P: Datos nuevos
-        P-->>S: Solo las salidas que cambiaron (transición suave)
+    S->>P: Opens the URL
+    P->>DB: Read-only queries
+    DB-->>P: Clean data
+    P-->>S: Page with charts
+    loop every 60 s
+        P->>P: The timer invalidates the outputs
+        P->>DB: Queries again
+        DB-->>P: New data
+        P-->>S: Only the outputs that changed (smooth transition)
     end
 ```
 
-### 5.3 Recorrido del socio (storytelling)
+### 5.3 Member journey (storytelling)
 
 ```mermaid
 flowchart LR
-    H["Inicio<br/>El cielo sobre la UPY<br/>cambia cada minuto"] --> N["1 · Now<br/>Contexto:<br/>¿qué hay ahora?"]
-    N --> W["2 · Windows<br/>Tensión:<br/>las ventanas son cortas"]
-    W --> G["3 · Get ready<br/>Acción:<br/>apunta aquí, a esta hora"]
-    G --> L["4 · Learn<br/>Cierre:<br/>por qué pasa cuando pasa"]
+    H["Home<br/>The sky over the UPY<br/>changes every minute"] --> N["1 · Now<br/>Context:<br/>what's up there now?"]
+    N --> W["2 · Windows<br/>Tension:<br/>windows are short"]
+    W --> G["3 · Get ready<br/>Action:<br/>point here, at this time"]
+    G --> L["4 · Learn<br/>Closure:<br/>why it passes when it does"]
 ```
 
 ---
 
-## 6. Matriz de trazabilidad contra el enunciado
+## 6. Traceability matrix against the brief
 
-| # | Punto del enunciado | Requerimiento | Cómo se cumple | Evidencia | Estado |
+| # | Point of the brief | Requirement | How it is met | Evidence | Status |
 |---|---|---|---|---|---|
-| E-01 | Panel dinámico en **Shiny** con datos de la API de N2YO | R-01, IE-03 | Shiny for Python; la ingesta consume 5 endpoints de N2YO | `app/`, `airflow/dags/satpanel/n2yo.py` | ✅ |
-| E-02 | Público: Club de Radioastronomía y Observación Satelital UPY (radio, fotografía, seguimiento, aprendizaje) | §2.3 | Un perfil de usuario y una sección por cada actividad del club | Este documento, §2.2–2.3 | ✅ |
-| E-03 | Estructura narrativa con buenas prácticas de **storytelling** | RDi-03, RF-11 | Idea central + cuatro actos; cada sección abre con su conclusión, narrada por una mascota | `04_diseno.md` §1; §5.3 de este documento | ✅ |
-| E-04 | Gráficos, paleta y fuentes **consistentes con el público** | RDi-01, RDi-02 | Tema nocturno de consola espacial, paleta validada para daltonismo, tipografías técnicas | `04_diseno.md` §5–§7, §12 | ✅ |
-| E-05 | Actualización **cada 60 s** | R-03, RR-01, RD-01 | `REFRESH_S = 60` en el panel y DAG `n2yo_realtime` cada minuto | `app/config.py`, `airflow/dags/dag_realtime.py` | ✅ |
-| E-06 | Arquitectura con **Airflow** | R-02 | 3 DAGs (cada minuto, cada hora, diario) | `airflow/dags/`; `03_arquitectura.md` §6 | ✅ |
-| E-07 | Documentación: análisis de requerimientos | — | Este documento | `01_requerimientos.md` | ✅ |
-| E-08 | Documentación: identificación de objetivos | — | Objetivo general, idea central, objetivos específicos con indicadores | `02_objetivos.md` | ✅ |
-| E-09 | Documentación: manipulación y arquitectura de datos | — | Componentes, modelo de datos, limpieza, DAGs, presupuesto de llamadas, despliegue | `03_arquitectura.md` | ✅ |
-| E-10 | Documentación: memoria con análisis retrospectivo | — | Cronología, decisiones evaluadas, cambios de rumbo, problemas de datos | `05_memoria.md` | ⚠️ falta completar §6 "Qué haríamos distinto" |
-| E-11 | **No** un mapa con puntos | R-04 | Las posiciones se muestran en coordenadas del observador (radar, cielo polar). El globo muestra seis satélites con trayectoria y responde una pregunta concreta | `04_diseno.md` §4 | ✅ (el globo se justifica explícitamente) |
-| E-12 | Uso de IA solo en las fases permitidas | — | El profesor autorizó el uso de IA sin restricciones por el plazo | `06_anexo_ia.md` | ⚠️ falta adjuntar la evidencia de esa autorización |
-| E-13 | Captura o enlace de la conversación con la IA, prompts y cómo ayudó | — | Anexo con los prompts reales y su explicación | `06_anexo_ia.md` | ⚠️ faltan las capturas o enlaces |
-| E-14 | Entrega del **código** | — | Repositorio en GitHub | README | ✅ |
-| E-15 | Acceso **en línea**, no en local | R-06, RC-01 | Servidor con Docker publicado con un túnel de Cloudflare | URL en el README | ✅ (depende de que el servidor esté encendido) |
-| E-16 | Presentación: contenido, arquitectura y una **modificación en vivo** | RDi-04, RC-04 | Ajustes centralizados en `app/config.py` | `05_memoria.md` | ⏳ ensayo pendiente |
+| B-01 | Dynamic **Shiny** dashboard with N2YO API data | C-01, EI-03 | Shiny for Python; ingestion uses 5 N2YO endpoints | `app/`, `airflow/dags/satpanel/n2yo.py` | ✅ |
+| B-02 | Audience: UPY Radio Astronomy and Satellite Observation Club (radio, photography, tracking, learning) | §2.3 | One user profile and one section per club activity | This document, §2.2–2.3 | ✅ |
+| B-03 | Narrative structure following **storytelling** best practices | DC-03, FR-11 | Big idea + four acts; each section opens with its takeaway, told by a mascot | `04_diseno.md` §1; §5.3 of this document | ✅ |
+| B-04 | Charts, palette and fonts **consistent with the audience** | DC-01, DC-02 | Night-time space-console theme, colour-blind-safe palette, technical typefaces | `04_diseno.md` §5–§7, §12 | ✅ |
+| B-05 | Refresh **every 60 s** | C-03, PR-01, DR-01 | `REFRESH_S = 60` in the dashboard and the `n2yo_realtime` DAG every minute | `app/config.py`, `airflow/dags/dag_realtime.py` | ✅ |
+| B-06 | Architecture with **Airflow** | C-02 | 3 DAGs (every minute, hourly, daily) | `airflow/dags/`; `03_arquitectura.md` §6 | ✅ |
+| B-07 | Documentation: requirements analysis | — | This document | `01_requerimientos.md` | ✅ |
+| B-08 | Documentation: objectives | — | General objective, big idea, specific objectives with indicators | `02_objetivos.md` | ✅ |
+| B-09 | Documentation: data handling and architecture | — | Components, data model, cleaning, DAGs, call budget, deployment | `03_arquitectura.md` | ✅ |
+| B-10 | Documentation: retrospective | — | Timeline, evaluated decisions, changes of course, data issues, what we would do differently | `05_memoria.md` | ✅ |
+| B-11 | **Not** a map with dots | C-04 | Positions are shown in observer coordinates (radar, polar sky). The globe shows six satellites with their tracks and answers a specific question | `04_diseno.md` §4 | ✅ (the globe is explicitly justified) |
+| B-12 | AI used only in the allowed phases | — | AI use is documented in the appendix | `06_anexo_ia.md` | ⚠️ see appendix |
+| B-13 | Screenshot or link of the AI conversation, prompts and how it helped | — | Appendix with the real prompts and screenshots of the changes they produced | `06_anexo_ia.md` | ✅ |
+| B-14 | **Code** delivery | — | GitHub repository | README | ✅ |
+| B-15 | **Online** access, not local | C-06, QA-01 | Docker server published through a Cloudflare tunnel | URL in the README | ✅ (depends on the server staying on) |
+| B-16 | Presentation: content, architecture and a **live change** | DC-04, QA-04 | Settings centralized in `app/config.py` | `05_memoria.md` | ⏳ rehearsal pending |
 
 ---
 
-## 7. Criterios de aceptación
-1. El profesor abre la URL pública desde su casa y ve datos con menos de 2 minutos de antigüedad (RF-10, RR-03).
-2. Cada pregunta de §2.2 se responde en una sección identificable del panel.
-3. Los tres DAGs de Airflow corren sin fallos durante el periodo de evaluación.
-4. Las pruebas automatizadas pasan: `uv run pytest`.
-5. El panel se lee sin desplazamiento horizontal en un celular (RC-06).
-6. Ninguna visualización es un mapa con puntos (R-04).
+## 7. Acceptance criteria
+1. The professor opens the public URL from home and sees data less than 2 minutes old (FR-10, PR-03).
+2. Each question in §2.2 is answered in an identifiable section of the dashboard.
+3. The three Airflow DAGs run without failures during the evaluation period.
+4. The automated tests pass: `uv run pytest`.
+5. The dashboard reads without horizontal scrolling on a phone (QA-06).
+6. No visualization is a map with dots (C-04).

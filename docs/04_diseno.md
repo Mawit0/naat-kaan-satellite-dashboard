@@ -1,28 +1,28 @@
-# 04 · Diseño visual y narrativo
+# 04 · Visual and narrative design
 
-**Versión:** 3.0 (09-dic-2026) · consola Na'at Ka'an (ver §12). La versión 2.1 se llamaba "UPY STAR"; la versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §11).
+**Version:** 3.1 (10-Dec-2026) · Na'at Ka'an console (see §12). Version 2.1 was called "UPY STAR"; version 1.0 (07-Dec) used a dark theme with a red accent and Inter, and was replaced after prototyping in Figma (see §11).
 
-## 1. Estructura narrativa
-El panel es **una sola página con scroll** (no pestañas): las pestañas rompen el orden del relato. Una barra fija permite saltar entre secciones. En la documentación las secciones se nombran en español y, entre paréntesis, con su nombre en la interfaz (inglés). Cada sección abre con su **conclusión en una frase**, dicha por una mascota narradora, y después muestra la evidencia.
+## 1. Narrative structure
+The dashboard is **a single scrolling page** (no tabs): tabs break the order of the story. A fixed bar lets users jump between sections. Each section opens with its **one-sentence takeaway**, told by a narrator mascot, followed by the evidence.
 
-| # | Sección | Momento del relato | Pregunta | Narrador |
+| # | Section | Story beat | Question | Narrator |
 |---|---|---|---|---|
-| — | Inicio (hero) | Idea central | *"El cielo sobre la UPY cambia cada minuto"* + globo en vivo | — |
-| 1 | **Ahora** (*Now*) | Contexto | ¿Qué hay sobre nosotros en este momento? | Xook |
-| 2 | **Ventanas** (*Windows*) | Tensión: las oportunidades son cortas | ¿Cuándo es mi próxima oportunidad? | Xook |
-| 3 | **Prepárate** (*Get ready*) | Resolución / llamada a la acción | ¿Hacia dónde apunto y cuánto dura? | Ek' |
-| 4 | **Aprende** (*Learn*) | Cierre / profundización | ¿Por qué pasa cuando pasa? | Lu'um |
+| — | Home (hero) | Big idea | *"The sky over the UPY changes every minute"* + live globe | — |
+| 1 | **Now** | Context | What is above us right now? | Xook |
+| 2 | **Windows** | Tension: opportunities are short | When is my next opportunity? | Xook |
+| 3 | **Get ready** | Resolution / call to action | Where do I point and how long does it last? | Ek' |
+| 4 | **Learn** | Closure / going deeper | Why does it pass when it does? | Lu'um |
 
-## 2. Identidad: Na'at Ka'an
-- **Nombre:** Na'at Ka'an ("entender el cielo" en maya yucateco) · Observatorio satelital del Club de Radioastronomía UPY. Sustituye a "UPY STAR" para ligar la marca al logo maya y a las mascotas; la UPY se menciona como institución, no en el nombre. Conviene que un hablante de maya confirme la escritura.
-- **Logo:** El Caracol de Chichén Itzá, observatorio astronómico maya, dentro de un círculo nocturno con una órbita moderna y un satélite. Une la astronomía maya con la observación satelital que hace el club; funciona como insignia (al estilo del emblema de la NASA) y a 16 px como favicon.
-- **Mascotas** (nombres en maya yucateco):
-  - **Xook** ("contar, leer, estudiar"): un CubeSat; narra Ahora y Ventanas.
-  - **Ek'** ("estrella"): un astronauta; narra Prepárate.
-  - **Lu'um** ("tierra"): un planeta; narra Aprende.
+## 2. Identity: Na'at Ka'an
+- **Name:** Na'at Ka'an ("understanding the sky" in Yucatec Maya) · Satellite observatory of the UPY Radio Astronomy Club. It replaces "UPY STAR" to tie the brand to the Maya logo and the mascots; the UPY is named as the institution, not in the name. A Maya speaker should confirm the spelling.
+- **Logo:** El Caracol at Chichén Itzá, a Maya astronomical observatory, inside a night-sky circle with a modern orbit and a satellite. It links Maya astronomy with the club's satellite observation; it works as a badge (in the style of the NASA emblem) and as a 16 px favicon.
+- **Mascots** (names in Yucatec Maya):
+  - **Xook** ("to count, read, study"): a CubeSat; narrates Now and Windows.
+  - **Ek'** ("star"): an astronaut; narrates Get ready.
+  - **Lu'um** ("earth"): a planet; narrates Learn.
 
-## 3. Wireframe (versión 3.0, consola)
-Los textos del panel están en inglés (§12). Las gráficas ocupan el centro de cada sección; el texto se reduce a la frase del narrador y a lecturas cortas.
+## 3. Wireframe (version 3.0, console)
+The dashboard text is in English (§12). Charts take the centre of each section; text is reduced to the narrator's sentence and short readouts.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -30,22 +30,22 @@ Los textos del panel están en inglés (§12). Las gráficas ocupan el centro de
 ├──────────────────────────────────────────────────────────────────────────┤
 │ NA'AT KA'AN · "UNDERSTANDING THE SKY" IN MAYA · UPY   [sat] SO-50        │
 │ The sky                         ╭──────────────╮      [sat] ISS          │
-│ over the UPY                   ╱ Tierra en vivo ╲                        │
+│ over the UPY                   ╱  live Earth    ╲                        │
 │ changes every                 │  (( UPY · 21.03° N · 89.75° W ))         │
-│ minute.                        ╲ órbitas + estelas ╱      NEXT: RS-44    │
+│ minute.                        ╲ orbits + trails ╱        NEXT: RS-44    │
 │                                 ╰──────────────╯          in 43 min      │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 01 · NOW   (Xook) «Right now 53 amateur-radio satellites are over…»      │
 │ ┌ UPY RADAR · LIVE SKY ───────────────┐ ┌ 53 above the horizon ┐         │
-│ │  radar polar: N/E/S/W, cenit al     │ │ ISS −31° · sunlit    │         │
-│ │  centro, anillo exterior = llegadas │ │ in 43 min · RS-44    │         │
-│ │  + barrido animado                  │ │ Orbit regime (barras)│         │
+│ │  polar radar: N/E/S/W, zenith in    │ │ ISS −31° · sunlit    │         │
+│ │  the centre, outer ring = arrivals  │ │ in 43 min · RS-44    │         │
+│ │  + animated sweep                   │ │ Orbit regime (bars)  │         │
 │ └─────────────────────────────────────┘ └──────────────────────┘         │
 │ [Oldest object overhead: 61 years] [Tracked satellites in sunlight: 6/6] │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 02 · WINDOWS (Xook) «Next 48 h: 23 radio windows and 8 photo windows…»   │
 │ [✓ Radio] [✓ Photo] [All satellites ▾]                                   │
-│ ┌ WINDOWS · NEXT 48 H: pasos por hora (barras) sobre Gantt de 48 h ─────┐│
+│ ┌ WINDOWS · NEXT 48 H: passes per hour (bars) above a 48 h Gantt ──────┐ │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 03 · GET READY (Ek') «Best pass in the next 24 h: …»                     │
 │ [Pick a pass ▾]   RS-44 · radio pass · 22:07 → 22:16 → 22:26   00:41:40 │
@@ -54,104 +54,104 @@ Los textos del panel están en inglés (§12). Las gráficas ocupan el centro de
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 04 · LEARN (Lu'um) «The ISS flies at 417 km…»                            │
 │ ┌ Higher = slower · Kepler's law ┐ ┌ Who can pass over the UPY? ──────┐ │
-│ [km recorridos en vivo] [sunrises per day] [orbital speed]              │
+│ [live km travelled] [sunrises per day] [orbital speed]                  │
 │ ▸ Glossary and full explanation                                          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 4. Hero: globo terrestre en vivo
-- **Qué dice:** dónde está cada uno de los seis satélites de estudio **ahora mismo respecto a la UPY**. El círculo verde punteado es el alcance de la UPY: el satélite que entra en él se puede escuchar o ver. Si alguno está sobre el horizonte, se pinta en ámbar con una línea hacia la UPY y su elevación aparece en grande; si no, se muestra la próxima pasada.
-- **Datos:** posiciones calculadas con `skyfield` a partir del TLE guardado (15 min atrás y 95 min adelante, cada 30 s). No gasta llamadas a la API. El navegador interpola entre muestras, así que el movimiento es continuo.
-- **Elementos:** costas reales (Natural Earth 110 m), sombra de la noche según la hora real, satélites como íconos orientados en su dirección de vuelo, estela brillante del pasado y órbita futura atenuada. Se puede girar arrastrando.
-- **Altura exagerada:** la altura de las órbitas se exagera (×1.2 + margen) para que se lean; la ISS real va casi pegada a la superficie.
+## 4. Hero: live Earth globe
+- **What it says:** where each of the six study satellites is **right now relative to the UPY**. The dotted green circle is the UPY's coverage: a satellite inside it can be heard or seen. If one is above the horizon, it is painted amber with a line to the UPY and its elevation is shown large; otherwise the next pass is shown.
+- **Data:** positions computed with `skyfield` from the stored TLE (15 min back and 95 min ahead, every 30 s). It uses no API calls. The browser interpolates between samples, so movement is continuous.
+- **Elements:** real coastlines (Natural Earth 110 m), night shadow based on the real time, satellites as icons oriented along their direction of flight, a bright trail for the past and a dimmed future orbit. It can be rotated by dragging.
+- **Exaggerated height:** orbit height is exaggerated (×1.2 + margin) so it can be read; the real ISS flies almost on the surface.
 
-**Sobre la exclusión "mapa con puntos":** el globo no es un mapa de puntos. No muestra miles de objetos sueltos, sino seis satélites con identidad, trayectoria, dirección y estado. Su pregunta es **quién está al alcance de la UPY**, y la responde con el círculo de alcance, la línea de visión y la cifra. El análisis detallado del paso (azimut y elevación) sigue en coordenadas del observador, en Prepárate.
+**On the "map with dots" exclusion:** the globe is not a dot map. It doesn't show thousands of loose objects, but six satellites with an identity, track, direction and status. Its question is **who is within reach of the UPY**, and it answers it with the coverage circle, the line of sight and the figure. The detailed pass analysis (azimuth and elevation) stays in observer coordinates, in Get ready.
 
-## 5. Paleta "Noche"
-Validada con el verificador del skill *dataviz* en modo oscuro: radio vs foto ΔE 30.6 con visión normal y 26.3 con protanopia (meta ≥ 8). Los tonos de la propuesta original (`#38BDF8`, `#F59E0B`) fallaban la banda de luminosidad y se ajustaron.
+## 5. "Night" palette
+Validated with the *dataviz* skill's checker in dark mode: radio vs. photo ΔE 30.6 with normal vision and 26.3 with protanopia (target ≥ 8). The original proposal's tones (`#38BDF8`, `#F59E0B`) failed the lightness band and were adjusted.
 
-| Uso | Color | Nota |
+| Use | Colour | Note |
 |---|---|---|
-| Fondo (espacio) | `#06080D` | Casi negro, con estrellas animadas |
-| Superficie (consola) | `#0E131F` | Tarjetas |
-| Rejilla y bordes | `#1E293B` | Recesivos |
-| Texto principal (señal) | `#F1F5F9` | |
-| Texto secundario (eco) | `#94A3B8` | |
-| **Serie: Radio** | `#0EA5E9` | Siempre el mismo color para radio |
-| **Serie: Foto / visible** | `#D97706` | Siempre el mismo color para foto; también "satélite sobre la UPY" en el globo |
-| **En vivo / ahora** | `#10B981` | Línea "now", pastilla "Live", la UPY en el globo. Nunca es serie de datos |
-| Datos atrasados | `#F43F5E` | Solo el aviso de datos viejos |
+| Background (space) | `#06080D` | Near black, with animated stars |
+| Surface (console) | `#0E131F` | Cards |
+| Grid and borders | `#1E293B` | Recessive |
+| Main text (signal) | `#F1F5F9` | |
+| Secondary text (echo) | `#94A3B8` | |
+| **Series: Radio** | `#0EA5E9` | Always the same colour for radio |
+| **Series: Photo / visible** | `#D97706` | Always the same colour for photo; also "satellite over the UPY" on the globe |
+| **Live / now** | `#10B981` | "Now" line, "Live" pill, the UPY on the globe. Never a data series |
+| Stale data | `#F43F5E` | Only the stale-data warning |
 
-## 6. Tipografía
-| Uso | Fuente | Razón |
+## 6. Typography
+| Use | Font | Reason |
 |---|---|---|
-| Marca "Na'at Ka'an" | **Michroma** | Extendida y geométrica, de aire aeroespacial |
-| Titulares y cifras grandes | **Syne** ExtraBold | Mucha personalidad en tamaños grandes |
-| Texto | **Space Grotesk** | Legible, con un toque técnico |
-| Cifras, frecuencias, horas | **JetBrains Mono** | Las cifras tabulares no "bailan" al actualizarse cada minuto |
+| "Na'at Ka'an" brand | **Michroma** | Extended and geometric, with an aerospace feel |
+| Headlines and large figures | **Syne** ExtraBold | Lots of personality at large sizes |
+| Body text | **Space Grotesk** | Readable, with a technical touch |
+| Figures, frequencies, times | **JetBrains Mono** | Tabular figures don't "dance" when they update every minute |
 
-## 7. Lenguaje visual
-- **Glifos propios en lugar de emojis** (`app/glyphs.py`). Todos usan el mismo trazo y se dibujan con órbitas, horizontes y fases:
-  - iluminado y en sombra, que reemplazan a ☀ y ☾;
-  - sobre y bajo el horizonte, que reemplazan a ▲ y ▼;
-  - en vivo, que reemplaza a ●;
-  - datos atrasados, que reemplaza a ⚠.
+## 7. Visual language
+- **Custom glyphs instead of emoji** (`app/glyphs.py`). They all share the same stroke and are drawn with orbits, horizons and phases:
+  - sunlit and in shadow, replacing ☀ and ☾;
+  - above and below the horizon, replacing ▲ and ▼;
+  - live, replacing ●;
+  - stale data, replacing ⚠.
 
-  Siempre van con texto; el significado nunca depende solo del color.
-- **Datos curiosos de las mascotas:** lecturas con una cifra grande; la frase que la traduce a algo cotidiano aparece al pasar el cursor (ver §8 y §12).
-- **Menos texto:** una frase por sección (la del narrador). Las explicaciones largas se pliegan ("LEO, MEO, GEO, HEO?", "Glossary and full explanation").
-- **Etiquetas de actividad:** pastillas con contorno del color de la serie.
+  They always come with text; meaning never depends on colour alone.
+- **Mascot fun facts:** readouts with a large figure; the sentence that translates it into something everyday appears on hover (see §8 and §12).
+- **Less text:** one sentence per section (the narrator's). Long explanations are collapsed ("LEO, MEO, GEO, HEO?", "Glossary and full explanation").
+- **Activity tags:** pills outlined in the series colour.
 
-## 8. Datos curiosos (hallazgos)
-Cada cifra sale de los datos reales y se recalcula con cada refresco (`app/insights.py`, funciones puras con autoverificación). Su papel en el relato es traducir el dato técnico a una experiencia: años, puños, amaneceres, kilómetros.
+## 8. Fun facts (insights)
+Each figure comes from the real data and is recomputed on every refresh (`app/insights.py`, pure functions with a self-check). Their role in the story is to translate technical data into an experience: years, fists, sunrises, kilometres.
 
-| Sección | Mascota | Dato | Cómo se calcula | Para qué sirve |
+| Section | Mascot | Fact | How it is computed | What it is for |
 |---|---|---|---|---|
-| Ahora | Xook | Edad del objeto más antiguo sobre la UPY (p. ej. OSCAR 6, 54 años) | Fecha de lanzamiento mínima en `above_snapshot` | Asombro: hay satélites de 1972 que siguen pasando |
-| Ahora | Xook | Cuántos de los seis satélites de estudio reciben luz del Sol | `eclipsed` de la última posición | Liga iluminación con visibilidad y con la inferencia de AO-91 |
-| Ventanas | Xook | Pasadas de la ISS visibles a simple vista vs. totales | Pasos `visual` / todos los de la ISS | Explica por qué hay pocas oportunidades de foto |
-| Ventanas | Xook | Satélite con más ventanas en 48 h | Conteo de pasos por satélite | Recomendación para principiantes |
-| Prepárate | Ek' | Elevación máxima en "puños" | elevación ÷ 10° | Convierte grados en un gesto para apuntar sin instrumentos |
-| Prepárate | Ek' | Corrimiento Doppler máximo (kHz) | f · v / c, con v = √(μ / (R + h)) | Consejo práctico de sintonía para radio |
-| Aprende | Lu'um | Km recorridos desde que se abrió la página (contador en vivo) | Velocidad orbital × tiempo | Hace tangible la velocidad orbital |
-| Aprende | Lu'um | Amaneceres al día | 1 440 ÷ periodo | Consecuencia cotidiana del periodo orbital |
+| Now | Xook | Age of the oldest object over the UPY (e.g. OSCAR 6, 54 years) | Earliest launch date in `above_snapshot` | Wonder: satellites from 1972 still pass overhead |
+| Now | Xook | How many of the six study satellites are in sunlight | `eclipsed` from the latest position | Links illumination with visibility and with the AO-91 inference |
+| Windows | Xook | ISS passes visible to the naked eye vs. total | `visual` passes / all ISS passes | Explains why photo opportunities are few |
+| Windows | Xook | Satellite with the most windows in 48 h | Pass count per satellite | Recommendation for beginners |
+| Get ready | Ek' | Maximum elevation in "fists" | elevation ÷ 10° | Turns degrees into a gesture for pointing without instruments |
+| Get ready | Ek' | Maximum Doppler shift (kHz) | f · v / c, with v = √(μ / (R + h)) | Practical tuning tip for radio |
+| Learn | Lu'um | Km travelled since the page opened (live counter) | Orbital speed × time | Makes orbital speed tangible |
+| Learn | Lu'um | Sunrises per day | 1,440 ÷ period | An everyday consequence of the orbital period |
 
-## 9. Movimiento
-| Elemento | Qué hace | Accesibilidad |
+## 9. Motion
+| Element | What it does | Accessibility |
 |---|---|---|
-| Animación de entrada (`intro.js`) | ~6 s: tres órbitas se dibujan alrededor del Caracol y aparece "NA'AT KA'AN" | En cada carga de la página; se salta con clic o Esc; desactivada con "reducir movimiento" |
-| Tour guiado (`tour.js`) | 6 pasos narrados por las mascotas la primera visita | "Skip tour", Esc, flecha →; botón "Replay tour" |
-| Fondo estrellado (`starfield.js`) | 3 capas de estrellas a 8/16/32 px por minuto con titileo | Estático con "reducir movimiento" |
-| Globo (`globe.js`) | Satélites en tiempo real, pulso de la UPY | Redibuja 1 vez por segundo con "reducir movimiento" |
-| Mascotas (`motion.js`) | Flotan suavemente; cuando cambia su frase, el avatar hace un gesto y la burbuja aparece | Sin animación con "reducir movimiento" |
-| Entrada al hacer scroll | Cada bloque sube y aparece la primera vez que entra en pantalla | Todo visible de inmediato con "reducir movimiento" |
-| Refresco suave | Se desactiva el atenuado de Shiny; solo lo que cambió hace una transición corta y las cifras cuentan del valor anterior al nuevo | Cambio directo con "reducir movimiento" |
+| Intro animation (`intro.js`) | ~6 s: three orbits are drawn around El Caracol and "NA'AT KA'AN" appears | On every page load; skipped with a click or Esc; disabled with "reduce motion" |
+| Guided tour (`tour.js`) | 6 steps narrated by the mascots on the first visit | "Skip tour", Esc, → arrow; "Replay tour" button |
+| Starfield background (`starfield.js`) | 3 layers of stars at 8/16/32 px per minute with twinkling | Static with "reduce motion" |
+| Globe (`globe.js`) | Real-time satellites, UPY pulse | Redraws once per second with "reduce motion" |
+| Mascots (`motion.js`) | Float gently; when their sentence changes, the avatar gestures and the bubble appears | No animation with "reduce motion" |
+| Reveal on scroll | Each block rises and fades in the first time it enters the screen | Everything visible immediately with "reduce motion" |
+| Smooth refresh | Shiny's dimming is disabled; only what changed makes a short transition, and figures count from the old value to the new one | Direct change with "reduce motion" |
 
-**Por qué el refresco suave:** con datos que cambian cada minuto, un parpadeo de toda la página llama la atención sobre el mecanismo y no sobre el dato. La transición indica *qué* cambió sin interrumpir la lectura.
+**Why the smooth refresh:** with data that changes every minute, a full-page flicker draws attention to the mechanism rather than the data. The transition shows *what* changed without interrupting reading.
 
-## 10. Reglas de los gráficos
-- Las identidades (radio/foto) llevan siempre **leyenda o etiqueta directa**, no solo color.
-- Tooltip al pasar el cursor en todos los gráficos.
-- Un eje por gráfico; magnitudes distintas van en gráficos separados.
-- Rejilla y ejes recesivos; las etiquetas usan los colores de texto, no el de la serie.
-- Las horas siempre se muestran en hora local de Mérida.
+## 10. Chart rules
+- Identities (radio/photo) always have a **legend or direct label**, not just colour.
+- Tooltip on hover in every chart.
+- One axis per chart; different magnitudes go in separate charts.
+- Recessive grid and axes; labels use text colours, not the series colour.
+- Times are always shown in Mérida local time.
 
-## 11. Proceso
-El rediseño se prototipó en Figma: fundamentos (variables, estilos, componentes), panel principal, ficha de cada gráfica, tour guiado y contraste contra los requisitos. Se compararon cinco direcciones de logo y cuatro de hero (cúpula del cielo, reloj orbital, cascada de radio y globo en vivo). Se eligieron El Caracol y el globo en vivo.
+## 11. Process
+The redesign was prototyped in Figma: foundations (variables, styles, components), the main dashboard, a card for each chart, the guided tour and a contrast check against the requirements. Five logo directions and four hero directions were compared (sky dome, orbital clock, radio waterfall and live globe). El Caracol and the live globe were chosen.
 
-## 12. Consola Na'at Ka'an (v3.0)
-**Por qué:** la versión 2.1 tenía demasiado texto; la revisión pidió que las gráficas fueran las protagonistas, "como el panel de un astronauta".
+## 12. Na'at Ka'an console (v3.0)
+**Why:** version 2.1 had too much text; the review asked for charts to take centre stage, "like an astronaut's console".
 
-| Sección | Gráfica protagonista | Apoyo |
+| Section | Lead chart | Support |
 |---|---|---|
-| Ahora | **Radar del cielo**: cada satélite en su azimut y elevación reales; centro = cenit, anillo exterior = bajo el horizonte con su próxima llegada; relleno = iluminado | Columna con 3 lecturas (sobre el horizonte, ISS, próximo paso) y barras de régimen orbital |
-| Ventanas | **Franja por hora** (pasos por hora, apilados radio/foto) alineada sobre el Gantt de 48 h | Filtros en una barra |
-| Prepárate | **Cielo visto desde abajo** + **elevación minuto a minuto** | Barra del paso con cuenta regresiva y 3 lecturas (dónde, qué tan alto, qué verás/escucharás) |
-| Aprende | **Curva de Kepler** (altitud vs periodo, T² ∝ a³) + **bandas de latitud** (quién alcanza los 21° N de la UPY) | Ambas líneas de referencia en naranja para destacar sobre los datos azules |
+| Now | **Sky radar**: each satellite at its real azimuth and elevation; centre = zenith, outer ring = below the horizon with its next arrival; filled = sunlit | Column with 3 readouts (above the horizon, ISS, next pass) and orbit-regime bars |
+| Windows | **Hourly strip** (passes per hour, stacked radio/photo) aligned above the 48 h Gantt | Filters in one bar |
+| Get ready | **Sky seen from below** + **minute-by-minute elevation** | Pass bar with countdown and 3 readouts (where, how high, what you'll see/hear) |
+| Learn | **Kepler curve** (altitude vs. period, T² ∝ a³) + **latitude bands** (who reaches the UPY's 21° N) | Both reference lines in orange so they stand out against the blue data |
 
-- **Lecturas en lugar de párrafos:** cada dato curioso es una lectura con número grande; la explicación de la mascota aparece al pasar el cursor o con el teclado (foco).
-- **Detalle plegado:** catálogo, glosario, ficha técnica y explicación larga van en bloques desplegables.
-- **Idioma:** la interfaz está en inglés; los valores del catálogo que vienen en español de la base se traducen al mostrarse (`config.en`).
-- **Redacción:** el club no tiene satélites propios; el panel habla de *los seis satélites que estudia el club*.
-- **Globo:** etiqueta de la UPY con coordenadas (21.03° N · 89.75° W).
-- **Móvil (≤ 900 px):** todo en una columna, sin scroll horizontal; menú como fila deslizable; mensaje de la mascota bajo el avatar; se ocultan el botón del tour y el barrido del radar.
+- **Readouts instead of paragraphs:** each fun fact is a readout with a large number; the mascot's explanation appears on hover or keyboard focus.
+- **Collapsed detail:** catalog, glossary, technical sheet and long explanation sit in expandable blocks.
+- **Language:** the UI is in English; catalog values stored in Spanish in the database are translated on display (`config.en`).
+- **Wording:** the club owns no satellites; the dashboard talks about *the six satellites the club studies*.
+- **Globe:** UPY label with coordinates (21.03° N · 89.75° W).
+- **Mobile (≤ 900 px):** everything in one column, no horizontal scrolling; the menu becomes a swipeable row; the mascot's message sits below the avatar; the tour button and the radar sweep are hidden.
