@@ -148,7 +148,14 @@
         ctx.fillStyle = C.live; ctx.beginPath(); ctx.arc(upy.x, upy.y, 4.5, 0, 7); ctx.fill();
         ctx.strokeStyle = C.live; ctx.lineWidth = 1.5; ctx.globalAlpha = 1 - pulse;
         ctx.beginPath(); ctx.arc(upy.x, upy.y, 8 + 14 * pulse, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.font = "11px 'JetBrains Mono', monospace"; ctx.fillStyle = C.live; ctx.fillText("UPY", upy.x - 40, upy.y + 22);
+        // Label with leader line: name + real coordinates of the observer.
+        const [la, lo] = data.observer;
+        const coords = `${Math.abs(la).toFixed(2)}° ${la >= 0 ? "N" : "S"} · ${Math.abs(lo).toFixed(2)}° ${lo >= 0 ? "E" : "W"}`;
+        const lx = upy.x + 26, ly = upy.y - 26;
+        ctx.strokeStyle = C.live; ctx.lineWidth = 1; ctx.globalAlpha = .7;
+        ctx.beginPath(); ctx.moveTo(upy.x + 5, upy.y - 5); ctx.lineTo(lx, ly); ctx.lineTo(lx + 150, ly); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = C.live; ctx.font = "600 12px 'JetBrains Mono', monospace"; ctx.fillText("UPY · Ucú, Yucatán", lx + 2, ly - 6);
+        ctx.font = "11px 'JetBrains Mono', monospace"; ctx.fillStyle = C.text; ctx.fillText(coords, lx + 2, ly + 14);
       }
     }
     if (reduceMotion) setTimeout(() => requestAnimationFrame(frame), 1000);

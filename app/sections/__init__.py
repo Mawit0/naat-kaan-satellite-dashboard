@@ -11,21 +11,22 @@ NARRATORS = {
     "ek": ("Ek'", f"img/ek.svg?v={config.ASSET_V}"),
     "luum": ("Lu'um", f"img/luum.svg?v={config.ASSET_V}"),
 }
-ROLES = {"xook": "tu guía de radio", "ek": "tu guía de observación", "luum": "tu guía de mecánica orbital"}
 
 
-def fact(narrator: str, big: ui.TagChild, text: ui.TagChild) -> ui.Tag:
-    """A mascot's data-driven fact: a big number and one sentence that explains it."""
-    name, img = NARRATORS[narrator]
+def fact(narrator: str, big: ui.TagChild, text: str, label: str) -> ui.Tag:
+    """A mascot's fact as an instrument readout: short label + value; the sentence is the tooltip."""
+    name, _ = NARRATORS[narrator]
     return ui.div(
-        ui.img(src=img, alt="", class_="fact-avatar"),
-        ui.div(
-            ui.span(f"Dato de {name}", class_="fact-kicker"),
-            ui.div(big, class_="fact-big"),
-            ui.p(text, class_="fact-text"),
-        ),
-        class_="fact",
+        ui.span(label, class_="readout-label"),
+        ui.div(big, class_="readout-value fact-big"),
+        ui.span(f"{name}: {text}", class_="readout-tip"),
+        class_="readout", tabindex="0",
     )
+
+
+def readouts(*cards: ui.Tag) -> ui.Tag:
+    """A row of instrument readouts."""
+    return ui.div(*cards, class_="readout-row")
 
 
 def section(anchor: str, number: int, title: str, question: str, *children,
@@ -48,12 +49,12 @@ def section(anchor: str, number: int, title: str, question: str, *children,
             ui.p(question, class_="section-question"),
             class_="section-header",
         ),
-        # The scene: the mascot (animated SVG) on its starfield, speaking the section's takeaway.
+        # Transmission line: the mascot (animated SVG) says the section's takeaway in one sentence.
         ui.div(
             ui.img(src=img, alt="", class_="narrator-avatar"),
-            ui.div(ui.span(f"{name} · {ROLES[narrator]}", class_="narrator-name"),
-                   ui.div(message, class_="narrator-msg")),
-            class_=f"narrator scene scene-{narrator}",
+            ui.span(f"{name.upper()} ›", class_="narrator-name"),
+            ui.div(message, class_="narrator-msg"),
+            class_=f"narrator scene-{narrator}",
         ) if message else "",
         *children,
         id=anchor,

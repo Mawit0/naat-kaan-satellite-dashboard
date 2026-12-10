@@ -8,16 +8,16 @@ from shinywidgets import output_widget, render_plotly
 import config
 import db
 import insights
-from sections import fact, section
+from sections import fact, readouts, section
 
-ALL = "Todos"
-_DAYS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+ALL = "All satellites"
+_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 # Direct labels only on bars tall enough to be worth it; the rest stay in the tooltip.
 _LABEL_MIN_EL = 45
 
 
 def fmt_local(ts: pd.Timestamp) -> str:
-    """Format a local timestamp like ``mar 08 · 16:05`` without relying on the system locale."""
+    """Format a local timestamp like ``Tue 08 · 16:05`` without relying on the system locale."""
     return f"{_DAYS[ts.weekday()]} {ts:%d · %H:%M}"
 
 
@@ -66,20 +66,18 @@ def _plural(n: int, singular: str, plural: str) -> str:
 def build_summary(df: pd.DataFrame) -> str:
     """Sentence summarising the filtered passes; a friendly message when there are none."""
     if df.empty:
-        return f"No hay ventanas con estos filtros en las próximas {config.PASS_HORIZON_H} h."
+        return f"No windows match these filters in the next {config.PASS_HORIZON_H} h."
     counts = df["kind"].value_counts()
     parts = [
-        _plural(counts[k], f"ventana de {name}", f"ventanas de {name}")
-        for k, name in (("radio", "radio"), ("visual", "foto"))
+        _plural(counts[k], f"{name} window", f"{name} windows")
+        for k, name in (("radio", "radio"), ("visual", "photo"))
         if counts.get(k, 0)
     ]
-    if len(parts) == 2:  # second clause drops the noun: "12 ventanas de radio y 5 de foto"
-        parts[1] = f"{counts['visual']} de foto"
     best = df.loc[df["max_el"].idxmax()]
     return (
-        f"Próximas {config.PASS_HORIZON_H} h: {' y '.join(parts)}. "
-        f"La de mayor elevación: {best['name']}, {fmt_local(best['start_ts'])}, "
-        f"a {best['max_el']:.0f}°."
+        f"Next {config.PASS_HORIZON_H} h: {' and '.join(parts)}. "
+        f"Highest: {best['name']}, {fmt_local(best['start_ts'])}, "
+        f"at {best['max_el']:.0f}°."
     )
 
 
@@ -94,7 +92,7 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
             if d.empty:
                 continue
             tail = d["mag"].map(
-                lambda m: "<br>Magnitud: " + ("desconocida" if pd.isna(m) else f"{m:.1f}")
+                lambda m: "<br>Magnitude: " + ("unknown" if pd.isna(m) else f"{m:.1f}")
             ) if kind == "visual" else ""
             customdata = pd.DataFrame({
                 "row": d["row"],
@@ -105,8 +103,8 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
                 "tail": tail,
             })
             hovertemplate = (
-                "<b>%{customdata[0]}</b><br>Inicio: %{customdata[1]}<br>Fin: %{customdata[2]}"
-                "<br>Duración: %{customdata[3]} min<br>Elevación máxima: %{customdata[4]}°"
+                "<b>%{customdata[0]}</b><br>Start: %{customdata[1]}<br>End: %{customdata[2]}"
+                "<br>Duration: %{customdata[3]} min<br>Max elevation: %{customdata[4]}°"
                 "%{customdata[5]}<extra></extra>"
             )
             fig.add_trace(go.Bar(
@@ -144,10 +142,10 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
         line={"color": config.COLORS["accent"], "width": 2},
     )
     fig.add_annotation(
-        x=now, y=1, xref="x", yref="paper", text="ahora", showarrow=False, yanchor="bottom",
+        x=now, y=1, xref="x", yref="paper", text="now", showarrow=False, yanchor="bottom",
         font={"color": config.COLORS["text"], "size": 12},
     )
-    height = 120 + 34 * df["row"].nunique() if not df.empty else 160
+    height = 110 + 46 * df["row"].nunique() if not df.empty else 160
     fig.update_layout(**config.plotly_layout(
         height=height,
         margin={"l": 110, "r": 32, "t": 32, "b": 40},
@@ -162,28 +160,51 @@ def build_chart(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_strip(df: pd.DataFrame) -> go.Figure:
+    """Passes starting in each hour, stacked by activity: where the busy hours are, at a glance."""
+    now = pd.Timestamp.now(tz=config.TIMEZONE).tz_localize(None)
+    fig = go.Figure()
+    if not df.empty:
+        hours = df.assign(h=db.to_local(df["start_ts"]).dt.tz_localize(None).dt.floor("h"))
+        for kind, label in config.ACTIVITY_LABELS.items():
+            c = hours[hours["kind"] == kind].groupby("h").size()
+            if len(c):
+                fig.add_trace(go.Bar(x=c.index + pd.Timedelta(minutes=30), y=c.values, name=label,
+                                     marker_color=config.ACTIVITY_COLORS[kind], width=3_000_000,
+                                     hovertemplate="%{x|%d/%m %H}:00 · %{y} passes<extra>" + label + "</extra>"))
+    fig.update_layout(**config.plotly_layout(
+        height=120, barmode="stack", showlegend=False, margin={"l": 110, "r": 32, "t": 8, "b": 8},
+        xaxis={**config.plotly_layout()["xaxis"], "type": "date", "showticklabels": False, "showgrid": False,
+               "range": [now - pd.Timedelta(hours=1), now + pd.Timedelta(hours=config.PASS_HORIZON_H)]},
+        yaxis={**config.plotly_layout()["yaxis"], "title": "passes/h", "dtick": 1, "showgrid": False},
+    ))
+    return fig
+
+
 def build_facts(df: pd.DataFrame) -> ui.Tag:
     """Xook's facts about the next 48 h: why so few ISS passes are visible, and the busiest satellite."""
     cards = []
     share = insights.visibility_share(df)
     if share:
         seen, total = share
-        cards.append(fact("xook", f"{seen} de {total}",
-                          "pasadas de la ISS se pueden ver a simple vista. Las demás ocurren de día o con la "
-                          "estación en la sombra de la Tierra: para verla hace falta cielo oscuro y satélite iluminado."))
+        cards.append(fact("xook", f"{seen} of {total}",
+                          "ISS passes can be seen with the naked eye. The rest happen in daylight or with the "
+                          "station in Earth's shadow: you need a dark sky and a sunlit satellite.",
+                          "ISS passes visible to the eye"))
     top = insights.busiest(df)
     if top:
         name, n = top
-        cards.append(fact("xook", f"{n} ventanas",
-                          f"tiene {name} en las próximas {config.PASS_HORIZON_H} h, el que más visita la UPY. "
-                          "Si es tu primera vez con la radio, es el más fácil de encontrar."))
-    return ui.div(*cards, class_="fact-row") if cards else ui.div()
+        cards.append(fact("xook", f"{n} windows",
+                          f"for {name} in the next {config.PASS_HORIZON_H} h, the satellite that visits the UPY most. "
+                          "If it's your first time on the radio, it's the easiest one to catch.",
+                          f"Most windows · {name}"))
+    return readouts(*cards) if cards else ui.div()
 
 
 @module.ui
 def section_ui():
     return section(
-        "ventanas", 2, "Ventanas", "¿Cuándo es mi próxima oportunidad?",
+        "ventanas", 2, "Windows", "When is my next chance?",
         ui.div(
             ui.input_checkbox_group(
                 "kinds", None,
@@ -194,13 +215,12 @@ def section_ui():
             class_="filter-bar",
         ),
         ui.div(
-            ui.h3("Ventanas de las próximas 48 horas", class_="card-title"),
-            ui.p("Cada barra es un paso de principio a fin; el punto marca el momento más alto. "
-                 "Los grados solo aparecen en los pasos de 45° o más.", class_="card-caption"),
+            ui.h3("Windows · next 48 h", class_="card-title"),
+            ui.div(output_widget("strip"), class_="strip"),
             output_widget("chart"),
-            ui.p("Azul = radio · ámbar = foto · línea verde = ahora · pasa el cursor para ver la hora exacta.",
-                 class_="card-note"),
-            class_="card-panel",
+            ui.p("Top: passes per hour · bar = whole pass · dot = highest moment · "
+                 "degrees only if ≥ 45° · green line = now", class_="card-note"),
+            class_="card-panel hero-chart",
         ),
         ui.output_ui("facts"),
         narrator="xook", message=ui.output_text("summary", inline=True),
@@ -232,6 +252,10 @@ def section_server(input, output, session, tick: reactive.Calc_):
     @render.ui
     def facts():
         return build_facts(passes())
+
+    @render_plotly
+    def strip():
+        return build_strip(filtered())
 
     @render_plotly
     def chart():

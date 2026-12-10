@@ -1,20 +1,20 @@
 // First-visit guided tour: the mascots walk the member through the four sections.
-// Runs once (localStorage) after the intro; "Repetir tour" in the top bar restarts it.
+// Runs once (localStorage) after the intro; "Replay tour" in the top bar restarts it.
 (() => {
   const KEY = "upystar-tour-done";
   const STEPS = [
     { target: "#inicio", who: "xook", name: "Xook",
-      msg: "¡Hola! Soy Xook, un CubeSat. Esta es la Tierra en vivo: el punto verde es la UPY y cada ícono es un satélite del club moviéndose ahora mismo." },
+      msg: "Hi! I'm Xook, a CubeSat. This is the live Earth: the green dot is the UPY and every icon is one of the six satellites the club studies, moving right now." },
     { target: "#ahora", who: "xook", name: "Xook",
-      msg: "En Ahora te cuento qué hay sobre nosotros en este momento y cuál es tu próxima oportunidad." },
+      msg: "In Now, the radar shows what is above us right now and when your next chance comes." },
     { target: "#ventanas", who: "xook", name: "Xook",
-      msg: "En Ventanas ves las próximas 48 horas: azul es radio y ámbar es foto. Filtra por actividad o satélite." },
+      msg: "In Windows you see the next 48 hours: blue is radio and amber is photo. Filter by activity or satellite." },
     { target: "#preparate", who: "ek", name: "Ek'",
-      msg: "Soy Ek'. Elige una pasada y te digo hacia dónde apuntar, a qué altura y cuánto tiempo tienes." },
+      msg: "I'm Ek'. Pick a pass and I'll tell you where to point, how high, and how much time you have." },
     { target: "#aprende", who: "luum", name: "Lu'um",
-      msg: "Soy Lu'um. Aquí entiendes por qué los satélites pasan cuando pasan: altura, periodo e inclinación." },
+      msg: "I'm Lu'um. Here you'll see why satellites pass when they do: altitude, period and inclination." },
     { target: ".topbar", who: "xook", name: "Xook",
-      msg: "Los datos se actualizan solos cada minuto (mira la pastilla verde). Puedes repetir este tour cuando quieras." },
+      msg: "Data refreshes by itself every minute (watch the green pill). You can replay this tour any time." },
   ];
   let i = 0, card = null, dim = null, lit = null;
 
@@ -43,13 +43,13 @@
     const last = n === STEPS.length - 1;
     card.innerHTML = `
       <div class="tour-head"><img src="img/${s.who}.svg?v=2" alt="">
-        <div><div class="tour-step">PASO ${n + 1} DE ${STEPS.length}</div><strong>${s.name}</strong></div></div>
+        <div><div class="tour-step">STEP ${n + 1} OF ${STEPS.length}</div><strong>${s.name}</strong></div></div>
       <p class="tour-msg">${s.msg}</p>
       <div class="tour-foot">
         <div class="tour-dots">${STEPS.map((_, k) => `<span class="${k === n ? "on" : ""}"></span>`).join("")}</div>
         <div class="tour-actions">
-          ${last ? "" : '<button type="button" class="btn-ghost" data-act="skip">Saltar tour</button>'}
-          <button type="button" class="btn-primary-star" data-act="next">${n === 0 ? "Empezar" : last ? "Terminar" : "Siguiente"}</button>
+          ${last ? "" : '<button type="button" class="btn-ghost" data-act="skip">Skip tour</button>'}
+          <button type="button" class="btn-primary-star" data-act="next">${n === 0 ? "Start" : last ? "Finish" : "Next"}</button>
         </div>
       </div>`;
     card.querySelector('[data-act="next"]').focus();
@@ -60,7 +60,7 @@
     dim = Object.assign(document.createElement("div"), { className: "tour-dim" });
     card = Object.assign(document.createElement("div"), { className: "tour-card" });
     card.setAttribute("role", "dialog");
-    card.setAttribute("aria-label", "Tour guiado");
+    card.setAttribute("aria-label", "Guided tour");
     card.addEventListener("click", e => {
       const act = e.target.dataset.act;
       if (act === "next") next();

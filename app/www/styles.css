@@ -1,4 +1,4 @@
-/* "UPY STAR" night theme. Values mirror app/config.py COLORS. */
+/* "Na'at Ka'an" night theme. Values mirror app/config.py COLORS. */
 :root {
   --bg: #06080D;
   --surface: #0E131F;
@@ -83,20 +83,19 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-text);
 .panel-section .card-panel { margin-bottom: 1rem; }
 
 /* Narrator: the mascot speaks the section's takeaway */
-/* Scene: a wide card where the mascot (animated SVG on its own starfield) speaks the takeaway. */
+/* Transmission line: small animated mascot + one sentence (sections/__init__.py: section). */
 .narrator {
-  display: flex; gap: 1.5rem; align-items: center; margin: 0 0 1.5rem; padding: 1rem 1.5rem 1rem 1rem;
-  background: linear-gradient(100deg, rgba(14, 165, 233, .1), rgba(14, 19, 31, .92) 45%);
-  border: 1px solid rgba(14, 165, 233, .28); border-radius: 20px; position: relative; overflow: hidden;
+  display: flex; gap: .9rem; align-items: center; margin: 0 0 1.25rem; padding: .5rem 1rem .5rem .5rem;
+  border-left: 2px solid var(--radio); background: linear-gradient(90deg, rgba(14, 165, 233, .1), transparent 70%);
 }
-.narrator-name { font-family: var(--font-data); font-size: .74rem; letter-spacing: .1em; color: var(--radio); }
-.scene-ek { background: linear-gradient(100deg, rgba(217, 119, 6, .12), rgba(14, 19, 31, .92) 45%); border-color: rgba(217, 119, 6, .32); }
+.scene-ek { border-left-color: var(--visual); background: linear-gradient(90deg, rgba(217, 119, 6, .1), transparent 70%); }
+.scene-luum { border-left-color: var(--accent); background: linear-gradient(90deg, rgba(16, 185, 129, .1), transparent 70%); }
+.narrator-name { flex: none; font-family: var(--font-data); font-size: .72rem; letter-spacing: .14em; color: var(--radio); }
 .scene-ek .narrator-name { color: var(--visual); }
-.scene-luum { background: linear-gradient(100deg, rgba(16, 185, 129, .1), rgba(14, 19, 31, .92) 45%); border-color: rgba(16, 185, 129, .28); }
 .scene-luum .narrator-name { color: var(--accent); }
 /* The SVG carries its own motion (float, blink, wave, solar panels); the box only frames it. */
-.narrator-avatar { flex: none; width: 210px; height: 170px; border-radius: 14px; object-fit: cover; background: #070B14; }
-.narrator-msg { margin-top: .4rem; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.5; max-width: 60ch; }
+.narrator-avatar { flex: none; width: 74px; height: 60px; border-radius: 8px; object-fit: cover; background: #070B14; }
+.narrator-msg { font-size: 1rem; line-height: 1.45; color: var(--text); }
 /* Shared building blocks */
 .card-panel { background: rgba(14, 19, 31, .88); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; }
 .kpi-value { font-family: var(--font-data); font-size: 2.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -133,13 +132,13 @@ details p { font-size: .9rem; margin: .5rem 0 0; }
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg);
   transition: opacity .6s ease; cursor: pointer; overflow: hidden;
 }
-.intro.out { opacity: 0; pointer-events: none; }
+.intro.out { opacity: 0; pointer-events: none; transition-duration: .9s; }
 .intro-mark { position: relative; display: grid; justify-items: center; gap: 1.25rem; }
-.intro-mark img { width: 180px; height: 180px; animation: intro-logo 2.2s cubic-bezier(.2, .8, .2, 1) both; }
+.intro-mark img { width: 180px; height: 180px; animation: intro-logo 3.4s cubic-bezier(.2, .8, .2, 1) both; }
 .intro-orbits { position: absolute; left: 50%; top: calc(50% - 45px); width: 560px; height: 560px; transform: translate(-50%, -50%); }
-.intro-orbits ellipse { fill: none; stroke-width: 1.5; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: intro-draw 1.6s ease-out forwards; }
-.intro-word { font-family: var(--font-brand); font-size: 1.8rem; letter-spacing: .4em; animation: intro-word 1s 1.4s ease both; }
-.intro-sub { font-family: var(--font-data); font-size: .75rem; letter-spacing: .2em; color: var(--text-muted); animation: intro-word 1s 1.8s ease both; }
+.intro-orbits ellipse { fill: none; stroke-width: 1.5; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: intro-draw 2.8s ease-out forwards; }
+.intro-word { font-family: var(--font-brand); font-size: 1.8rem; letter-spacing: .4em; animation: intro-word 1.6s 2.4s ease both; }
+.intro-sub { font-family: var(--font-data); font-size: .75rem; letter-spacing: .2em; color: var(--text-muted); animation: intro-word 1.6s 3.1s ease both; }
 .intro-skip { position: absolute; bottom: 2rem; left: 0; right: 0; text-align: center; font-family: var(--font-data); font-size: .7rem; color: var(--text-muted); }
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-logo { from { opacity: 0; transform: scale(.6) rotate(-20deg); } 60% { opacity: 1; } to { transform: none; } }
@@ -170,11 +169,29 @@ details p { font-size: .9rem; margin: .5rem 0 0; }
 /* Narrow screens */
 @media (max-width: 900px) {
   .topbar { flex-wrap: wrap; }
-  .brand-sub, .topbar nav { display: none; }
-  .hero-text { position: static; max-width: none; margin-bottom: .5rem; }
+  .brand-sub { display: none; }
+  .topbar nav { order: 3; display: flex; width: 100%; overflow-x: auto; gap: 1.1rem; white-space: nowrap; }
+  .topbar nav a { margin-left: 0; }
+  .hero-text { position: static; width: auto; padding: 0 1rem; margin-bottom: .5rem; }
+  .hero h1 { font-size: 2.3rem; max-width: none; }
+  .hero-sub { max-width: none; font-size: .95rem; }
   .globe-hero { height: 420px; }
+  .globe-callout { right: 1rem; bottom: 1rem; }
   .app { padding: 0 1rem 2rem; }
   .kpi-value { font-size: 1.7rem; }
+  .hero-chart { min-height: 0; }
+  .card-panel { padding: 1rem .75rem; }
+  .card-panel:has(> .table), details .card-panel { overflow-x: auto; }
+  .filter-bar .form-select { min-width: 0; }
+  .pass-bar { flex-wrap: wrap; }
+  #preparate .shiny-input-container { width: 100% !important; }
+  #tour-replay { display: none; }
+  .topbar { row-gap: .4rem; padding-top: .5rem; padding-bottom: .5rem; }
+  .narrator { flex-wrap: wrap; gap: .5rem .75rem; }
+  .narrator-msg { flex-basis: 100%; font-size: .95rem; }
+  .radar-sweep { display: none; }
+  .brand-logo { width: 34px; height: 34px; }
+  .brand-word { font-size: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -225,7 +242,7 @@ details p { font-size: .9rem; margin: .5rem 0 0; }
 .card-note { font-family: var(--font-data); font-size: .74rem; line-height: 1.6; color: var(--text-muted); margin: .75rem 0 0; }
 .kpi-note { display: block; margin-top: .45rem; font-family: var(--font-data); font-size: .76rem; color: var(--text-muted); }
 .section-row > * { height: 100%; }
-@media (max-width: 900px) { .narrator { flex-direction: column; align-items: flex-start; } .narrator-avatar { width: 100%; height: 160px; } }
+@media (max-width: 900px) { .narrator-avatar { width: 56px; height: 46px; } }
 
 /* Ventanas: filters as chips */
 .filter-bar { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -254,3 +271,51 @@ details p { font-size: .9rem; margin: .5rem 0 0; }
 .gloss h4 { font-size: 1rem; margin: 0 0 .35rem; }
 .gloss p { margin: 0; color: var(--text-muted); font-size: .88rem; line-height: 1.5; }
 @media (max-width: 900px) { .gloss-row { grid-template-columns: 1fr; } }
+
+/* ── Console (HUD) ─────────────────────────────────────────────────────────
+   Panels read as instruments: corner brackets, short uppercase labels, mono readouts. */
+.card-panel { position: relative; border-radius: 6px; background: rgba(10, 15, 26, .9); }
+.card-panel::before, .card-panel::after {
+  content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
+  border-color: rgba(14, 165, 233, .55); border-style: solid;
+}
+.card-panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.card-panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+.panel-section h3.card-title {
+  font-family: var(--font-data); font-weight: 500; font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted);
+}
+.panel-section h3.card-title::before { content: "▍"; color: var(--radio); margin-right: .35rem; }
+.card-caption { font-size: .8rem; }
+.hero-chart { min-height: 480px; }
+
+/* Readouts: label + big value; the explanatory sentence appears on hover/focus. */
+.readout-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.readout { position: relative; padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 6px; background: rgba(10, 15, 26, .85); cursor: help; }
+.readout-label { display: block; font-family: var(--font-data); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.readout-value { font-family: var(--font-data); font-weight: 600; font-size: 1.35rem; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+.readout-tip {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; padding: .6rem .75rem; border-radius: 6px;
+  background: #0B1220; border: 1px solid rgba(14, 165, 233, .4); font-size: .82rem; line-height: 1.45; color: var(--text);
+  opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; pointer-events: none;
+}
+.readout:hover .readout-tip, .readout:focus .readout-tip { opacity: 1; transform: none; }
+.readout.is-visual .readout-value { color: var(--visual); }
+.readout.is-radio .readout-value { color: var(--radio); }
+.readout.is-live .readout-value { color: var(--accent); }
+
+/* Radar sweep over the Ahora sky chart (sections/now.py) */
+.radar-wrap { position: relative; }
+.radar-sweep {
+  position: absolute; left: 50%; top: 50%; width: var(--radar-d, 380px); height: var(--radar-d, 380px); transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none; z-index: 1; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg, rgba(16, 185, 129, .28), rgba(16, 185, 129, 0) 60deg, transparent 360deg);
+  animation: sweep 6s linear infinite;
+}
+@keyframes sweep { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.side-stack { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
+.side-stack .card-panel { margin: 0; padding: .9rem 1rem; }
+.side-stack .kpi-value { font-size: 1.7rem; }
+@media (prefers-reduced-motion: reduce) { .radar-sweep { animation: none; opacity: .4; } }
+/* The hourly strip's bars are vertical: they rise instead of sliding in. */
+.reveal .strip .bars .point path { transform-origin: center bottom; transform: scaleY(0); }
+.reveal.in .strip .bars .point path { transform: scaleY(1); }

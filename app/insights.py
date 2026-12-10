@@ -60,4 +60,8 @@ if __name__ == "__main__":  # self-check: python app/insights.py
     assert oldest_overhead(snap, pd.Timestamp("2026-12-09")) == ("OSCAR 6", 1972, 54)
     p = pd.DataFrame({"name": ["ISS", "ISS", "ISS", "SO-50"], "kind": ["radio", "visual", "radio", "radio"]})
     assert visibility_share(p) == (1, 3) and busiest(p) == ("ISS", 3)
+    import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
+    from sections.learn import kepler_period_min, max_latitude
+    assert round(kepler_period_min(417), 1) == 92.9  # ISS
+    assert max_latitude(51.6) == 51.6 and round(max_latitude(97.4), 1) == 82.6
     print("ok")

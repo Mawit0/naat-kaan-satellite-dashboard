@@ -62,14 +62,14 @@ def build_callout(tracks: list[dict], next_pass: pd.DataFrame) -> ui.Tag:
     if above:
         best = max(above, key=lambda t: t["el_now"])
         return ui.div(
-            ui.div(f"{best['name']} · sobre la UPY ahora", class_="globe-kicker live"),
+            ui.div(f"{best['name']} · over the UPY now", class_="globe-kicker live"),
             ui.div(f"{best['el_now']:.0f}°", class_="globe-big"),
         )
     if next_pass.empty:
-        return ui.div(ui.div("Ningún satélite del club sobre la UPY", class_="globe-kicker"))
+        return ui.div(ui.div("No tracked satellite over the UPY", class_="globe-kicker"))
     row = next_pass.iloc[0]
     return ui.div(
-        ui.div(f"Próximo: {row['name']}", class_="globe-kicker"),
+        ui.div(f"Next: {row['name']}", class_="globe-kicker"),
         ui.div(fmt_wait(row["start_ts"]), class_="globe-big"),
     )
 
@@ -78,7 +78,7 @@ def build_callout(tracks: list[dict], next_pass: pd.DataFrame) -> ui.Tag:
 def section_ui():
     return ui.div(
         ui.div(id="globe", class_="globe-canvas", role="img",
-               aria_label="Globo terrestre con la UPY y los satélites del club en tiempo real"),
+               aria_label="Globe with the UPY and the six tracked satellites in real time"),
         ui.div(ui.output_ui("callout"), class_="globe-callout"),
         class_="globe-hero",
     )

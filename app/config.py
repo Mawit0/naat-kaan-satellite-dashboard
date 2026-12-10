@@ -8,7 +8,7 @@ PASS_HORIZON_H = 48
 OBSERVER_LAT = 21.03  # UPY, Ucú, Yucatán
 OBSERVER_LON = -89.75
 
-# "UPY STAR" night palette, validated with the dataviz palette checker (docs/04_diseno.md §3).
+# "Na'at Ka'an" night palette, validated with the dataviz palette checker (docs/04_diseno.md §3).
 COLORS = {
     "bg": "#06080D",
     "surface": "#0E131F",
@@ -21,7 +21,7 @@ COLORS = {
     "visual": "#D97706",
     "shadow": "#64748B",
 }
-ACTIVITY_LABELS = {"radio": "Radio", "visual": "Foto"}
+ACTIVITY_LABELS = {"radio": "Radio", "visual": "Photo"}
 ACTIVITY_COLORS = {"radio": COLORS["radio"], "visual": COLORS["visual"]}
 
 FONT_TEXT = "'Space Grotesk', system-ui, sans-serif"
@@ -57,3 +57,17 @@ def plotly_layout(**overrides) -> dict:
 
 # Cache-busting token for www/ assets: changes whenever any static file changes.
 ASSET_V = str(int(max(p.stat().st_mtime for p in (Path(__file__).parent / "www").rglob("*") if p.is_file())))
+
+# Catalog text is stored in Spanish (airflow seed); the panel shows it in English.
+CATALOG_EN = {
+    "Activo": "Active",
+    "Intermitente: solo opera con luz solar": "Intermittent: only operates in sunlight",
+    "FM voz / SSTV": "FM voice / SSTV",
+    "FM voz": "FM voice",
+    "Transpondedor lineal USB/CW": "Linear transponder USB/CW",
+}
+
+
+def en(text: object) -> object:
+    """English label for a catalog value, or the value unchanged."""
+    return CATALOG_EN.get(text, text) if isinstance(text, str) else text

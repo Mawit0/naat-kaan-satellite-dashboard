@@ -1,5 +1,7 @@
 """Section 4 · Aprende: why satellites pass when they do."""
 
+import math
+
 import pandas as pd
 import plotly.graph_objects as go
 from shiny import module, reactive, render, ui
@@ -8,24 +10,18 @@ from shinywidgets import output_widget, render_plotly
 import config
 import db
 import insights
-from sections import fact, section
+from sections import fact, readouts, section
 
 UPY_LAT = 21.03
 
-# (column, panel title, unit, decimals)
-METRICS = [
-    ("mean_alt_km", "Altitud media (km)", "km", 0),
-    ("period_min", "Periodo orbital (min)", "min", 1),
-    ("inclination_deg", "Inclinación (°)", "°", 1),
-]
 
 GLOSSARY = [
-    ("TLE", "Dos líneas de texto con los parámetros de la órbita de un satélite; con ellas se calcula dónde está en cada momento."),
-    ("Azimut", "Dirección en el horizonte donde aparece el satélite: 0° es el norte, 90° el este, 180° el sur, 270° el oeste."),
-    ("Elevación", "Altura sobre el horizonte: 0° es justo en el horizonte y 90° exactamente sobre tu cabeza."),
-    ("Magnitud", "Brillo aparente. Mientras más baja (o negativa), más brillante se ve."),
-    ("Eclipse", "Cuando el satélite entra en la sombra de la Tierra: deja de recibir luz del Sol y no se ve a simple vista."),
-    ("LEO / MEO / GEO", "Órbita baja (hasta ~2,000 km), media (entre ~2,000 y ~35,786 km) y geoestacionaria (~35,786 km, el satélite parece quieto en el cielo)."),
+    ("TLE", "Two lines of text with a satellite's orbital parameters; they tell where it is at any moment."),
+    ("Azimuth", "Direction along the horizon where the satellite appears: 0° is north, 90° east, 180° south, 270° west."),
+    ("Elevation", "Height above the horizon: 0° is right on the horizon and 90° is straight overhead."),
+    ("Magnitude", "Apparent brightness. The lower (or more negative), the brighter it looks."),
+    ("Eclipse", "When the satellite enters Earth's shadow: no more sunlight, so it can't be seen by eye."),
+    ("LEO / MEO / GEO", "Low orbit (up to ~2,000 km), medium (~2,000 to ~35,786 km) and geostationary (~35,786 km, the satellite seems to stand still)."),
 ]
 
 
@@ -42,35 +38,61 @@ def load_orbits() -> pd.DataFrame:
     )
 
 
-CAPTIONS = {
-    "mean_alt_km": "Más alto = pasos más largos, pero señal más débil.",
-    "period_min": "Lo que tarda en dar una vuelta completa a la Tierra.",
-    "inclination_deg": "La línea marca la latitud de la UPY: con una inclinación menor, el satélite casi no nos visita.",
-}
-BAR_COLOR = "#64748B"  # neutral slate: these bars compare satellites, not radio vs. photo
+def kepler_period_min(alt_km: float) -> float:
+    """Circular-orbit period from Kepler's third law: T = 2π·sqrt(a³/μ)."""
+    a = insights.EARTH_RADIUS_KM + alt_km
+    return 2 * math.pi * math.sqrt(a ** 3 / insights.EARTH_MU_KM3_S2) / 60
 
 
-def build_metric_figure(df: pd.DataFrame, field: str, title: str, unit: str, dec: int) -> go.Figure:
-    """One bar chart (one axis) for a single orbital parameter, satellites sorted by altitude."""
-    df = df.sort_values("mean_alt_km")
+def max_latitude(inclination_deg: float) -> float:
+    """Highest latitude a ground track reaches (retrograde orbits mirror past 90°)."""
+    return inclination_deg if inclination_deg <= 90 else 180 - inclination_deg
+
+
+def build_kepler_figure(df: pd.DataFrame) -> go.Figure:
+    """Altitude vs period: the club's satellites sitting on Kepler's curve."""
+    hi = max(1500.0, float(df["mean_alt_km"].max()) * 1.1) if len(df) else 1500.0
+    h = [300 + k * (hi - 300) / 60 for k in range(61)]
+    fig = go.Figure(go.Scatter(
+        x=h, y=[kepler_period_min(v) for v in h], mode="lines", name="Kepler's law",
+        line={"color": config.COLORS["visual"], "width": 2.5, "dash": "dot"}, hoverinfo="skip"))
+    if len(df):
+        d = df.sort_values("mean_alt_km")
+        fig.add_trace(go.Scatter(
+            x=d["mean_alt_km"], y=d["period_min"], mode="markers+text", text=d["name"],
+            # Low satellites crowd together: alternate label sides so they stay readable.
+            textposition=["bottom right" if i % 2 else "top left" for i in range(len(d))], textfont={"family": config.FONT_DATA, "color": config.COLORS["text"], "size": 12},
+            marker={"size": 13, "color": config.COLORS["radio"], "line": {"color": config.COLORS["text"], "width": 1}},
+            hovertemplate="<b>%{text}</b><br>%{x:,.0f} km · %{y:.1f} min per orbit<extra></extra>"))
+    layout = config.plotly_layout(height=420, showlegend=False, margin={"l": 60, "r": 24, "t": 16, "b": 50})
+    layout["xaxis"] = {**layout["xaxis"], "title": "Mean altitude (km)", "range": [120, hi]}
+    layout["yaxis"] = {**layout["yaxis"], "title": "Period (min per orbit)"}
+    fig.update_layout(**layout)
+    fig.add_annotation(x=hi * .62, y=kepler_period_min(hi * .62), text="T² ∝ a³", showarrow=False, yshift=-16, xshift=24,
+                       font={"color": config.COLORS["visual"], "family": config.FONT_DATA, "size": 13})
+    return fig
+
+
+def build_latitude_figure(df: pd.DataFrame) -> go.Figure:
+    """Latitude band each satellite can fly over (±max latitude), against the UPY at 21° N."""
+    d = df.assign(lat=df["inclination_deg"].map(max_latitude)).sort_values("lat")
+    reach = d["lat"] >= UPY_LAT
     fig = go.Figure(go.Bar(
-        x=df[field], y=df["name"], orientation="h", marker_color=BAR_COLOR,
-        text=df[field].map(lambda v: f"{v:,.{dec}f}"), textposition="outside", cliponaxis=False,
-        textfont={"family": config.FONT_DATA, "color": config.COLORS["text"]},
-        hovertemplate=f"<b>%{{y}}</b><br>{title.split(' (')[0]}: %{{x:,.{dec}f}} {unit}<extra></extra>",
-    ))
-    top = float(df[field].max()) if len(df) else 1.0
-    layout = config.plotly_layout(height=max(230, 34 * len(df) + 50), showlegend=False,
-                                  margin={"l": 78, "r": 44, "t": 8, "b": 28})
-    layout["xaxis"] = {**layout["xaxis"], "range": [0, max(top, UPY_LAT) * 1.25], "showticklabels": False}
-    layout["yaxis"] = {**layout["yaxis"], "autorange": "reversed", "showgrid": False,
+        y=d["name"], x=2 * d["lat"], base=-d["lat"], orientation="h",
+        marker_color=[config.COLORS["radio"] if r else "#334155" for r in reach],
+        customdata=d[["lat", "inclination_deg"]],
+        hovertemplate="<b>%{y}</b><br>Flies over %{customdata[0]:.0f}° S to %{customdata[0]:.0f}° N"
+                      "<br>Inclination %{customdata[1]:.1f}°<extra></extra>"))
+    fig.add_vline(x=UPY_LAT, line_dash="dash", line_color=config.COLORS["visual"], line_width=2.5)
+    fig.add_vline(x=0, line_color=config.COLORS["border"])
+    fig.add_annotation(x=UPY_LAT, y=1, yref="paper", yanchor="bottom", xanchor="left", showarrow=False,
+                       text="UPY 21° N", font={"color": config.COLORS["visual"], "family": config.FONT_DATA, "size": 11})
+    layout = config.plotly_layout(height=420, showlegend=False, margin={"l": 78, "r": 24, "t": 28, "b": 50})
+    layout["xaxis"] = {**layout["xaxis"], "range": [-90, 90], "tickvals": [-90, -45, 0, 45, 90],
+                       "ticktext": ["90° S", "45° S", "equator", "45° N", "90° N"], "title": "Latitude it flies over"}
+    layout["yaxis"] = {**layout["yaxis"], "showgrid": False,
                        "tickfont": {"color": config.COLORS["text"], "family": config.FONT_TEXT}}
     fig.update_layout(**layout)
-    if field == "inclination_deg":
-        fig.add_vline(x=UPY_LAT, line_dash="dash", line_color=config.COLORS["accent"])
-        fig.add_annotation(x=UPY_LAT, y=0, yref="paper", yanchor="top", xanchor="left", showarrow=False,
-                           text="Latitud UPY 21°",
-                           font={"color": config.COLORS["accent"], "family": config.FONT_DATA, "size": 11})
     return fig
 
 
@@ -78,49 +100,48 @@ def build_headline(df: pd.DataFrame) -> str:
     """Lu'um's takeaway: the ISS numbers and why inclination decides who visits the UPY."""
     iss = df[df["name"] == "ISS"]
     if df.empty or iss.empty:
-        return "Más alto significa más lento y más tiempo a la vista. Nuestros satélites lo demuestran."
+        return "Higher means slower and longer in view. Our satellites prove it."
     r = iss.iloc[0]
     low_incl = df.loc[df["inclination_deg"].idxmin()]
-    return (f"La ISS va a {r['mean_alt_km']:,.0f} km y da una vuelta cada {r['period_min']:.0f} min. "
-            f"Como su inclinación ({r['inclination_deg']:.1f}°) supera nuestra latitud ({UPY_LAT:.0f}°), "
-            f"cruza sobre la UPY varias veces al día; {low_incl['name']} ({low_incl['inclination_deg']:.1f}°) "
-            "apenas nos alcanza.")
+    return (f"The ISS flies at {r['mean_alt_km']:,.0f} km and circles the Earth every {r['period_min']:.0f} min. "
+            f"Its inclination ({r['inclination_deg']:.1f}°) exceeds our latitude ({UPY_LAT:.0f}°), so it crosses "
+            f"over the UPY several times a day; {low_incl['name']} ({low_incl['inclination_deg']:.1f}°) barely reaches us.")
 
 
 def build_explanation(df: pd.DataFrame) -> ui.Tag:
     """Build the explanatory text; every figure comes from ``df``."""
     if df.empty:
-        return ui.p("Aún no hay datos orbitales; vuelve en unos minutos.", class_="muted")
+        return ui.p("No orbital data yet; check back in a few minutes.", class_="muted")
     low, high = df.loc[df["mean_alt_km"].idxmin()], df.loc[df["mean_alt_km"].idxmax()]
     near = df.loc[(df["inclination_deg"] - UPY_LAT).abs().idxmin()]
     polar = df[df["inclination_deg"] > 90].sort_values("inclination_deg")
 
     kepler = (
-        f"Cuanto más alto está un satélite, más lento se mueve y más largo es su camino: "
-        f"es la tercera ley de Kepler. {low['name']}, a {low['mean_alt_km']:,.0f} km, "
-        f"da una vuelta a la Tierra en {low['period_min']:,.1f} minutos; "
-        f"{high['name']}, a {high['mean_alt_km']:,.0f} km, tarda {high['period_min']:,.1f}."
+        f"The higher a satellite flies, the slower it moves and the longer its path: "
+        f"that is Kepler's third law. {low['name']}, at {low['mean_alt_km']:,.0f} km, "
+        f"circles the Earth in {low['period_min']:,.1f} minutes; "
+        f"{high['name']}, at {high['mean_alt_km']:,.0f} km, takes {high['period_min']:,.1f}."
     )
     incl = (
-        f"La inclinación es el ángulo de la órbita respecto al ecuador, y marca la latitud máxima "
-        f"que el satélite sobrevuela. Ucú está a {UPY_LAT:.0f}° N, así que {near['name']} "
-        f"(inclinación {near['inclination_deg']:.1f}°) es el que más tiempo pasa cerca de nuestra "
-        f"latitud: sus giros hacia el norte se \"frenan\" justo por aquí y nos visita seguido."
+        f"Inclination is the angle between the orbit and the equator, and it sets the highest latitude "
+        f"the satellite flies over. Ucú sits at {UPY_LAT:.0f}° N, so {near['name']} "
+        f"(inclination {near['inclination_deg']:.1f}°) spends the most time near our latitude: "
+        f"its northern turns \"slow down\" right around here, so it visits often."
     )
     if len(polar):
         names = ", ".join(f"{r['name']}, {r['inclination_deg']:.1f}°" for _, r in polar.iterrows())
-        incl += (f" Con más de 90° la órbita es polar o heliosíncrona ({names}): "
-                 "cruza cerca de los polos y, con el giro de la Tierra, termina cubriendo todo el planeta.")
+        incl += (f" Above 90° the orbit is polar or sun-synchronous ({names}): "
+                 "it crosses near the poles and, as the Earth turns, ends up covering the whole planet.")
     passes = (
-        f"Un satélite más alto ve un área más grande de la Tierra, como quien se asoma desde un "
-        f"piso más alto: aparece antes por el horizonte y tarda más en esconderse. Por eso "
-        f"{high['name']} ({high['mean_alt_km']:,.0f} km) deja pasos más largos que "
+        f"A higher satellite sees a larger patch of Earth, like looking out from a higher floor: "
+        f"it shows up earlier over the horizon and takes longer to set. That is why "
+        f"{high['name']} ({high['mean_alt_km']:,.0f} km) makes longer passes than "
         f"{low['name']} ({low['mean_alt_km']:,.0f} km)."
     )
     return ui.div(
-        ui.h3("Altitud y periodo"), ui.p(kepler),
-        ui.h3("Inclinación y latitud"), ui.p(incl),
-        ui.h3("Altura y duración de los pasos"), ui.p(passes),
+        ui.h3("Altitude and period"), ui.p(kepler),
+        ui.h3("Inclination and latitude"), ui.p(incl),
+        ui.h3("Height and pass length"), ui.p(passes),
     )
 
 
@@ -131,14 +152,16 @@ def build_facts(df: pd.DataFrame) -> ui.Tag:
     low = df.iloc[0]  # df is sorted by altitude
     speed = insights.orbital_speed_km_s(low["mean_alt_km"])
     laps = 1440 / low["period_min"]
-    return ui.div(
+    return readouts(
         fact("luum", ui.span(ui.span("0", class_="live-km", data_kms=f"{speed:.3f}"), " km"),
-             f"ha recorrido {low['name']} desde que abriste esta página: va a {speed:.1f} km/s, "
-             f"unas {speed * 3600:,.0f} km/h."),
-        fact("luum", f"{laps:.1f} amaneceres",
-             f"ve {low['name']} cada día: da una vuelta a la Tierra cada {low['period_min']:.0f} minutos, "
-             f"así que pasa del día a la noche unas {laps:.0f} veces cada 24 horas."),
-        class_="fact-row",
+             f"travelled by {low['name']} since you opened this page: it flies at {speed:.1f} km/s, "
+             f"about {speed * 3600:,.0f} km/h.", f"{low['name']} distance since you arrived"),
+        fact("luum", f"{laps:.1f} sunrises",
+             f"a day for {low['name']}: it circles the Earth every {low['period_min']:.0f} minutes, "
+             f"so it goes from day to night about {laps:.0f} times every 24 hours.",
+             f"Sunrises per day · {low['name']}"),
+        fact("luum", f"{speed:.1f} km/s", f"Orbital speed of {low['name']}: it would cross Mexico "
+             f"coast to coast in about {3000 / speed / 60:.0f} minutes.", "Orbital speed"),
     )
 
 
@@ -150,18 +173,22 @@ def build_glossary() -> ui.Tag:
 
 @module.ui
 def section_ui():
-    charts = [
-        ui.div(ui.h3(title, class_="card-title"), ui.p(CAPTIONS[field], class_="card-caption"),
-               output_widget(f"chart_{field}"), class_="card-panel")
-        for field, title, _, _ in METRICS
-    ]
     return section(
-        "aprende", 4, "Aprende", "¿Por qué pasan cuando pasan?",
-        ui.layout_columns(*charts, col_widths={"sm": 12, "lg": (4, 4, 4)}, class_="section-row"),
+        "aprende", 4, "Learn", "Why do they pass when they do?",
+        ui.layout_columns(
+            ui.div(ui.h3("Higher = slower · Kepler's law", class_="card-title"),
+                   ui.p("Each dot is a satellite the club studies; the dotted curve is Kepler's law.",
+                        class_="card-caption"),
+                   output_widget("kepler"), class_="card-panel hero-chart"),
+            ui.div(ui.h3("Who can pass over the UPY?", class_="card-title"),
+                   ui.p("Each band is the range of latitudes it flies over; in blue, those that reach 21° N.",
+                        class_="card-caption"),
+                   output_widget("latitude"), class_="card-panel hero-chart"),
+            col_widths={"sm": 12, "lg": (6, 6)}, class_="section-row",
+        ),
         ui.output_ui("facts"),
-        build_glossary(),
-        ui.tags.details(ui.tags.summary("Leer la explicación completa"),
-                        ui.div(ui.output_ui("explanation"), class_="card-panel")),
+        ui.tags.details(ui.tags.summary("Glossary and full explanation"),
+                        build_glossary(), ui.div(ui.output_ui("explanation"), class_="card-panel")),
         narrator="luum", message=ui.output_text("headline", inline=True),
     )
 
@@ -173,13 +200,13 @@ def section_server(input, output, session, tick: reactive.Calc_):
         tick()
         return load_orbits()
 
-    def _chart(field: str, title: str, unit: str, dec: int):
-        def fn():
-            return build_metric_figure(orbits(), field, title, unit, dec)
-        fn.__name__ = f"chart_{field}"  # the renderer takes its output id from the function name
-        return render_plotly(fn)
+    @render_plotly
+    def kepler():
+        return build_kepler_figure(orbits())
 
-    charts = [_chart(*m) for m in METRICS]  # noqa: F841 (kept referenced so they stay registered)
+    @render_plotly
+    def latitude():
+        return build_latitude_figure(orbits())
 
     @render.text
     def headline():
