@@ -349,7 +349,7 @@ flowchart LR
 | B-09 | Documentation: data handling and architecture | — | Components, data model, cleaning, DAGs, call budget, deployment | `03_arquitectura.md` | ✅ |
 | B-10 | Documentation: retrospective | — | Timeline, evaluated decisions, changes of course, data issues, what we would do differently | `05_memoria.md` | ✅ |
 | B-11 | **Not** a map with dots | C-04 | Positions are shown in observer coordinates (radar, polar sky). The globe shows six satellites with their tracks and answers a specific question | `04_diseno.md` §4 | ✅ (the globe is explicitly justified) |
-| B-12 | AI used only in the allowed phases | — | AI use is documented in the appendix | `06_anexo_ia.md` | ⚠️ see appendix |
+| B-12 | AI used only in the allowed phases | — | AI use is documented in the appendix | `06_anexo_ia.md` | ✅ |
 | B-13 | Screenshot or link of the AI conversation, prompts and how it helped | — | Appendix with the real prompts and screenshots of the changes they produced | `06_anexo_ia.md` | ✅ |
 | B-14 | **Code** delivery | — | GitHub repository | README | ✅ |
 | B-15 | **Online** access, not local | C-06, QA-01 | Docker server published through a Cloudflare tunnel | URL in the README | ✅ (depends on the server staying on) |

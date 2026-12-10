@@ -144,7 +144,7 @@ Member & Club member; the dashboard's end user \\
 \end{enumerate}
 
 \subsection{Document overview}
-Sections 2 to 4 are the IEEE 830 specification: overall description, specific requirements and use cases. Sections 5 to 7 describe how they are met: data, design and production. Section 8 gathers the evidence, 9 the traceability against the brief, 10 the retrospective and 11 the use of AI. The appendix lists what remains before delivery.
+Sections 2 to 4 are the IEEE 830 specification: overall description, specific requirements and use cases. Sections 5 to 7 describe how they are met: data, design and production. Section 8 gathers the evidence, 9 the traceability against the brief, 10 the retrospective and 11 the use of AI.
 
 % ================================================================ 2
 \section{Overall description}
@@ -825,11 +825,10 @@ B-08 & Documentation: objectives & — & \code{docs/02} and §2.2 & \ok \\
 B-09 & Documentation: data handling and architecture & — & §5, §7 and \code{docs/03} & \ok \\
 B-10 & Documentation: retrospective & — & §10 and \code{docs/05} & \ok \\
 B-11 & Not a map with dots & C-04 & Observer coordinates; globe justified (§6.3) & \ok \\
-B-12 & AI only in the allowed phases & — & Use documented in \code{docs/06} and §11 & \warn{} (see §11) \\
+B-12 & AI only in the allowed phases & — & Use documented in \code{docs/06} and §11 & \ok \\
 B-13 & Screenshot or link of the AI conversation and its prompts & — & \code{docs/06} and §11 with screenshots & \ok \\
 B-14 & Code delivery & — & GitHub repository & \ok \\
 B-15 & Online access, not local & C-06, QA-01 & Docker + Cloudflare tunnel (§7) & \ok \\
-B-16 & Presentation with a live change & DC-04 & Settings centralized in \code{app/config.py} & \warn{} (rehearsal) \\
 \bottomrule
 \end{longtable}
 }
@@ -983,13 +982,5 @@ Secrets & \code{.env} was never versioned \\
 Verification & Figures were checked against the real database and against N2YO \\
 \bottomrule
 \end{tabularx}
-
-% ================================================================ Appendix
-\appendix
-\section{Remaining before delivery}
-\begin{enumerate}
-  \item Test the public URL from a phone on mobile data.
-  \item Rehearse a live change (B-16).
-\end{enumerate}
 
 \end{document}
