@@ -1,6 +1,6 @@
 # 05 · Memoria del proyecto (análisis retrospectivo)
 
-**Versión:** borrador 0.1 (08-dic-2026) · se completa al cierre del proyecto
+**Versión:** borrador 0.2 (09-dic-2026) · se completa al cierre del proyecto
 
 ## 1. Resumen
 En cuatro días se construyó un panel en línea para el Club de Radioastronomía y Observación Satelital de la UPY. Una ingesta orquestada con Airflow consulta la API de N2YO cada minuto y cada hora, limpia los datos y los guarda en PostgreSQL. Un panel en Shiny for Python los presenta con una narrativa de cuatro pasos (Ahora → Ventanas → Prepárate → Aprende) y se refresca cada 60 segundos.
@@ -13,7 +13,8 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 | 07-dic | 3 | Arquitectura de datos y diseño visual (paleta validada para daltonismo) |
 | 08-dic | 4 | Pipeline: Docker Compose, esquema SQL, paquete de ingesta con pruebas y 3 DAGs |
 | 08-dic | 5 | Panel Shiny: esqueleto común y cuatro secciones desarrolladas en paralelo |
-| 09-dic | 6 | Despliegue en la nube *(pendiente)* |
+| 08–09-dic | 5b | Rediseño "UPY STAR" prototipado en Figma: logo El Caracol, mascotas narradoras, globo en vivo, intro y tour guiado |
+| 09-dic | 6 | Publicación en línea con un túnel de Cloudflare desde el servidor local con Docker |
 | 10-dic | 7 | Cierre y entrega *(pendiente)* |
 
 ## 3. Decisiones clave y su evaluación
@@ -27,15 +28,19 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 | D5 | Usar la categoría 18 (radioaficionado) en `above` | Categoría 0 (todos los objetos) | **Sí.** La categoría 0 devuelve más de 3 000 objetos, en su mayoría basura espacial, irrelevante para el club. |
 | D6 | Mantener AO-91 con una **inferencia de operabilidad** (iluminado / en sombra) | Quitarlo del catálogo | **Sí.** Convierte una limitación (N2YO no sabe si un satélite transmite) en contenido educativo. Se presenta explícitamente como inferencia. |
 | D7 | Una sola página con scroll | Pestañas | **Sí.** Respeta el orden del relato; las pestañas lo fragmentan. |
-| D8 | Desarrollo local primero y nube al final | Desplegar desde el inicio | **Parcial.** Permitió avanzar mientras se tramitaba el hosting, pero concentra el riesgo del despliegue cerca de la entrega. |
+| D8 | Desarrollo local primero y nube al final | Desplegar desde el inicio | **Parcial.** Permitió avanzar mientras se tramitaba el hosting, pero concentró el riesgo del despliegue cerca de la entrega: tres proveedores fallaron (ver §4) y hubo que recurrir a un túnel. |
+| D9 | Rediseño completo a un día de la entrega, prototipado en Figma | Mantener el diseño 1.0 y solo pulir | **Sí, con costo.** El prototipo permitió comparar 5 logos y 4 héroes antes de programar, y el resultado comunica mucho más con menos texto. El costo fue tiempo que se restó al despliegue. |
+| D10 | Hero con globo terrestre en vivo calculado desde el TLE | Planeta ASCII; cúpula del cielo; reloj orbital | **Sí.** Es lo más atractivo del panel y no gasta llamadas a la API. Roza la exclusión "mapa con puntos", así que se diseñó para responder una pregunta (quién está al alcance de la UPY) y se justifica en `04_diseno.md`. |
+| D11 | Publicar con un túnel de Cloudflare | VM en la nube (AWS, Google Cloud, Azure, DigitalOcean) | **Suficiente para la entrega.** Gratis, sin cuenta y sin cambiar código, pero depende de que el equipo local esté encendido y la URL cambia si el túnel se reinicia. |
 
 ## 4. Cambios de rumbo (lo que el plan no anticipó)
 
 1. **El TLE pasó de diario a cada hora.** El plan lo descargaba una vez al día en un DAG aparte. Al implementar, apareció una condición de carrera: al arrancar el sistema, las trayectorias no podían calcularse hasta que corriera el DAG diario. Moverlo al DAG horario la eliminó por un costo marginal (6 de 1 000 llamadas por hora).
 2. **Los pasos se reemplazan en lugar de hacer *upsert*.** N2YO puede mover la hora predicha de inicio unos segundos entre consultas. Un *upsert* por `start_ts` habría duplicado pasos, así que se reemplazan los pasos que aún no empiezan y se conservan los que están en curso.
 3. **Un filtro silencioso en SatNOGS.** La primera consulta de verificación usó un parámetro que la API ignora sin dar error y devolvió observaciones de cualquier satélite. Se detectó porque las cuatro fechas eran idénticas. **Lección:** verificar que un filtro realmente se aplicó antes de confiar en un resultado.
-4. **Hosting.** Azure for Students no reconoció a la universidad, así que se optó por DigitalOcean con el GitHub Student Pack. La arquitectura con Docker Compose hizo que el cambio de proveedor no afectara el código.
+4. **Hosting.** Azure for Students no reconoció a la universidad, AWS falló en la verificación de la cuenta y el crédito de prueba de Google Cloud ya se había usado. Amplify se descartó porque solo hospeda sitios web, no un servidor Shiny con Airflow y Postgres. Se publicó con un túnel de Cloudflare desde el equipo local. Gracias a Docker Compose, ningún cambio de proveedor tocó el código: el mismo `docker compose up -d --build` sirve en cualquier máquina.
 5. **Imagen del panel en ARM.** `libsass` (dependencia de Shiny) no tiene binario precompilado para Linux ARM; hubo que agregar un compilador a la imagen Docker.
+6. **El panel vacío.** Docker Desktop se cerró y el panel quedó sin datos. La API funcionaba; la causa era que la base y Airflow estaban detenidos. **Lección:** el indicador "En vivo / Atrasado" del panel es lo primero que hay que mirar, y Docker debe arrancar con el sistema.
 
 ## 5. Problemas de calidad de datos encontrados
 | Problema | Tratamiento |
@@ -47,7 +52,7 @@ En cuatro días se construyó un panel en línea para el Club de Radioastronomí
 | `transactionscount` por endpoint y previo a la llamada | Se documenta y se usa solo como indicador |
 
 ## 6. Qué haríamos distinto
-- *(Completar al cierre.)* Candidatos: desplegar un "hola mundo" en la nube desde el primer día; dejar escritas desde el inicio las pruebas de integración contra la base.
+- *(Completar al cierre.)* Candidatos: desplegar un "hola mundo" en la nube desde el primer día, con la cuenta del proveedor verificada antes de empezar; prototipar el diseño final antes de programar las secciones, no después; dejar escritas desde el inicio las pruebas de integración contra la base.
 
 ## 7. Uso de IA
 Ver `06_anexo_ia.md`.

@@ -19,8 +19,9 @@ flowchart LR
 | Fuente | Predicciones orbitales, posiciones y TLE | API REST N2YO v1 |
 | Orquestación | Programa, reintenta y registra la ingesta | Apache Airflow 3 (LocalExecutor) |
 | Almacenamiento | Datos limpios listos para graficar; también es la base de metadatos de Airflow | PostgreSQL 16 |
-| Presentación | Panel narrativo con refresco de 60 s | Shiny for Python + Plotly |
-| Despliegue | Todo el sistema con un comando | Docker Compose en una VM |
+| Presentación | Panel narrativo con refresco de 60 s | Shiny for Python + Plotly; globo en vivo con d3 + skyfield |
+| Despliegue | Todo el sistema con un comando | Docker Compose (`docker compose up -d --build`) |
+| Publicación | URL pública solo para el panel | Túnel de Cloudflare (`cloudflared`) hacia el puerto 8000 |
 
 **Principio:** la app Shiny **nunca llama a la API**. Solo lee la base. Así el consumo de la API es fijo y predecible, sin importar cuántas personas abran el panel, y la key solo existe en el contenedor de Airflow.
 

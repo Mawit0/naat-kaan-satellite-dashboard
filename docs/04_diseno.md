@@ -1,89 +1,113 @@
 # 04 · Diseño visual y narrativo
 
-**Versión:** 1.0 (07-dic-2026)
+**Versión:** 2.0 (09-dic-2026) · rediseño "UPY STAR". La versión 1.0 (07-dic) usaba un tema oscuro con acento rojo e Inter; se reemplazó tras prototipar en Figma (ver §8).
 
 ## 1. Estructura narrativa
-El panel es **una sola página con scroll** (no pestañas): las pestañas rompen el orden del relato. Una barra de navegación fija permite saltar entre secciones.
+El panel es **una sola página con scroll** (no pestañas): las pestañas rompen el orden del relato. Una barra fija permite saltar entre secciones. Cada sección abre con su **conclusión en una frase**, dicha por una mascota narradora, y después muestra la evidencia.
 
-| # | Sección | Momento del relato | Pregunta |
-|---|---|---|---|
-| — | Encabezado | Idea central | *"El cielo sobre la UPY cambia cada minuto"* + hora de la última actualización |
-| 1 | **Ahora** | Contexto | ¿Qué hay sobre nosotros en este momento? |
-| 2 | **Ventanas** | Tensión: las oportunidades son cortas | ¿Cuándo es mi oportunidad? |
-| 3 | **Prepárate** | Resolución / llamada a la acción | ¿Hacia dónde apunto y cuánto dura? |
-| 4 | **Aprende** | Cierre / profundización | ¿Por qué pasa cuando pasa? |
+| # | Sección | Momento del relato | Pregunta | Narrador |
+|---|---|---|---|---|
+| — | Inicio (hero) | Idea central | *"El cielo sobre la UPY cambia cada minuto"* + globo en vivo | — |
+| 1 | **Ahora** | Contexto | ¿Qué hay sobre nosotros en este momento? | Xook |
+| 2 | **Ventanas** | Tensión: las oportunidades son cortas | ¿Cuándo es mi próxima oportunidad? | Xook |
+| 3 | **Prepárate** | Resolución / llamada a la acción | ¿Hacia dónde apunto y cuánto dura? | Ek' |
+| 4 | **Aprende** | Cierre / profundización | ¿Por qué pasa cuando pasa? | Lu'um |
 
-## 2. Wireframe (baja fidelidad)
+## 2. Identidad: UPY STAR
+- **Nombre:** UPY STAR · Observatorio satelital del Club de Radioastronomía UPY.
+- **Logo:** El Caracol de Chichén Itzá, observatorio astronómico maya, dentro de un círculo nocturno con una órbita moderna y un satélite. Une la astronomía maya con la observación satelital del club; funciona como insignia (al estilo del emblema de la NASA) y a 16 px como favicon.
+- **Mascotas** (nombres en maya yucateco):
+  - **Xook** ("contar, leer, estudiar"): un CubeSat; narra Ahora y Ventanas.
+  - **Ek'** ("estrella"): un astronauta; narra Prepárate.
+  - **Lu'um** ("tierra"): un planeta; narra Aprende.
+
+## 3. Wireframe
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│ ◉ CLUB DE RADIOASTRONOMÍA UPY        Ahora · Ventanas · Prepárate · Aprende │
-│ El cielo sobre la UPY cambia cada minuto.     Actualizado 18:42 (hace 12 s) │
-├──────────────────────────────────────────────────────────────────────┤
-│ 1 · AHORA                                                            │
-│ ┌─────────────┐ ┌─────────────┐ ┌──────────────────────────────────┐ │
-│ │ 50          │ │ ISS  −18°   │ │ Próximo paso                     │ │
-│ │ satélites de│ │ bajo el     │ │ SO-50 · radio · en 00:23:41      │ │
-│ │ radioafic.  │ │ horizonte   │ │                                  │ │
-│ └─────────────┘ └─────────────┘ └──────────────────────────────────┘ │
-│ Régimen orbital de lo que está encima (barras horizontales)          │
-│ LEO ████████████████████ 38                                          │
-│ MEO ████ 7                                                           │
-│ HEO ██ 5                                                             │
-│ Catálogo del club ahora: tabla (satélite, elevación, ¿iluminado?)    │
-├──────────────────────────────────────────────────────────────────────┤
-│ 2 · VENTANAS (48 h)          [Radio ✓] [Foto ✓]  [Satélite ▾]        │
-│        hoy 18h   21h   00h   03h   06h   09h ...                     │
-│ ISS      ▬radio 83°        ▬foto 21°                                 │
-│ SO-50         ▬ 45°              ▬ 12°                               │
-│ Hubble   ▬ ▬     ▬   ▬ ...                                           │
-│ (Gantt: color = actividad, etiqueta = elevación máxima)              │
-├──────────────────────────────────────────────────────────────────────┤
-│ 3 · PREPÁRATE   [Paso seleccionado ▾]                                │
-│ ┌──────── cielo polar ────────┐ ┌──── elevación vs tiempo ────────┐  │
-│ │        N                    │ │  °  ╭──╮                        │  │
-│ │   O    ●→→→╮    E           │ │    ╱    ╲                       │  │
-│ │            ╰→ S             │ │ ──╯      ╰──  min              │  │
-│ └─────────────────────────────┘ └─────────────────────────────────┘  │
-│ Entra por NO 319° · máx 83° al SO · sale por SE 143° · dura 10 min   │
-│ Escucha 145.800 MHz FM · cuenta regresiva 00:23:41                   │
-├──────────────────────────────────────────────────────────────────────┤
-│ 4 · APRENDE                                                          │
-│ Altitud (km) │ Periodo (min) │ Inclinación (°)  ← 3 gráficos de      │
-│ barras por satélite, cada uno con su propio eje (sin doble eje)      │
-│ + texto breve: por qué Hubble (28.5°) pasa tanto sobre Yucatán (21°) │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ [Caracol] UPY STAR       Ahora · Ventanas · Prepárate · Aprende  [Repetir tour] (( En vivo 18:42 │
+├──────────────────────────────────────────────────────────────────────────┤
+│ UPY STAR · OBSERVATORIO SATELITAL          .   ·  [sat] SO-50            │
+│ El cielo                         ·    ╭────────────╮   ·                  │
+│ sobre la UPY                       ╱  Tierra en vivo ╲  [sat] ISS ───┐    │
+│ cambia cada                       │   (( UPY ))  ← alcance           │    │
+│ minuto.                            ╲  órbitas + estelas ╱             │    │
+│                                      ╰────────────╯     PRÓXIMO: ISS │    │
+│                                                         en 1 h 48 min │    │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 01 AHORA       (Xook) «Ahora mismo hay 28 satélites… tu próxima…»        │
+│ [28 sobre el horizonte] [ISS −29° · iluminada] [en 1 h 48 min · RS-44]   │
+│ Régimen orbital (barras)      ▸ ¿Qué es LEO, MEO, GEO y HEO?             │
+│ Catálogo del club: satélite · actividad · elevación · horizonte · luz    │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 02 VENTANAS    (Xook) «Próximas 48 h: 24 de radio y 9 de foto…»          │
+│ [✓ Radio] [✓ Foto] [Satélite ▾]   Gantt 48 h con línea "ahora"           │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 03 PREPÁRATE   (Ek') «Elige una pasada y te digo hacia dónde mirar…»     │
+│ [Paso ▾]  cielo polar  │ entra/máx/sale · frecuencias · cuenta regresiva │
+│ elevación vs tiempo con umbral                                           │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 04 APRENDE     (Lu'um) «Más alto significa más lento…»                   │
+│ altitud │ periodo │ inclinación (3 gráficos, un eje cada uno) + glosario │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Exclusión cumplida:** ninguna vista es un mapa mundial con puntos. La posición se muestra en coordenadas del **observador** (azimut/elevación), que es como la usa el club.
+## 4. Hero: globo terrestre en vivo
+- **Qué dice:** dónde está cada satélite del club **ahora mismo respecto a la UPY**. El círculo verde punteado es el alcance de la UPY: el satélite que entra en él se puede escuchar o ver. Si alguno está sobre el horizonte, se pinta en ámbar con una línea hacia la UPY y su elevación aparece en grande; si no, se muestra la próxima pasada.
+- **Datos:** posiciones calculadas con `skyfield` a partir del TLE guardado (15 min atrás y 95 min adelante, cada 30 s). No gasta llamadas a la API. El navegador interpola entre muestras, así que el movimiento es continuo.
+- **Elementos:** costas reales (Natural Earth 110 m), sombra de la noche según la hora real, satélites como íconos orientados en su dirección de vuelo, estela brillante del pasado y órbita futura atenuada. Se puede girar arrastrando.
+- **Altura exagerada:** la altura de las órbitas se exagera (×1.2 + margen) para que se lean; la ISS real va casi pegada a la superficie.
 
-## 3. Paleta (tema oscuro)
-Validada con el verificador de accesibilidad del skill *dataviz*: separación para daltonismo ΔE 17.2 (meta ≥ 8), contraste ≥ 3:1 sobre el fondo.
+**Sobre la exclusión "mapa con puntos":** el globo no es un mapa de puntos. No muestra miles de objetos sueltos, sino seis satélites con identidad, trayectoria, dirección y estado. Su pregunta es **quién está al alcance de la UPY**, y la responde con el círculo de alcance, la línea de visión y la cifra. El análisis detallado del paso (azimut y elevación) sigue en coordenadas del observador, en Prepárate.
+
+## 5. Paleta "Noche"
+Validada con el verificador del skill *dataviz* en modo oscuro: radio vs foto ΔE 30.6 con visión normal y 26.3 con protanopia (meta ≥ 8). Los tonos de la propuesta original (`#38BDF8`, `#F59E0B`) fallaban la banda de luminosidad y se ajustaron.
 
 | Uso | Color | Nota |
 |---|---|---|
-| Fondo | `#0B0D12` | Casi negro: no deslumbra de noche |
-| Superficie de tarjetas | `#141821` | |
-| Bordes / rejilla | `#232937` | Recesivos |
-| Texto principal | `#E6E8EE` | |
-| Texto secundario | `#9AA1B2` | |
-| **Acento UI (rojo)** | `#E5484D` | Solo navegación, cuenta regresiva y énfasis. El rojo es la luz que usan los observadores para no perder la adaptación a la oscuridad |
-| **Serie: Radio** | `#2FA3B0` (teal) | Siempre el mismo color para radio en todo el panel |
-| **Serie: Foto** | `#D68A1E` (ámbar) | Siempre el mismo color para foto en todo el panel |
-| Estado "en sombra" | `#7A8194` + ícono ☾ + texto | Nunca solo color |
-| Estado "iluminado" | Texto principal + ícono ☀ + texto | Nunca solo color |
+| Fondo (espacio) | `#06080D` | Casi negro, con estrellas animadas |
+| Superficie (consola) | `#0E131F` | Tarjetas |
+| Rejilla y bordes | `#1E293B` | Recesivos |
+| Texto principal (señal) | `#F1F5F9` | |
+| Texto secundario (eco) | `#94A3B8` | |
+| **Serie: Radio** | `#0EA5E9` | Siempre el mismo color para radio |
+| **Serie: Foto / visible** | `#D97706` | Siempre el mismo color para foto; también "satélite sobre la UPY" en el globo |
+| **En vivo / ahora** | `#10B981` | Línea "ahora", pastilla "En vivo", la UPY en el globo. Nunca es serie de datos |
+| Datos atrasados | `#F43F5E` | Solo el aviso de datos viejos |
 
-El rojo **no** se usa como serie de datos, para no competir con el acento.
-
-## 4. Tipografía
+## 6. Tipografía
 | Uso | Fuente | Razón |
 |---|---|---|
-| Títulos y texto | **Inter** | Muy legible en pantalla y en tamaños pequeños |
-| Cifras, frecuencias, horas, coordenadas | **JetBrains Mono** | Las cifras tabulares no "bailan" al actualizarse cada minuto y tienen un aire técnico, de radio |
+| Marca "UPY STAR" | **Michroma** | Extendida y geométrica, de aire aeroespacial |
+| Titulares y cifras grandes | **Syne** ExtraBold | Mucha personalidad en tamaños grandes |
+| Texto | **Space Grotesk** | Legible, con un toque técnico |
+| Cifras, frecuencias, horas | **JetBrains Mono** | Las cifras tabulares no "bailan" al actualizarse cada minuto |
 
-## 5. Reglas de los gráficos
+## 7. Lenguaje visual
+- **Glifos propios en lugar de emojis** (`app/glyphs.py`). Todos usan el mismo trazo y se dibujan con órbitas, horizontes y fases:
+  - iluminado y en sombra, que reemplazan a ☀ y ☾;
+  - sobre y bajo el horizonte, que reemplazan a ▲ y ▼;
+  - en vivo, que reemplaza a ●;
+  - datos atrasados, que reemplaza a ⚠.
+
+  Siempre van con texto; el significado nunca depende solo del color.
+- **Menos texto:** una frase por sección (la del narrador). Las explicaciones largas se pliegan ("¿Qué es LEO, MEO, GEO y HEO?", "¿Cómo se lee?").
+- **Etiquetas de actividad:** pastillas con contorno del color de la serie.
+
+## 8. Movimiento
+| Elemento | Qué hace | Accesibilidad |
+|---|---|---|
+| Animación de entrada (`intro.js`) | ~3.5 s: tres órbitas se dibujan alrededor del Caracol y aparece "UPY STAR" | Una vez por navegador; se salta con clic o Esc; desactivada con "reducir movimiento" |
+| Tour guiado (`tour.js`) | 6 pasos narrados por las mascotas la primera visita | "Saltar tour", Esc, flecha →; botón "Repetir tour" |
+| Fondo estrellado (`starfield.js`) | 3 capas de estrellas a 8/16/32 px por minuto con titileo | Estático con "reducir movimiento" |
+| Globo (`globe.js`) | Satélites en tiempo real, pulso de la UPY | Redibuja 1 vez por segundo con "reducir movimiento" |
+
+## 9. Reglas de los gráficos
 - Las identidades (radio/foto) llevan siempre **leyenda o etiqueta directa**, no solo color.
 - Tooltip al pasar el cursor en todos los gráficos.
 - Un eje por gráfico; magnitudes distintas van en gráficos separados.
 - Rejilla y ejes recesivos; las etiquetas usan los colores de texto, no el de la serie.
 - Las horas siempre se muestran en hora local de Mérida.
+
+## 10. Proceso
+El rediseño se prototipó en Figma: fundamentos (variables, estilos, componentes), panel principal, ficha de cada gráfica, tour guiado y contraste contra los requisitos. Se compararon cinco direcciones de logo y cuatro de hero (cúpula del cielo, reloj orbital, cascada de radio y globo en vivo). Se eligieron El Caracol y el globo en vivo.
