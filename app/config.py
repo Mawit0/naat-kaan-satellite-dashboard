@@ -3,23 +3,27 @@
 REFRESH_S = 60
 TIMEZONE = "America/Merida"
 PASS_HORIZON_H = 48
+OBSERVER_LAT = 21.03  # UPY, Ucú, Yucatán
+OBSERVER_LON = -89.75
 
-# Dark theme validated with the dataviz palette checker (docs/04_diseno.md §3).
+# "UPY STAR" night palette, validated with the dataviz palette checker (docs/04_diseno.md §3).
 COLORS = {
-    "bg": "#0B0D12",
-    "surface": "#141821",
-    "border": "#232937",
-    "text": "#E6E8EE",
-    "text_muted": "#9AA1B2",
-    "accent": "#E5484D",  # UI accent only, never a data series
-    "radio": "#2FA3B0",
-    "visual": "#D68A1E",
-    "shadow": "#7A8194",
+    "bg": "#06080D",
+    "surface": "#0E131F",
+    "border": "#1E293B",
+    "text": "#F1F5F9",
+    "text_muted": "#94A3B8",
+    "accent": "#10B981",  # "live/now" marker only, never a data series
+    "stale": "#F43F5E",
+    "radio": "#0EA5E9",
+    "visual": "#D97706",
+    "shadow": "#64748B",
 }
 ACTIVITY_LABELS = {"radio": "Radio", "visual": "Foto"}
 ACTIVITY_COLORS = {"radio": COLORS["radio"], "visual": COLORS["visual"]}
 
-FONT_TEXT = "Inter, system-ui, sans-serif"
+FONT_TEXT = "'Space Grotesk', system-ui, sans-serif"
+FONT_DISPLAY = "Syne, 'Space Grotesk', sans-serif"
 FONT_DATA = "'JetBrains Mono', ui-monospace, monospace"
 
 
